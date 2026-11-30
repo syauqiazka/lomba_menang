@@ -1,0 +1,37 @@
+name: Shift-Left Security Checks
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  security-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Static security scan (Shift Left)
+        run: npm run security:check
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Unit & Security Tests (Vitest)
+        run: npm test
+
+      - name: Dependency vulnerability audit
+        run: npm audit --audit-level=high

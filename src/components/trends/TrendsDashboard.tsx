@@ -9,6 +9,7 @@ import type {
   TrendsResponse,
 } from '@/types/trends';
 import { TrendChart } from './TrendChart';
+import { sanitizeCsvCell } from '@/lib/security';
 
 interface TrendsDashboardProps {
   initialData: TrendsResponse;
@@ -27,11 +28,6 @@ const CATEGORY_TABS: Array<{ key: TrendCategory; label: string; color: string }>
 const RANGE_OPTIONS: TrendRange[] = [7, 30, 90, 365];
 
 type SortKey = 'name' | 'count7d' | 'pctVsPrevWeek' | 'count30d' | 'pctVsPrevYear' | 'report';
-
-function escapeCsv(val: unknown): string {
-  const s = val === null || val === undefined ? '' : String(val);
-  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
 
 function triggerCsvDownload(filename: string, csvBody: string) {
   const blob = new Blob([`\uFEFF${csvBody}`], { type: 'text/csv;charset=utf-8;' });
@@ -156,7 +152,7 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
   const handleDownloadDailyCsv = () => {
     const header = ['Tanggal_WIB', 'Label', data.unitLabel, 'Periode_Sama_Tahun_Lalu'];
     const rows = data.dailySeries.map((pt) =>
-      [pt.date, pt.label, pt.count, pt.prevYearCount ?? ''].map(escapeCsv).join(',')
+      [pt.date, pt.label, pt.count, pt.prevYearCount ?? ''].map(sanitizeCsvCell).join(',')
     );
     triggerCsvDownload(
       `tren-harian-${data.category.toLowerCase()}-${data.rangeDays}hari.csv`,
@@ -190,7 +186,7 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
         formatComparisonText(p.pctVsPrevYear, p.ratioVsPrevYear, p.count7d, p.prevYear7d),
         p.reportLabel,
       ]
-        .map(escapeCsv)
+        .map(sanitizeCsvCell)
         .join(',')
     );
     triggerCsvDownload(

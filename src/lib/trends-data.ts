@@ -1,6 +1,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import { withSwrCache } from '@/lib/server-cache';
+import { assertSafeUpstreamUrl } from '@/lib/security';
 import type { IncidentCategory } from '@/types/map';
 import type {
   DailyTrendPoint,
@@ -275,7 +276,8 @@ function buildHeaders(accept = 'application/json, text/plain, */*') {
 }
 
 async function fetchJsonTimeout<T>(url: string, timeoutMs = 4500): Promise<T> {
-  const resp = await fetch(url, {
+  const safeUrl = assertSafeUpstreamUrl(url);
+  const resp = await fetch(safeUrl.toString(), {
     signal: AbortSignal.timeout(timeoutMs),
     headers: buildHeaders(),
     next: { revalidate: 1800 },
@@ -285,7 +287,8 @@ async function fetchJsonTimeout<T>(url: string, timeoutMs = 4500): Promise<T> {
 }
 
 async function fetchTextTimeout(url: string, timeoutMs = 4500): Promise<string> {
-  const resp = await fetch(url, {
+  const safeUrl = assertSafeUpstreamUrl(url);
+  const resp = await fetch(safeUrl.toString(), {
     signal: AbortSignal.timeout(timeoutMs),
     headers: buildHeaders('text/csv, text/plain, text/html, */*'),
     next: { revalidate: 1800 },

@@ -8,6 +8,7 @@ const navigation = [
   { name: "Beranda", href: "/" },
   { name: "Peta", href: "/peta" },
   { name: "Tren", href: "/tren" },
+  { name: "Asisten AI", href: "/asisten" },
   { name: "Studi Kasus", href: "/kasus" },
   { name: "Metodologi", href: "/metodologi" },
   { name: "Sumber", href: "/sumber" },
@@ -39,7 +40,7 @@ export function Navigation() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 bg-white border-b border-border transition-all duration-200 ${
+      className={`fixed top-0 left-0 right-0 z-40 bg-white/92 backdrop-blur-md border-b border-border transition-all duration-200 ${
         isScrolled ? "shadow-sm" : ""
       }`}
       role="banner"
@@ -81,8 +82,8 @@ export function Navigation() {
                   href={item.href}
                   className={`text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-md px-2.5 py-1.5 ${
                     active
-                      ? "bg-secondary-background text-primary font-semibold"
-                      : "font-medium text-secondary-text hover:text-primary hover:bg-secondary-background/60"
+                      ? "bg-primary/10 text-primary font-semibold"
+                      : "font-medium text-secondary-text hover:text-primary hover:bg-secondary-background/80"
                   }`}
                   aria-current={active ? "page" : undefined}
                 >

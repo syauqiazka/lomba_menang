@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-primary: #1a1a1a;
-  --color-primary-text: #1a1a1a;
-  --color-secondary-text: #555555;
-  --color-background: #ffffff;
-  --color-secondary-background: #f5f5f5;
-  --color-border: #e0e0e0;
-  --color-border-inner: #f0f0f0;
+  --color-primary: #1e3a4c;
+  --color-primary-text: #1c2833;
+  --color-secondary-text: #52606d;
+  --color-background: #f7f6f2;
+  --color-secondary-background: #eeece4;
+  --color-border: #dcd8cd;
+  --color-border-inner: #ebe8df;
 
-  --color-status-safe-bg: #e8f5e9;
-  --color-status-safe-text: #2e7d32;
-  --color-status-warning-bg: #fff3e0;
-  --color-status-warning-text: #ef6c00;
-  --color-status-danger-bg: #ffebee;
-  --color-status-danger-text: #c62828;
-  --color-status-neutral-bg: #f5f5f5;
-  --color-status-neutral-text: #616161;
+  --color-status-safe-bg: #e6f4ea;
+  --color-status-safe-text: #1e6b3a;
+  --color-status-warning-bg: #fef3e2;
+  --color-status-warning-text: #b45309;
+  --color-status-danger-bg: #fdecea;
+  --color-status-danger-text: #b91c1c;
+  --color-status-neutral-bg: #eeece4;
+  --color-status-neutral-text: #4b5563;
 
   --color-map-province-fill: #e0e0e0;
   --color-map-regency-fill: #ffffff;
@@ -126,7 +126,7 @@
   }
 
   .btn-primary:hover {
-    background-color: #000000;
+    background-color: #152b38;
   }
 
   .btn-primary:focus-visible {
@@ -157,7 +157,7 @@
   }
 
   .card {
-    background-color: var(--color-background);
+    background-color: #ffffff;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     padding: 24px;

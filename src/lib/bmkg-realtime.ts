@@ -2,6 +2,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { prisma, runDbQuery } from '@/lib/prisma';
 import { getFallbackRegenciesByNameLen } from '@/lib/local-db-fallback';
+import { assertSafeUpstreamUrl } from '@/lib/security';
 import type {
   DisasterIncidentDTO,
   RealtimeEarthquakesResponse,
@@ -364,7 +365,8 @@ function parseBmkgCoordinates(raw?: string): [number, number] | null {
 }
 
 async function fetchLiveText(url: string, accept: string): Promise<string> {
-  const resp = await fetch(url, {
+  const safeUrl = assertSafeUpstreamUrl(url);
+  const resp = await fetch(safeUrl.toString(), {
     cache: 'no-store',
     signal: AbortSignal.timeout(6000),
     headers: {
@@ -379,7 +381,8 @@ async function fetchLiveText(url: string, accept: string): Promise<string> {
 }
 
 async function fetchLiveJson<T>(url: string): Promise<T> {
-  const resp = await fetch(url, {
+  const safeUrl = assertSafeUpstreamUrl(url);
+  const resp = await fetch(safeUrl.toString(), {
     cache: 'no-store',
     signal: AbortSignal.timeout(6000),
     headers: {

@@ -19,6 +19,7 @@ import { MapLegend } from './MapLegend';
 import { RegionPanel } from './RegionPanel';
 import { IncidentPanel } from './IncidentPanel';
 import { StatusBadge } from '@/components/ui/Badge';
+import { sanitizeCsvCell } from '@/lib/security';
 import {
   useMapInteraction,
   type MapHoverInfo,
@@ -123,11 +124,6 @@ function getWibDateString(iso: string): string {
   } catch {
     return iso.slice(0, 10);
   }
-}
-
-function escapeCsvField(val: unknown): string {
-  const s = val === null || val === undefined ? '' : String(val);
-  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
 function setProvinceLayersFilter(
@@ -455,7 +451,7 @@ export function DisasterMap({
         inc.metrics?.magnitude ?? '',
         inc.metrics?.alertLevel ?? '',
       ]
-        .map(escapeCsvField)
+        .map(sanitizeCsvCell)
         .join(',')
     );
     const csv = `\uFEFF${[header.join(','), ...rows].join('\r\n')}`;

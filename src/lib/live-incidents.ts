@@ -8,6 +8,7 @@ import {
   type RegencyLookupRef,
 } from '@/lib/bmkg-realtime';
 import { withSwrCache } from '@/lib/server-cache';
+import { assertSafeUpstreamUrl } from '@/lib/security';
 import type {
   DisasterIncidentDTO,
   IncidentCategory,
@@ -334,12 +335,13 @@ function buildHeaders(accept = 'application/json, text/plain, */*') {
 }
 
 async function fetchJsonWithTimeout<T>(url: string, options: { revalidate: number; forceRefresh: boolean }): Promise<T> {
+  const safeUrl = assertSafeUpstreamUrl(url);
   const fetchInit: RequestInit & { next?: { revalidate: number } } = {
     signal: AbortSignal.timeout(4500),
     headers: buildHeaders(),
     ...(options.forceRefresh ? { cache: 'no-store' } : { next: { revalidate: options.revalidate } }),
   };
-  const resp = await fetch(url, fetchInit);
+  const resp = await fetch(safeUrl.toString(), fetchInit);
   if (!resp.ok) {
     throw new Error(`HTTP ${resp.status} from ${url}`);
   }
@@ -347,12 +349,13 @@ async function fetchJsonWithTimeout<T>(url: string, options: { revalidate: numbe
 }
 
 async function fetchTextWithTimeout(url: string, options: { revalidate: number; forceRefresh: boolean }): Promise<string> {
+  const safeUrl = assertSafeUpstreamUrl(url);
   const fetchInit: RequestInit & { next?: { revalidate: number } } = {
     signal: AbortSignal.timeout(4500),
     headers: buildHeaders('text/csv, text/plain, */*'),
     ...(options.forceRefresh ? { cache: 'no-store' } : { next: { revalidate: options.revalidate } }),
   };
-  const resp = await fetch(url, fetchInit);
+  const resp = await fetch(safeUrl.toString(), fetchInit);
   if (!resp.ok) {
     throw new Error(`HTTP ${resp.status} from ${url}`);
   }
