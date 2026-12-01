@@ -6,12 +6,15 @@ import {
 } from '@/lib/security';
 import {
   getMcpServiceSecret,
+  isMcpSecretExplicitlyConfigured,
   signServiceToken,
   verifyBearerServiceRequest,
 } from '@/lib/service-auth';
 import { createDisasterDataMcpServer } from '@/lib/mcp/disaster-data-server';
 import { createGeoMapsMcpServer } from '@/lib/mcp/geo-maps-server';
 import { getAgentHealthStatus } from '@/lib/adk-disaster-agent';
+import { GET as disasterMcpGet, POST as disasterMcpPost } from '@/app/api/mcp/disaster-data/route';
+import { POST as geoMcpPost } from '@/app/api/mcp/geo-maps/route';
 
 describe('ADK & Zero-Trust MCP Integration', () => {
   beforeEach(() => {
@@ -98,10 +101,118 @@ describe('ADK & Zero-Trust MCP Integration', () => {
     expect(geoServer).toBeDefined();
 
     const health = getAgentHealthStatus();
+    expect(typeof health.mcpSecretConfigured).toBe('boolean');
+    expect(health.mcpSecretConfigured).toBe(isMcpSecretExplicitlyConfigured());
     expect(health.mcpServers).toHaveLength(2);
     expect(health.mcpServers.map((s) => s.endpoint)).toEqual([
       '/api/mcp/disaster-data',
       '/api/mcp/geo-maps',
+    ]);
+  });
+
+  it('stateless MCP route handles JSON-RPC initialize via POST and returns 405 on authorized GET / 401 on unauthorized GET', async () => {
+    const secret = getMcpServiceSecret();
+    const token = signServiceToken(
+      { sub: 'vitest-mcp-client', scope: 'mcp:disaster-data', ttlSec: 60 },
+      secret
+    );
+
+    const unauthGet = await disasterMcpGet(new Request('http://localhost/api/mcp/disaster-data'));
+    expect(unauthGet.status).toBe(401);
+
+    const authGet = await disasterMcpGet(
+      new Request('http://localhost/api/mcp/disaster-data', {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+    );
+    expect(authGet.status).toBe(405);
+
+    const initReq = new Request('http://localhost/api/mcp/disaster-data', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: {
+          protocolVersion: '2025-03-26',
+          capabilities: {},
+          clientInfo: { name: 'vitest-client', version: '1.0.0' },
+        },
+      }),
+    });
+
+    const initRes = await disasterMcpPost(initReq);
+    expect(initRes.status).toBe(200);
+    const json = (await initRes.json()) as {
+      jsonrpc: string;
+      id: number;
+      result?: { serverInfo?: { name?: string } };
+    };
+    expect(json.jsonrpc).toBe('2.0');
+    expect(json.id).toBe(1);
+    expect(json.result?.serverInfo?.name).toBe('satgas-disaster-data-mcp');
+
+    const listReq = new Request('http://localhost/api/mcp/disaster-data', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 2,
+        method: 'tools/list',
+        params: {},
+      }),
+    });
+    const listRes = await disasterMcpPost(listReq);
+    expect(listRes.status).toBe(200);
+    const listJson = (await listRes.json()) as {
+      result?: { tools?: Array<{ name: string }> };
+    };
+    const disasterToolNames = (listJson.result?.tools ?? []).map((t) => t.name);
+    expect(disasterToolNames).toEqual([
+      'get_disaster_incidents',
+      'get_disaster_trends',
+      'get_region_detail',
+      'list_official_sources',
+    ]);
+
+    const geoToken = signServiceToken(
+      { sub: 'vitest-mcp-client', scope: 'mcp:geo-maps', ttlSec: 60 },
+      secret
+    );
+    const geoListRes = await geoMcpPost(
+      new Request('http://localhost/api/mcp/geo-maps', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${geoToken}`,
+          'Content-Type': 'application/json',
+          Accept: 'application/json, text/event-stream',
+        },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 3,
+          method: 'tools/list',
+          params: {},
+        }),
+      })
+    );
+    expect(geoListRes.status).toBe(200);
+    const geoListJson = (await geoListRes.json()) as {
+      result?: { tools?: Array<{ name: string }> };
+    };
+    const geoToolNames = (geoListJson.result?.tools ?? []).map((t) => t.name);
+    expect(geoToolNames).toEqual([
+      'search_indonesia_regions',
+      'get_inarisk_hazard_info',
+      'find_nearby_incidents',
     ]);
   });
 });

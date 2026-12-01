@@ -45,7 +45,7 @@ function NttCaseSkeleton() {
 
 export default function NTT2026CasePage() {
   return (
-    <MainLayout>
+    <MainLayout hasHero>
       <Suspense fallback={<NttCaseSkeleton />}>
         <NttCaseLoader />
       </Suspense>

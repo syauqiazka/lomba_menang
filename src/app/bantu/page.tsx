@@ -1,8 +1,10 @@
 import { Metadata } from "next";
-import { MainLayout } from "@/components/layout";
+import { MainLayout, PageHero } from "@/components/layout";
 import { Card, CardContent } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import { FaqAccordion } from "@/components/ui/FaqAccordion";
+import { ImpactCounterBanner } from "@/components/ui/ImpactCounterBanner";
 
 export const metadata: Metadata = {
   title: "Saluran Bantuan Resmi | Transparansi Bantuan Bencana",
@@ -140,20 +142,60 @@ const importantNoticePoints = [
   <>Jika ada pihak mengatasnamakan platform ini untuk meminta donasi, <strong>abaikan dan laporkan sebagai penipuan</strong>.</>,
 ];
 
+const BANTU_FAQS = [
+  {
+    question: "Nomor darurat mana yang harus dihubungi pertama kali saat bencana terjadi?",
+    answer:
+      "Untuk operasi pencarian dan penyelamatan nyawa segera hubungi Basarnas di 115. Untuk koordinasi posko, laporan daerah terisolir, atau informasi BPBD hubungi BNPB/Pusdalops di 117.",
+  },
+  {
+    question: "Bagaimana membedakan saluran bantuan resmi dengan penggalangan dana palsu?",
+    answer:
+      "Selalu pastikan alamat domain resmi instansi (.go.id atau .or.id) atau cek status kampanye di Direktori Donasi Eksternal Bismillah Menang yang telah melewati audit izin PUB serta identitas penanggung jawab.",
+  },
+  {
+    question: "Apakah saya boleh langsung mengirim logistik barang ke posko tanpa koordinasi?",
+    answer:
+      "Sangat disarankan untuk berkoordinasi terlebih dahulu dengan BPBD atau PMI setempat agar jenis logistik (air bersih, sanitasi, perlengkapan bayi, tenda) sesuai kebutuhan aktual dan tidak menumpuk di titik akses terhambat.",
+  },
+];
+
 export default function HelpPage() {
   return (
-    <MainLayout>
-      <section className="py-12 md:py-16 bg-background" aria-labelledby="help-heading">
+    <MainLayout hasHero>
+      <PageHero
+        eyebrow="Kanal Resmi & Nomor Darurat 24 Jam"
+        title="Saluran Bantuan Resmi"
+        description="Daftar instansi pemerintah, layanan SAR, dan organisasi kemanusiaan resmi di Indonesia. Seluruh tautan mengarah langsung ke kanal terverifikasi masing-masing instansi."
+        imageSrc="/images/editorial-topo-glass.jpg"
+        imageAlt="Latar saluran bantuan resmi"
+      />
+      <section className="py-12 md:py-16 bg-background" aria-label="Daftar saluran bantuan resmi">
         <div className="container-main max-w-4xl">
-          <header className="mb-10 text-center">
-            <h1 id="help-heading" className="font-display font-bold text-3xl md:text-4xl text-primary mb-4">
-              Saluran Bantuan Resmi
-            </h1>
-            <p className="text-secondary-text text-lg leading-relaxed">
-              Daftar instansi pemerintah, layanan SAR, dan organisasi kemanusiaan resmi di Indonesia.
-              Seluruh tautan mengarah langsung ke kanal terverifikasi masing-masing instansi.
-            </p>
-          </header>
+
+          {/* External Donation Ecosystem Callout */}
+          <Card className="mb-8 border-primary/25 bg-white">
+            <CardContent className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <h2 className="font-display font-semibold text-lg text-primary">
+                  Ekosistem Direktori Donasi Eksternal Terverifikasi
+                </h2>
+                <p className="text-secondary-text text-sm leading-relaxed">
+                  Bismillah Menang menghubungkan masyarakat dengan kampanye kemanusiaan eksternal yang telah
+                  ditinjau, sementara pemrosesan pembayaran dan penyaluran dana tetap sepenuhnya berada di
+                  platform eksternal berizin atau penyelenggara yang memenuhi syarat.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2 flex-shrink-0">
+                <LinkButton href="/bantuan/donasi" size="md">
+                  Lihat Direktori Donasi →
+                </LinkButton>
+                <LinkButton variant="secondary" href="/bantuan/ajukan-kampanye" size="md">
+                  Ajukan Kampanye
+                </LinkButton>
+              </div>
+            </CardContent>
+          </Card>
 
           {/* Important Notice */}
           <Card className="mb-10 border-status-danger-bg bg-status-danger-bg/10">
@@ -291,8 +333,26 @@ export default function HelpPage() {
             </div>
           </section>
 
+          <div className="space-y-12 mt-4">
+            <FaqAccordion
+              eyebrow="Panduan Cepat"
+              heading="Pertanyaan Umum Respon Darurat & Logistik"
+              items={BANTU_FAQS}
+            />
+
+            <ImpactCounterBanner
+              eyebrow="Koordinasi & Direktori Terkurasi"
+              heading="Butuh Informasi Wilayah Terdampak Secara Real-Time?"
+              subtitle="Periksa kabupaten/kota dengan status akses terisolir di Peta Nasional sebelum merencanakan penyaluran bantuan logistik."
+              primaryHref="/peta"
+              primaryLabel="Buka Peta Nasional Live →"
+              secondaryHref="/bantuan/donasi"
+              secondaryLabel="Direktori Donasi Eksternal"
+            />
+          </div>
+
           {/* Navigation */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
             <LinkButton variant="secondary" href="/peta">← Lihat Peta Bencana</LinkButton>
             <LinkButton href="/kasus">Lihat Studi Kasus →</LinkButton>
             <LinkButton variant="secondary" href="/sumber">Lihat Sumber Data →</LinkButton>

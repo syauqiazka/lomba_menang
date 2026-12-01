@@ -50,7 +50,9 @@ export function StatisticDisplay({ data, variant = "default", className = "", ..
   if (variant === "compact") {
     return (
       <div className={`flex items-baseline gap-2 ${className}`} {...props}>
-        <span className="font-display font-bold text-2xl text-primary">{formattedValue}</span>
+        <span className="font-display font-bold tabular-nums tracking-tight text-2xl text-primary">
+          {formattedValue}
+        </span>
         {unit && <span className="text-secondary-text text-sm">{unit}</span>}
         <span className="text-secondary-text text-sm font-medium">{label}</span>
         <DataSourceIndicator source={source} compact />
@@ -60,20 +62,23 @@ export function StatisticDisplay({ data, variant = "default", className = "", ..
 
   if (variant === "featured") {
     return (
-      <article className={`card p-6 md:p-8 text-center flex flex-col justify-between h-full ${className}`} {...props}>
+      <article
+        className={`card p-6 md:p-8 text-left flex flex-col justify-between h-full border-t-2 border-t-[#1c4c5c] hover:border-primary/25 transition-colors ${className}`}
+        {...props}
+      >
         <div>
-          <div className="mb-3">
-            <span className="font-display font-bold text-4xl md:text-5xl text-primary">
-              {formattedValue}
-            </span>
-            {unit && <span className="ml-2 text-secondary-text text-base">{unit}</span>}
-          </div>
-          <h3 className="font-display font-semibold text-lg md:text-xl text-primary mb-2">{label}</h3>
-          <p className="text-secondary-text text-xs mb-4">
+          <p className="font-mono text-[11px] uppercase tracking-widest text-secondary-text mb-3">
             Data per {formatDate(asOfDate)}
           </p>
+          <div className="mb-3 flex items-baseline gap-2 flex-wrap">
+            <span className="font-display font-bold tabular-nums tracking-tight text-4xl md:text-5xl text-primary">
+              {formattedValue}
+            </span>
+            {unit && <span className="text-secondary-text text-sm font-medium">{unit}</span>}
+          </div>
+          <h3 className="font-display font-semibold text-lg text-primary mb-2">{label}</h3>
         </div>
-        <div className="pt-3 border-t border-border-inner">
+        <div className="pt-4 mt-4 border-t border-border-inner">
           <DataSourceIndicator source={source} />
         </div>
       </article>
@@ -83,8 +88,9 @@ export function StatisticDisplay({ data, variant = "default", className = "", ..
   return (
     <div className={`grid gap-4 md:grid-cols-3 ${className}`} {...props}>
       <div className="font-medium text-secondary-text">{label}</div>
-      <div className="font-display font-bold text-2xl md:text-3xl text-primary">
-        {formattedValue}{unit && <span className="font-body font-normal text-lg text-secondary-text ml-1">{unit}</span>}
+      <div className="font-display font-bold tabular-nums tracking-tight text-2xl md:text-3xl text-primary">
+        {formattedValue}
+        {unit && <span className="font-body font-normal text-lg text-secondary-text ml-1">{unit}</span>}
       </div>
       <div className="md:col-span-3">
         <div className="flex flex-wrap items-center gap-4 text-sm text-secondary-text">

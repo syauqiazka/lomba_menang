@@ -1,39 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Transparansi Bantuan Bencana Indonesia
 
-## Getting Started
+Platform transparansi informasi kebencanaan dan distribusi bantuan di Indonesia (**non-komersial**, **tanpa pengumpulan donasi**, dan berbasis **evidence-first**). Memadukan telemetri bencana resmi mendekati waktu nyata, analitik tren multi-bencana 2 tahun, arsitektur keamanan *Shift-Left* & Zero-Trust, serta asisten tanya jawab berbasis **Google Agent Development Kit (ADK)** dan dua **Model Context Protocol (MCP) Server**.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Fitur Utama
+
+- **`/` — Beranda**: Ringkasan situasi gempa terkini (BMKG InaTEWS), statistik dampak nasional, studi kasus prioritas, serta indeks modul platform.
+- **`/peta` — Peta Nasional Interaktif**: Peta MapLibre 38 provinsi & 514 kab/kota dengan feed resmi multi-sumber (**BMKG TEWS/InaTEWS & Nowcast CAP 1.2, BNPB Geoportal, PVMBG MAGMA, SITABA PU, NASA FIRMS, USGS, GDACS, RainViewer**), filter provinsi/status/kepercayaan/tanggal, clustering, overlay radar & inaRISK, serta ekspor CSV aman.
+- **`/tren` — Analisis Tren Multi-Bencana**: Agregasi tren harian 7/30/90/365 hari, grafik perbandingan terhadap periode tahun lalu, rapor tren 4 minggu untuk 38 provinsi, dan ekspor CSV.
+- **`/asisten` — Asisten Analis Bencana AI**: Tanya jawab interaktif multi-giliran dalam Bahasa Indonesia menggunakan **Google ADK (`gemini-2.5-flash`)** yang mengambil data langsung dari 2 server MCP baca-saja terotorisasi.
+- **`/kasus`, `/metodologi`, `/sumber`, `/bantu`**: Studi kasus terdampak (Aceh & Flores NTT 2026), standar bukti & keamanan, registri sumber terverifikasi, serta kanal bantuan darurat resmi 24 jam.
+
+---
+
+## Arsitektur Sistem & Zero-Trust MCP
+
+```text
+Pengguna (/asisten, /peta, /tren)
+   │
+   ▼
+Next.js 16 Security Proxy (src/proxy.ts)
+   ├─ Rate-limit berlapis, deteksi probe XSS/SQLi/scanner, validasi metode HTTP
+   ├─ Filter Prompt-Injection (/api/agent) & validasi skema Zod
+   └─ Header CSP ketat, HSTS, X-Frame-Options: DENY
+   │
+   ▼
+ADK LlmAgent (src/lib/adk-disaster-agent.ts · gemini-2.5-flash)
+   │  └─ Menerbitkan Bearer Token HMAC-SHA256 berumur pendek (90 detik) per scope
+   ├──▶ MCP Server 1: /api/mcp/disaster-data (scope: mcp:disaster-data)
+   │      └─ get_disaster_incidents, get_disaster_trends, get_region_detail, list_official_sources
+   └──▶ MCP Server 2: /api/mcp/geo-maps (scope: mcp:geo-maps)
+          └─ search_indonesia_regions, get_inarisk_hazard_info, find_nearby_incidents
+   │
+   ▼
+Data Layer Terproteksi SSRF + Cache SWR + PostgreSQL/Prisma + Local Snapshot Fallback
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Keamanan *Shift-Left*
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Model Ancaman**: [docs/SECURITY_THREAT_MODEL.md](docs/SECURITY_THREAT_MODEL.md) (STRIDE).
+- **SSRF & Sanitasi Output**: Allowlist host resmi (`assertSafeUpstreamUrl`), sanitasi formula CSV (`sanitizeCsvCell`), dan perender Markdown aman tanpa `dangerouslySetInnerHTML`.
+- **Pemeriksaan Otomatis**: `npm run security:check` (`scripts/security-check.mjs`) dan pipeline GitHub Actions (`.github/workflows/security.yml`).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## Variabel Lingkungan
 
-To learn more about Next.js, take a look at the following resources:
+Salin `.env.example` menjadi `.env` lalu sesuaikan nilainya:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `DATABASE_URL` & `DIRECT_URL`: Koneksi PostgreSQL/Neon (platform tetap berjalan dengan fallback snapshot lokal bila basis data tidak tersedia).
+- `MAP_STYLE_URL`: Gaya peta MapLibre (default `https://tiles.openfreemap.org/styles/positron`).
+- `GEMINI_API_KEY`: API key gratis dari Google AI Studio (`https://aistudio.google.com`) untuk fitur `/asisten`.
+- `MCP_SERVICE_SECRET`: String acak minimal 32 karakter; **wajib diisi di environment produksi/Vercel** agar `/api/agent` dan `/api/mcp/*` berbagi secret verifikasi HMAC-SHA256 yang sama di seluruh instance serverless.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Menjalankan & Memverifikasi Proyek
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm install
+npm run dev
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Rangkaian verifikasi kualitas & keamanan:
+
+```bash
+npm run security:check
+npm test
+npm run typecheck
+npm run lint
+npm run build
+```
+
+---
 
 ## Setup Dataset
 
@@ -92,4 +132,3 @@ Untuk menjalankan development server:
 ```bash
 npm run dev
 ```
-

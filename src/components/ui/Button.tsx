@@ -11,17 +11,17 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ variant = "primary", size = "md", loading, disabled, children, className = "", asChild = false, ...props }, ref) => {
     const baseStyles =
-      "inline-flex items-center justify-center font-medium font-body rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
+      "inline-flex items-center justify-center font-medium font-body rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
 
     const variantStyles = {
-      primary: "bg-primary text-white hover:bg-black",
-      secondary: "bg-white text-primary border border-border hover:bg-secondary-background",
+      primary: "bg-[#0f3548] text-white hover:bg-[#16697a] shadow-xs",
+      secondary: "bg-white text-[#0f3548] border border-border hover:bg-secondary-background hover:border-[#16697a]/40",
     };
 
     const sizeStyles = {
-      sm: "px-3 py-1.5 text-sm",
-      md: "px-4 py-2 text-base",
-      lg: "px-6 py-3 text-lg",
+      sm: "px-4 py-1.5 text-sm",
+      md: "px-5 py-2.5 text-sm md:text-base",
+      lg: "px-7 py-3 text-base",
     };
 
     const Comp = asChild ? "span" : "button";
@@ -73,18 +73,18 @@ export const LinkButton = forwardRef<
   }
 >(({ variant = "primary", size = "md", href, className = "", children, ...props }, ref) => {
   const baseStyles =
-    "inline-flex items-center justify-center font-medium font-body rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
+    "inline-flex items-center justify-center font-medium font-body rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
 
   const variantStyles = {
-    primary: "bg-primary text-white hover:bg-black",
-    secondary: "bg-white text-primary border border-border hover:bg-secondary-background",
-    inverted: "bg-white text-primary border border-white hover:bg-secondary-background",
+    primary: "bg-[#0f3548] text-white hover:bg-[#16697a] shadow-xs",
+    secondary: "bg-white text-[#0f3548] border border-border hover:bg-secondary-background hover:border-[#16697a]/40",
+    inverted: "bg-[#f5b731] text-[#092230] font-semibold border border-[#f5b731] hover:bg-[#facc15]",
   };
 
   const sizeStyles = {
-    sm: "px-3 py-1.5 text-sm",
-    md: "px-4 py-2 text-base",
-    lg: "px-6 py-3 text-lg",
+    sm: "px-4 py-1.5 text-sm",
+    md: "px-5 py-2.5 text-sm md:text-base",
+    lg: "px-7 py-3 text-base",
   };
 
   const classes = `${baseStyles} ${variantStyles[variant]} ${sizeStyles[size]} ${className}`;

@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState, FormEvent } from "react";
 import Link from "next/link";
+import { SafeMarkdown } from "@/components/agent/SafeMarkdown";
 
 interface AgentHealth {
   configured: boolean;
+  mcpSecretConfigured?: boolean;
   model: string;
   mcpServers: Array<{
     id: string;
@@ -22,6 +24,8 @@ interface ChatMessage {
   toolsUsed?: string[];
   durationMs?: number;
   model?: string;
+  mode?: "adk-gemini" | "mcp-direct-fallback";
+  fallbackNotice?: string;
 }
 
 const QUICK_PROMPTS = [
@@ -62,6 +66,16 @@ export function DisasterAssistantClient() {
     const trimmed = rawQuestion.trim();
     if (!trimmed || isLoading) return;
 
+    const historyPayload = messages
+      .filter((m): m is ChatMessage & { role: "user" | "assistant" } =>
+        m.role === "user" || m.role === "assistant"
+      )
+      .slice(-6)
+      .map((m) => ({
+        role: m.role,
+        content: m.content.slice(0, 1800),
+      }));
+
     const userMsg: ChatMessage = {
       id: nextMsgId("user"),
       role: "user",
@@ -76,7 +90,10 @@ export function DisasterAssistantClient() {
       const res = await fetch("/api/agent", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: trimmed }),
+        body: JSON.stringify({
+          question: trimmed,
+          history: historyPayload,
+        }),
       });
 
       const data = (await res.json()) as {
@@ -84,6 +101,8 @@ export function DisasterAssistantClient() {
         model?: string;
         toolsUsed?: string[];
         durationMs?: number;
+        mode?: "adk-gemini" | "mcp-direct-fallback";
+        fallbackNotice?: string;
         error?: { code?: string; message?: string };
       };
 
@@ -108,6 +127,8 @@ export function DisasterAssistantClient() {
             toolsUsed: data.toolsUsed ?? [],
             durationMs: data.durationMs,
             model: data.model,
+            mode: data.mode,
+            fallbackNotice: data.fallbackNotice,
           },
         ]);
       }
@@ -128,6 +149,11 @@ export function DisasterAssistantClient() {
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     void submitQuestion(question);
+  }
+
+  function handleResetConversation() {
+    if (isLoading) return;
+    setMessages([]);
   }
 
   return (
@@ -171,7 +197,7 @@ export function DisasterAssistantClient() {
           <div className="rounded-lg border border-sky-200/80 bg-sky-50/70 p-3">
             <div className="font-semibold text-sky-950">1. ADK LlmAgent</div>
             <div className="text-sky-900/80 mt-0.5">
-              Gemini ({health?.model ?? "gemini-2.5-flash"}) · Perencanaan & sintesis
+              Gemini ({health?.model ?? "gemini-2.5-flash"}) · Perencanaan &amp; sintesis
             </div>
           </div>
           <div className="rounded-lg border border-teal-200/80 bg-teal-50/70 p-3">
@@ -181,7 +207,7 @@ export function DisasterAssistantClient() {
             </div>
           </div>
           <div className="rounded-lg border border-amber-200/80 bg-amber-50/70 p-3">
-            <div className="font-semibold text-amber-950">3. MCP Geospasial & inaRISK</div>
+            <div className="font-semibold text-amber-950">3. MCP Geospasial &amp; inaRISK</div>
             <div className="text-amber-900/80 mt-0.5">
               Streamable HTTP · Cari wilayah, radius insiden, inaRISK
             </div>
@@ -229,66 +255,102 @@ export function DisasterAssistantClient() {
 
       {/* Chat Transcript */}
       <section
-        className="rounded-xl border border-border bg-white p-4 sm:p-6 min-h-[320px] flex flex-col justify-between gap-4"
+        className="rounded-xl border border-border bg-white p-4 sm:p-6 min-h-[340px] flex flex-col justify-between gap-4"
         aria-label="Percakapan dengan asisten bencana"
       >
-        <div className="space-y-4">
-          {messages.length === 0 ? (
-            <div className="py-10 text-center text-sm text-secondary-text">
-              <p className="font-medium text-primary">
-                Ajukan pertanyaan seputar bencana, tren wilayah, atau status akses bantuan.
-              </p>
-              <p className="mt-1 text-xs">
-                Setiap jawaban diambil langsung dari sumber resmi melalui tool MCP terotorisasi.
-              </p>
+        <div>
+          {/* Chat Header Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-border/80">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-secondary-text">
+              <span className="font-medium text-primary">Sesi Tanya Jawab Multi-Giliran</span>
+              <span aria-hidden="true">·</span>
+              <Link href="/peta" className="underline text-primary hover:opacity-80">
+                Lihat Peta
+              </Link>
+              <Link href="/tren" className="underline text-primary hover:opacity-80">
+                Lihat Tren
+              </Link>
             </div>
-          ) : (
-            messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`rounded-xl p-4 text-sm leading-relaxed ${
-                  msg.role === "user"
-                    ? "ml-auto max-w-[85%] bg-primary text-white"
-                    : msg.role === "error"
-                      ? "border border-red-200 bg-red-50 text-red-900"
-                      : "border border-border bg-[#faf9f5] text-primary-text"
-                }`}
+            {messages.length > 0 && (
+              <button
+                type="button"
+                onClick={handleResetConversation}
+                disabled={isLoading}
+                className="min-h-[44px] rounded-lg border border-border bg-secondary-background/60 px-3 py-1.5 text-xs font-medium text-primary hover:bg-secondary-background transition-colors disabled:opacity-40"
               >
-                <div className="whitespace-pre-wrap">{msg.content}</div>
+                Percakapan Baru
+              </button>
+            )}
+          </div>
 
-                {msg.role === "assistant" && (
-                  <div className="mt-3 pt-2.5 border-t border-border/70 flex flex-wrap items-center gap-2 text-[11px] text-secondary-text">
-                    {msg.toolsUsed && msg.toolsUsed.length > 0 ? (
-                      <>
-                        <span className="font-medium text-primary">Tool MCP:</span>
-                        {msg.toolsUsed.map((tool) => (
-                          <span
-                            key={tool}
-                            className="rounded-md border border-border bg-white px-2 py-0.5 font-mono text-[11px] text-primary"
-                          >
-                            {tool}
-                          </span>
-                        ))}
-                      </>
-                    ) : (
-                      <span>Dijawab tanpa pemanggilan tool eksternal</span>
-                    )}
-                    {typeof msg.durationMs === "number" && (
-                      <span className="ml-auto font-mono">
-                        {(msg.durationMs / 1000).toFixed(1)}s
-                      </span>
-                    )}
-                  </div>
-                )}
+          <div className="space-y-4">
+            {messages.length === 0 ? (
+              <div className="py-10 text-center text-sm text-secondary-text">
+                <p className="font-medium text-primary">
+                  Ajukan pertanyaan seputar bencana, tren wilayah, atau status akses bantuan.
+                </p>
+                <p className="mt-1 text-xs">
+                  Setiap jawaban diambil langsung dari sumber resmi melalui tool MCP terotorisasi.
+                </p>
               </div>
-            ))
-          )}
+            ) : (
+              messages.map((msg) => (
+                <div
+                  key={msg.id}
+                  className={`rounded-xl p-4 text-sm leading-relaxed ${
+                    msg.role === "user"
+                      ? "ml-auto max-w-[85%] bg-primary text-white"
+                      : msg.role === "error"
+                        ? "border border-red-200 bg-red-50 text-red-900"
+                        : "border border-border bg-[#faf9f5] text-primary-text"
+                  }`}
+                >
+                  {msg.role === "assistant" ? (
+                    <SafeMarkdown content={msg.content} />
+                  ) : (
+                    <div className="whitespace-pre-wrap">{msg.content}</div>
+                  )}
 
-          {isLoading && (
-            <div className="rounded-xl border border-border bg-secondary-background/40 p-4 text-sm text-secondary-text">
-              Sedang menganalisis data melalui server MCP resmi...
-            </div>
-          )}
+                  {msg.role === "assistant" && msg.fallbackNotice && (
+                    <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50/90 px-3 py-2 text-xs text-amber-900">
+                      {msg.fallbackNotice}
+                    </div>
+                  )}
+
+                  {msg.role === "assistant" && (
+                    <div className="mt-3 pt-2.5 border-t border-border/70 flex flex-wrap items-center gap-2 text-[11px] text-secondary-text">
+                      {msg.toolsUsed && msg.toolsUsed.length > 0 ? (
+                        <>
+                          <span className="font-medium text-primary">Tool MCP:</span>
+                          {msg.toolsUsed.map((tool) => (
+                            <span
+                              key={tool}
+                              className="rounded-md border border-border bg-white px-2 py-0.5 font-mono text-[11px] text-primary"
+                            >
+                              {tool}
+                            </span>
+                          ))}
+                        </>
+                      ) : (
+                        <span>Dijawab tanpa pemanggilan tool eksternal</span>
+                      )}
+                      {typeof msg.durationMs === "number" && (
+                        <span className="ml-auto font-mono">
+                          {(msg.durationMs / 1000).toFixed(1)}s
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+
+            {isLoading && (
+              <div className="rounded-xl border border-border bg-secondary-background/40 p-4 text-sm text-secondary-text">
+                Sedang menganalisis data melalui server MCP resmi...
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Input Form */}

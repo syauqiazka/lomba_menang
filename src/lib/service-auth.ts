@@ -20,6 +20,16 @@ const MIN_SECRET_LENGTH = 16;
 let _cachedProcessSecret: string | null = null;
 
 /**
+ * Returns true if MCP_SERVICE_SECRET is explicitly set in environment variables (≥16 chars).
+ * Required in multi-instance/serverless deployments (e.g. Vercel) so /api/agent and /api/mcp/*
+ * share the same HMAC verification secret.
+ */
+export function isMcpSecretExplicitlyConfigured(): boolean {
+  const envSecret = process.env.MCP_SERVICE_SECRET;
+  return Boolean(envSecret && envSecret.length >= MIN_SECRET_LENGTH);
+}
+
+/**
  * Returns the MCP inter-service secret.
  * Uses MCP_SERVICE_SECRET env var if set (≥16 chars), otherwise generates
  * a per-process random 32-byte hex string cached for the lifetime of the process.

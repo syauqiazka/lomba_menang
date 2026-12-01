@@ -216,8 +216,40 @@ export function DisasterMap({
   const [activeHazardLayer, setActiveHazardLayer] = useState<IncidentCategory | null>(null);
   const [showWeatherRadar, setShowWeatherRadar] = useState(false);
   const [showNowcastPolygons, setShowNowcastPolygons] = useState(true);
+  const [showCommunityLayer, setShowCommunityLayer] = useState(false);
   const incidentsByIdRef = useRef<Map<string, DisasterIncidentDTO>>(new Map());
   const incidentPopupRef = useRef<maplibregl.Popup | null>(null);
+
+  useEffect(() => {
+    const mapInstance = mapRef.current;
+    if (!mapInstance || !mapLoaded) return;
+    const layerExists = Boolean(mapInstance.getLayer('community-reports-points'));
+    if (layerExists) {
+      mapInstance.setLayoutProperty(
+        'community-reports-points',
+        'visibility',
+        showCommunityLayer ? 'visible' : 'none'
+      );
+    }
+    if (!showCommunityLayer) return;
+
+    let active = true;
+    fetch('/api/community/map', { cache: 'no-store' })
+      .then((res) => (res.ok ? (res.json() as Promise<{ geojson?: GeoJSON.FeatureCollection }>) : null))
+      .then((payload) => {
+        if (!active || !payload?.geojson) return;
+        const src = mapInstance.getSource('community-reports') as maplibregl.GeoJSONSource | undefined;
+        if (src) {
+          src.setData(payload.geojson);
+        }
+      })
+      .catch(() => {
+        // Non-blocking optional community layer
+      });
+    return () => {
+      active = false;
+    };
+  }, [mapLoaded, showCommunityLayer]);
 
   useEffect(() => {
     activeProvinceRef.current = activeProvinceCode;
@@ -1219,6 +1251,31 @@ export function DisasterMap({
         );
       }
 
+      if (!mapInstance.getSource('community-reports')) {
+        mapInstance.addSource('community-reports', {
+          type: 'geojson',
+          data: { type: 'FeatureCollection', features: [] },
+        });
+        mapInstance.addLayer(
+          {
+            id: 'community-reports-points',
+            type: 'circle',
+            source: 'community-reports',
+            layout: {
+              visibility: 'none',
+            },
+            paint: {
+              'circle-radius': 7,
+              'circle-color': '#6366f1',
+              'circle-opacity': 0.78,
+              'circle-stroke-width': 2,
+              'circle-stroke-color': '#ffffff',
+            },
+          },
+          beforeLabelId
+        );
+      }
+
       setMapLoaded(true);
       const targetProv = activeProvinceRef.current || initialFilters?.provinceCode;
       if (targetProv) {
@@ -2095,6 +2152,20 @@ export function DisasterMap({
               }`}
             >
               Titik Bencana ({incidentsData ? incidentsData.incidents.length : '…'})
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowCommunityLayer((prev) => !prev)}
+              aria-pressed={showCommunityLayer}
+              className={`min-h-[36px] px-3 py-1 rounded-lg border text-xs font-medium transition-colors inline-flex items-center gap-1.5 ${
+                showCommunityLayer
+                  ? 'bg-indigo-700 text-white border-indigo-700'
+                  : 'bg-background border-border text-primary hover:bg-secondary-background'
+              }`}
+              title="Lapisan terpisah laporan komunitas terverifikasi (tidak digabung ke statistik resmi)"
+            >
+              <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 border border-white" aria-hidden="true" />
+              <span>Laporan Komunitas</span>
             </button>
             {showIncidents &&
               INCIDENT_CATEGORY_META.map((cat) => {

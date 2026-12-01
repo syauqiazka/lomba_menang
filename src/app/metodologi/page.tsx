@@ -1,8 +1,10 @@
 import { Metadata } from "next";
-import { MainLayout } from "@/components/layout";
+import { MainLayout, PageHero } from "@/components/layout";
 import { Card, CardContent } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import { ProcessSteps } from "@/components/ui/ProcessSteps";
+import { FaqAccordion } from "@/components/ui/FaqAccordion";
 
 export const metadata: Metadata = {
   title: "Metodologi | Transparansi Bantuan Bencana",
@@ -43,20 +45,96 @@ const liveTelemetrySources = [
   },
 ];
 
+const EVIDENCE_STEPS = [
+  {
+    number: "01",
+    title: "Koneksi Kanal Resmi",
+    description: "Mengambil telemetri BMKG, PVMBG MAGMA, BNPB, PU, dan NASA FIRMS lewat allowlist HTTPS.",
+  },
+  {
+    number: "02",
+    title: "Normalisasi Kode BIG",
+    description: "Menyatukan kode 38 provinsi dan 514 kabupaten/kota sesuai standar geospasial nasional.",
+  },
+  {
+    number: "03",
+    title: "Audit Sumber & Jeda",
+    description: "Mencatat tanggal publikasi, tanggal akses, serta perbedaan angka antar-instansi secara terbuka.",
+  },
+  {
+    number: "04",
+    title: "Verifikasi Manusia",
+    description: "Laporan komunitas dan kampanye eksternal disaring otomatis lalu diputuskan moderator manusia.",
+  },
+];
+
+const METODOLOGI_FAQS = [
+  {
+    question: "Apakah laporan warga di Community Module otomatis mengubah statistik resmi BNPB?",
+    answer:
+      "Tidak pernah. Data komunitas dipisahkan secara ketat dari tabel DisasterEvent, EventImpact, dan Stat resmi instansi agar angka nasional tidak tercampur dengan laporan lapangan yang belum selesai diaudit.",
+  },
+  {
+    question: "Bagaimana asisten AI memastikan jawabannya tidak berhalusinasi?",
+    answer:
+      "Agen Google ADK hanya membaca data faktual dari dua endpoint MCP internal berotorisasi HMAC-SHA256 dan diinstruksikan untuk tidak mengarang angka di luar hasil tool.",
+  },
+  {
+    question: "Mengapa presisi lokasi laporan masyarakat dibatasi sampai kelurahan/desa?",
+    answer:
+      "Sesuai UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi, pembatasan presisi melindungi alamat rumah, keluarga penyintas, dan informasi sensitif dari eksploitasi pihak tidak bertanggung jawab.",
+  },
+];
+
 export default function MethodologyPage() {
   return (
-    <MainLayout>
-      <section className="py-12 md:py-16 bg-background" aria-labelledby="methodology-heading">
-        <div className="container-main max-w-4xl">
-          <header className="mb-12 text-center">
-            <h1 id="methodology-heading" className="font-display font-bold text-3xl md:text-4xl text-primary mb-4">
-              Metodologi
-            </h1>
-            <p className="text-secondary-text text-lg leading-relaxed">
-              Pedoman standar kami dalam mengumpulkan, memvalidasi, memproses, dan menyajikan data bencana
-              serta informasi distribusi bantuan. Transparansi metodologi memastikan kejelasan sumber dan akuntabilitas.
-            </p>
-          </header>
+    <MainLayout hasHero>
+      <PageHero
+        eyebrow="Transparansi & Standar Bukti"
+        title="Metodologi"
+        description="Pedoman standar dalam mengumpulkan, memvalidasi, memproses, dan menyajikan data bencana serta informasi distribusi bantuan secara akuntabel."
+        imageSrc="/images/detail-glass-contours.jpg"
+        imageAlt="Lapisan kaca topografi standar metodologi"
+      />
+      <section className="py-12 md:py-16 bg-background" aria-label="Metodologi platform">
+        <div className="container-main space-y-12">
+          <ProcessSteps
+            variant="timeline"
+            eyebrow="Alur Evidence-First"
+            heading="Dari Sensor Resmi hingga Publikasi Terverifikasi"
+            steps={EVIDENCE_STEPS}
+          />
+
+          <div className="grid gap-10 lg:grid-cols-12 items-start">
+            <aside className="lg:col-span-3 lg:sticky lg:top-24 rounded-3xl border border-border bg-white p-5 space-y-4 shadow-[0_1px_4px_rgba(11,13,15,0.04)]">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-secondary-text">
+                Navigasi Bagian
+              </p>
+              <nav aria-label="Daftar isi metodologi" className="space-y-1.5 text-sm">
+                <a href="#principles-heading" className="block rounded-xl px-3 py-2 text-primary hover:bg-secondary-background font-medium">
+                  Prinsip Dasar
+                </a>
+                <a href="#streams-heading" className="block rounded-xl px-3 py-2 text-secondary-text hover:text-primary hover:bg-secondary-background">
+                  Aliran Data Multi-Sumber
+                </a>
+                <a href="#geo-heading" className="block rounded-xl px-3 py-2 text-secondary-text hover:text-primary hover:bg-secondary-background">
+                  Data Geografis BIG
+                </a>
+                <a href="#ai-security-heading" className="block rounded-xl px-3 py-2 text-secondary-text hover:text-primary hover:bg-secondary-background">
+                  Google ADK + MCP
+                </a>
+                <a href="#limitations-heading" className="block rounded-xl px-3 py-2 text-secondary-text hover:text-primary hover:bg-secondary-background">
+                  Keterbatasan Diketahui
+                </a>
+              </nav>
+              <div className="pt-3 border-t border-border-inner">
+                <LinkButton href="/sumber" size="sm" className="w-full">
+                  Registri Sumber →
+                </LinkButton>
+              </div>
+            </aside>
+
+            <div className="lg:col-span-9 min-w-0">
 
           {/* Principles */}
           <section aria-labelledby="principles-heading" className="mb-16">
@@ -285,6 +363,47 @@ export default function MethodologyPage() {
             </div>
           </section>
 
+          {/* AI Assistant & Zero-Trust Security Architecture */}
+          <section aria-labelledby="ai-security-heading" className="mb-16">
+            <h2 id="ai-security-heading" className="font-display font-semibold text-2xl text-primary mb-4">
+              Arsitektur Asisten AI (Google ADK + MCP) &amp; Keamanan Shift-Left
+            </h2>
+            <p className="text-secondary-text mb-6 text-sm leading-relaxed">
+              Selain visualisasi peta dan grafik tren, platform menyediakan asisten tanya jawab berbasis
+              Google Agent Development Kit (ADK) dengan prinsip <em>read-only</em> dan keamanan berlapis.
+            </p>
+            <div className="grid gap-6 md:grid-cols-2">
+              <Card>
+                <CardContent>
+                  <h3 className="font-display font-semibold text-lg text-primary mb-2">
+                    Orkestrasi Google ADK &amp; 2 MCP Server Baca-Saja
+                  </h3>
+                  <p className="text-secondary-text text-sm leading-relaxed">
+                    Agen <code className="font-mono text-xs">LlmAgent</code> (<code className="font-mono text-xs">gemini-2.5-flash</code>)
+                    mengambil data faktual melalui protokol Streamable HTTP ke dua MCP server internal:{" "}
+                    <strong>MCP Data Bencana &amp; Tren</strong> (<code className="font-mono text-xs">/api/mcp/disaster-data</code>) dan{" "}
+                    <strong>MCP Geospasial &amp; inaRISK</strong> (<code className="font-mono text-xs">/api/mcp/geo-maps</code>).
+                    Agen dilarang mengarang angka di luar hasil tool resmi.
+                  </p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent>
+                  <h3 className="font-display font-semibold text-lg text-primary mb-2">
+                    Keamanan Zero-Trust &amp; Shift-Left
+                  </h3>
+                  <p className="text-secondary-text text-sm leading-relaxed">
+                    Komunikasi dari agen ke MCP server diautentikasi dengan token Bearer{" "}
+                    <strong>HMAC-SHA256</strong> berumur pendek per permintaan dan verifikasi scope.
+                    Seluruh permukaan API dilengkapi proteksi SSRF (allowlist host resmi), sanitasi CSV
+                    anti-formula injection, header CSP ketat, rate-limiting berlapis, filter prompt-injection,
+                    serta pemindaian keamanan otomatis pada CI.
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          </section>
+
           {/* Limitations */}
           <section aria-labelledby="limitations-heading" className="mb-16">
             <h2 id="limitations-heading" className="font-display font-semibold text-2xl text-primary mb-6">
@@ -312,11 +431,22 @@ export default function MethodologyPage() {
             </div>
           </section>
 
-          {/* Navigation */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <LinkButton variant="secondary" href="/sumber">Lihat Daftar Sumber Lengkap →</LinkButton>
-            <LinkButton href="/peta">Buka Peta Nasional →</LinkButton>
-            <LinkButton variant="secondary" href="/kasus">Lihat Studi Kasus →</LinkButton>
+            <div className="mt-12">
+              <FaqAccordion
+                eyebrow="Tanya Jawab Metodologi"
+                heading="Klarifikasi Teknis & Tata Kelola Data"
+                items={METODOLOGI_FAQS}
+              />
+            </div>
+
+            {/* Navigation */}
+            <div className="mt-10 flex flex-col sm:flex-row flex-wrap gap-4 justify-center">
+              <LinkButton variant="secondary" href="/sumber">Lihat Daftar Sumber Lengkap →</LinkButton>
+              <LinkButton href="/peta">Buka Peta Nasional →</LinkButton>
+              <LinkButton variant="secondary" href="/asisten">Coba Asisten AI →</LinkButton>
+              <LinkButton variant="secondary" href="/kasus">Lihat Studi Kasus →</LinkButton>
+            </div>
+            </div>
           </div>
         </div>
       </section>

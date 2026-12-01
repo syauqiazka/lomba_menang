@@ -49,3 +49,9 @@ __pycache__/
 data/raw/big-administrative-boundaries/
 data/raw/.cache/
 
+# private donation verification evidence and local runtime state (never commit PII)
+data/private-evidence/
+data/donation-state.json
+data/community-private-evidence/
+data/community-state.json
+

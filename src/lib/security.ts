@@ -145,6 +145,24 @@ export function resetRateLimitStore(): void {
 }
 
 function getBucketConfig(pathname: string, search: string): { bucket: string; limit: number } {
+  if (pathname.startsWith('/api/community/moderation/')) {
+    return { bucket: 'community_moderation', limit: 40 };
+  }
+  if (pathname.startsWith('/api/community/appeals')) {
+    return { bucket: 'community_appeals', limit: 6 };
+  }
+  if (pathname.startsWith('/api/community/')) {
+    return { bucket: 'community', limit: 15 };
+  }
+  if (pathname.startsWith('/api/auth/session')) {
+    return { bucket: 'auth_session', limit: 15 };
+  }
+  if (pathname.startsWith('/api/donations/')) {
+    return { bucket: 'donations', limit: 20 };
+  }
+  if (pathname.startsWith('/api/moderation/')) {
+    return { bucket: 'moderation', limit: 40 };
+  }
   if (pathname.startsWith('/api/agent')) {
     return { bucket: 'agent', limit: 12 };
   }
@@ -171,6 +189,37 @@ function isAllowedMethodForPath(pathname: string, method: string): boolean {
     return true;
   }
   if (method === 'DELETE' && pathname.startsWith('/api/mcp/')) {
+    return true;
+  }
+  if (method === 'POST' && pathname === '/api/auth/session') {
+    return true;
+  }
+  if (method === 'DELETE' && pathname === '/api/auth/session') {
+    return true;
+  }
+  if (
+    method === 'POST' &&
+    (pathname === '/api/donations/applications' ||
+      pathname === '/api/donations/evidence' ||
+      pathname === '/api/donations/reports' ||
+      pathname.startsWith('/api/moderation/'))
+  ) {
+    return true;
+  }
+  if (method === 'PATCH' && pathname.startsWith('/api/moderation/')) {
+    return true;
+  }
+  if (
+    method === 'POST' &&
+    (pathname === '/api/community/reports' ||
+      pathname === '/api/community/evidence' ||
+      pathname === '/api/community/abuse' ||
+      pathname === '/api/community/appeals' ||
+      pathname.startsWith('/api/community/moderation/'))
+  ) {
+    return true;
+  }
+  if (method === 'PATCH' && pathname.startsWith('/api/community/moderation/')) {
     return true;
   }
   return false;

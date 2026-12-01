@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
-import { MainLayout } from "@/components/layout";
+import { MainLayout, PageHero } from "@/components/layout";
 import { Card, CardContent } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/Button";
 import { getSourcesRegistry } from "@/lib/site-data";
@@ -56,18 +56,16 @@ function SourcesLoadingSkeleton() {
 
 export default function SourcesPage() {
   return (
-    <MainLayout>
-      <section className="py-12 md:py-16 bg-background" aria-labelledby="sources-heading">
+    <MainLayout hasHero>
+      <PageHero
+        eyebrow="Audit & Provenansi Data"
+        title="Sumber Data"
+        description="Daftar lengkap sumber informasi yang terdaftar pada basis data platform beserta endpoint telemetri realtime yang digunakan pada Peta Nasional dan Analisis Tren."
+        imageSrc="/images/detail-globe-glow.jpg"
+        imageAlt="Latar bola dunia registri sumber data"
+      />
+      <section className="py-12 md:py-16 bg-background" aria-label="Registri sumber data">
         <div className="container-main">
-          <header className="mb-8">
-            <h1 id="sources-heading" className="font-display font-bold text-3xl md:text-4xl text-primary mb-3">
-              Sumber Data
-            </h1>
-            <p className="text-secondary-text text-lg max-w-3xl leading-relaxed">
-              Daftar lengkap sumber informasi yang terdaftar pada basis data platform beserta endpoint telemetri
-              realtime yang digunakan pada Peta Nasional dan Analisis Tren.
-            </p>
-          </header>
 
           <Suspense fallback={<SourcesLoadingSkeleton />}>
             <SourcesListFromDb />

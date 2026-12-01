@@ -1,15 +1,16 @@
 import { HTMLAttributes, forwardRef } from "react";
 
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
-  variant?: "default" | "bordered";
+  variant?: "default" | "bordered" | "dark";
   padding?: "none" | "sm" | "md" | "lg";
 }
 
 export const Card = forwardRef<HTMLDivElement, CardProps>(
   ({ variant = "default", padding = "md", className = "", children, ...props }, ref) => {
     const variantStyles = {
-      default: "bg-white border border-border",
-      bordered: "bg-white border-2 border-border",
+      default: "bg-white border border-border shadow-[0_1px_3px_rgba(15,53,72,0.06)]",
+      bordered: "bg-white border-2 border-border shadow-[0_2px_6px_rgba(15,53,72,0.07)]",
+      dark: "bg-gradient-to-br from-[#092230] to-[#0f3548] text-white border border-sky-200/15 shadow-[0_12px_32px_rgba(9,34,48,0.22)]",
     };
 
     const paddingStyles = {
@@ -22,7 +23,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
     return (
       <div
         ref={ref}
-        className={`${variantStyles[variant]} rounded-lg ${paddingStyles[padding]} ${className}`}
+        className={`${variantStyles[variant]} rounded-2xl transition-colors ${paddingStyles[padding]} ${className}`}
         {...props}
       >
         {children}
@@ -44,7 +45,7 @@ CardHeader.displayName = "CardHeader";
 
 export const CardTitle = forwardRef<HTMLHeadingElement, HTMLAttributes<HTMLHeadingElement>>(
   ({ className = "", ...props }, ref) => (
-    <h3 ref={ref} className={`font-display font-semibold text-lg ${className}`} {...props} />
+    <h3 ref={ref} className={`font-display font-semibold text-lg tracking-tight ${className}`} {...props} />
   )
 );
 CardTitle.displayName = "CardTitle";

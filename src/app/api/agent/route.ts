@@ -7,6 +7,15 @@ export const maxDuration = 60;
 
 const AgentQuerySchema = z.object({
   question: z.string().min(1).max(1500),
+  history: z
+    .array(
+      z.object({
+        role: z.enum(['user', 'assistant']),
+        content: z.string().min(1).max(2000),
+      })
+    )
+    .max(8)
+    .optional(),
 });
 
 function resolveLocalOrigin(request: Request): string {
@@ -64,6 +73,25 @@ export async function POST(request: Request) {
     );
   }
 
+  if (parsed.data.history) {
+    for (const turn of parsed.data.history) {
+      if (turn.role === 'user') {
+        const histCheck = detectPromptInjection(turn.content);
+        if (histCheck.blocked) {
+          return NextResponse.json(
+            {
+              error: {
+                code: 'PROMPT_POLICY_VIOLATION',
+                message: histCheck.reason ?? 'Riwayat percakapan ditolak oleh kebijakan keamanan.',
+              },
+            },
+            { status: 403, headers: { 'Cache-Control': 'no-store' } }
+          );
+        }
+      }
+    }
+  }
+
   const health = getAgentHealthStatus();
   if (!health.configured) {
     return NextResponse.json(
@@ -82,6 +110,7 @@ export async function POST(request: Request) {
     const result = await runDisasterAdkAgent({
       question: parsed.data.question.trim(),
       originUrl: resolveLocalOrigin(request),
+      history: parsed.data.history,
     });
 
     return NextResponse.json(result, {

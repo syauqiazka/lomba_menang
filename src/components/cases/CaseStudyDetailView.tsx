@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Badge, StatusBadge } from "@/components/ui/Badge";
@@ -24,24 +25,39 @@ function formatShortDate(iso?: string): string {
 }
 
 export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail }) {
-  return (
-    <section className="py-12 md:py-16 bg-background" aria-labelledby="case-heading">
-      <div className="container-main">
-        {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb studi kasus" className="mb-6 text-xs text-secondary-text flex items-center gap-1.5">
-          <Link href="/" className="hover:text-primary hover:underline">
-            Beranda
-          </Link>
-          <span aria-hidden="true">/</span>
-          <Link href="/kasus" className="hover:text-primary hover:underline">
-            Studi Kasus
-          </Link>
-          <span aria-hidden="true">/</span>
-          <span className="text-primary font-medium">{caseStudy.shortTitle}</span>
-        </nav>
+  const heroImage = caseStudy.slug.includes("ntt")
+    ? "/images/case-ntt-volcano.jpg"
+    : "/images/case-aceh-hydro.jpg";
 
-        <header className="mb-12">
-          <div className="flex flex-wrap items-center gap-2 text-sm text-secondary-text mb-4">
+  return (
+    <>
+      <section className="relative overflow-hidden bg-[#092230] text-white pt-28 pb-12 md:pt-36 md:pb-16">
+        <Image
+          src={heroImage}
+          alt={`Topografi wilayah ${caseStudy.region}`}
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center opacity-50"
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-[#071d2a]/94 via-[#0f3548]/80 to-[#165b70]/55"
+          aria-hidden="true"
+        />
+        <div className="container-main relative z-10 space-y-5">
+          <nav aria-label="Breadcrumb studi kasus" className="text-xs text-white/70 flex items-center gap-1.5">
+            <Link href="/" className="hover:text-white hover:underline">
+              Beranda
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/kasus" className="hover:text-white hover:underline">
+              Studi Kasus
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="text-white font-medium">{caseStudy.shortTitle}</span>
+          </nav>
+
+          <div className="flex flex-wrap items-center gap-2 text-sm">
             <Badge variant="default">Studi Kasus</Badge>
             <Badge variant={caseStudy.eventType === "geological" ? "warning" : "safe"}>
               {caseStudy.eventType === "geological" ? "Geologis" : "Hidrometeorologis"}
@@ -49,32 +65,36 @@ export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail 
             <Badge variant={caseStudy.status === "active" ? "safe" : "neutral"}>
               {caseStudy.statusLabel}
             </Badge>
-            <time dateTime={caseStudy.isoDate} className="font-mono text-xs px-2 py-0.5 rounded bg-secondary-background border border-border">
+            <time dateTime={caseStudy.isoDate} className="font-mono text-xs px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 text-white">
               {caseStudy.dateLabel}
             </time>
-            <span className="text-xs text-secondary-text">· {caseStudy.region}</span>
+            <span className="text-xs text-white/75">· {caseStudy.region}</span>
           </div>
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
-              <h1 id="case-heading" className="font-display font-bold text-3xl md:text-4xl lg:text-5xl text-primary mb-4">
+              <h1 id="case-heading" className="font-display font-bold text-3xl md:text-4xl lg:text-5xl text-white mb-4">
                 {caseStudy.title}
               </h1>
-              <p className="text-secondary-text text-lg max-w-3xl leading-relaxed">
+              <p className="text-white/80 text-base md:text-lg max-w-3xl leading-relaxed">
                 {caseStudy.description}
               </p>
             </div>
             <div className="flex-shrink-0">
-              <LinkButton href={`/peta?prov=${encodeURIComponent(caseStudy.provinceCode)}`} size="md">
+              <LinkButton variant="inverted" href={`/peta?prov=${encodeURIComponent(caseStudy.provinceCode)}`} size="md">
                 Buka di Peta Interaktif →
               </LinkButton>
             </div>
           </div>
 
-          <div className="mt-6 p-4 rounded-lg border border-border bg-secondary-background text-sm text-secondary-text max-w-4xl">
-            <strong className="text-primary">Provenansi Data Resmi:</strong> {caseStudy.dataNotice}
+          <div className="mt-4 p-4 rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md text-xs sm:text-sm text-white/85 max-w-4xl">
+            <strong className="text-white">Provenansi Data Resmi:</strong> {caseStudy.dataNotice}
           </div>
-        </header>
+        </div>
+      </section>
+
+      <section className="py-12 md:py-16 bg-background" aria-labelledby="case-heading">
+        <div className="container-main">
 
         {/* Official Impact Statistics */}
         <section aria-labelledby="stats-heading" className="mb-16">
@@ -285,5 +305,6 @@ export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail 
         </div>
       </div>
     </section>
+    </>
   );
 }

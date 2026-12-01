@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
 import Link from "next/link";
-import { MainLayout } from "@/components/layout";
+import { MainLayout, PageHero } from "@/components/layout";
 import { Card, CardContent } from "@/components/ui/Card";
 import { getMapRegions, getAllMapRegencies, getMapSummaryCounts } from "@/lib/map-data";
 import type { PublicStatus } from "@/types/map";
@@ -234,19 +234,16 @@ export default function MapPage({
   searchParams: Promise<{ status?: string; province?: string; prov?: string }>;
 }) {
   return (
-    <MainLayout>
-      <section className="py-10 md:py-14 bg-background" aria-labelledby="map-heading">
+    <MainLayout hasHero>
+      <PageHero
+        eyebrow="Geospasial · 38 Provinsi · 514 Kab/Kota"
+        title="Peta Nasional Bencana"
+        description="Peta vektor Indonesia dari Sabang sampai Merauke memadukan BMKG InaTEWS, PVMBG MAGMA, NASA FIRMS, serta status akses bantuan resmi BNPB & PU."
+        imageSrc="/images/hero-indonesia-map.jpg"
+        imageAlt="Peta relief topografi Indonesia"
+      />
+      <section className="py-10 md:py-14 bg-background" aria-label="Peta interaktif nasional">
         <div className="container-main">
-          <header className="mb-6">
-            <h1 id="map-heading" className="font-display font-bold text-3xl md:text-4xl text-primary mb-3">
-              Peta Nasional Bencana
-            </h1>
-            <p className="text-secondary-text text-lg max-w-3xl">
-              Peta vektor lokal Indonesia dari Sabang sampai Merauke. Klik provinsi pada peta atau daftar di samping
-              untuk memuat batas kabupaten/kota, memeriksa status akses bantuan, dan menelusuri sumber terverifikasi.
-            </p>
-          </header>
-
           <Suspense fallback={<MapSectionSkeleton />}>
             <MapPageContent searchParams={searchParams} />
           </Suspense>

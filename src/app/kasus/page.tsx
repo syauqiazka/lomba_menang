@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { MainLayout } from "@/components/layout";
+import { MainLayout, PageHero } from "@/components/layout";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { getAllCaseStudySummaries } from "@/lib/case-studies";
@@ -32,60 +33,77 @@ async function CaseStudiesListFromDb() {
   const caseStudies = await getAllCaseStudySummaries();
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      {caseStudies.map((caseStudy) => (
-        <Card key={caseStudy.slug} className="h-full flex flex-col hover:border-primary transition-colors">
-          <CardContent className="flex flex-col h-full">
-            <div className="flex flex-wrap items-center gap-2 text-sm mb-4">
-              <Badge variant={eventTypeConfig[caseStudy.eventType].badge} size="sm">
-                {eventTypeConfig[caseStudy.eventType].label}
-              </Badge>
-              <Badge variant={statusConfig[caseStudy.status].variant} size="sm">
-                {caseStudy.statusLabel}
-              </Badge>
-              <time dateTime={caseStudy.isoDate} className="text-secondary-text font-mono text-xs">
+    <div className="grid gap-8 md:grid-cols-2">
+      {caseStudies.map((caseStudy) => {
+        const coverSrc = caseStudy.slug.includes("ntt")
+          ? "/images/case-ntt-volcano.jpg"
+          : "/images/case-aceh-hydro.jpg";
+        return (
+          <Card key={caseStudy.slug} padding="none" className="h-full flex flex-col overflow-hidden hover:border-primary/40 transition-colors">
+            <div className="relative h-52 w-full bg-[#1a2e36]">
+              <Image
+                src={coverSrc}
+                alt={`Wilayah studi kasus ${caseStudy.region}`}
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover object-center"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#092230]/85 via-[#0f3548]/25 to-transparent" aria-hidden="true" />
+              <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2 text-xs">
+                <Badge variant={eventTypeConfig[caseStudy.eventType].badge} size="sm">
+                  {eventTypeConfig[caseStudy.eventType].label}
+                </Badge>
+                <Badge variant={statusConfig[caseStudy.status].variant} size="sm">
+                  {caseStudy.statusLabel}
+                </Badge>
+              </div>
+              <time
+                dateTime={caseStudy.isoDate}
+                className="absolute top-4 right-4 rounded-full bg-black/55 backdrop-blur-md px-3 py-1 text-white font-mono text-[11px]"
+              >
                 {caseStudy.dateLabel}
               </time>
             </div>
+            <CardContent className="p-6 flex flex-col flex-1">
+              <h2 className="font-display font-semibold text-2xl text-primary mb-2">{caseStudy.title}</h2>
+              <p className="text-secondary-text text-sm mb-4 flex-1 leading-relaxed">{caseStudy.description}</p>
 
-            <h2 className="font-display font-semibold text-2xl text-primary mb-2">{caseStudy.title}</h2>
-            <p className="text-secondary-text text-sm mb-4 flex-1 leading-relaxed">{caseStudy.description}</p>
+              <div className="flex flex-wrap gap-1.5 mb-4">
+                {caseStudy.statusBadges.map((st) => (
+                  <StatusBadge key={st} status={st} />
+                ))}
+              </div>
 
-            <div className="flex flex-wrap gap-1.5 mb-4">
-              {caseStudy.statusBadges.map((st) => (
-                <StatusBadge key={st} status={st} />
-              ))}
-            </div>
+              <div className="grid grid-cols-3 gap-3 text-center mb-5 p-4 bg-secondary-background rounded-2xl border border-border-inner">
+                {caseStudy.quickStats.map((stat) => (
+                  <div key={stat.label}>
+                    <div className="font-display font-bold tabular-nums text-xl sm:text-2xl text-primary">{stat.value}</div>
+                    <div className="text-secondary-text text-xs mt-1">{stat.label}</div>
+                  </div>
+                ))}
+              </div>
 
-            <div className="grid grid-cols-3 gap-3 text-center mb-5 p-4 bg-secondary-background rounded-lg border border-border-inner">
-              {caseStudy.quickStats.map((stat) => (
-                <div key={stat.label}>
-                  <div className="font-display font-bold text-xl sm:text-2xl text-primary">{stat.value}</div>
-                  <div className="text-secondary-text text-xs mt-1">{stat.label}</div>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border-inner mt-auto">
-              <Link
-                href={caseStudy.href}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-              >
-                Baca Studi Kasus
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </Link>
-              <Link
-                href={`/peta?prov=${encodeURIComponent(caseStudy.provinceCode)}`}
-                className="text-xs font-medium text-secondary-text hover:text-primary underline"
-              >
-                Lihat di Peta ({caseStudy.region}) →
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-      ))}
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border-inner mt-auto">
+                <Link
+                  href={caseStudy.href}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+                >
+                  Baca Studi Kasus
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </Link>
+                <Link
+                  href={`/peta?prov=${encodeURIComponent(caseStudy.provinceCode)}`}
+                  className="text-xs font-medium text-secondary-text hover:text-primary underline"
+                >
+                  Lihat di Peta ({caseStudy.region}) →
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        );
+      })}
     </div>
   );
 }
@@ -102,20 +120,16 @@ function CaseListSkeleton() {
 
 export default function CaseListingPage() {
   return (
-    <MainLayout>
-      <section className="py-12 md:py-16 bg-background" aria-labelledby="case-listing-heading">
+    <MainLayout hasHero>
+      <PageHero
+        eyebrow="Dossier Dampak Resmi BNPB & PU"
+        title="Studi Kasus Bencana"
+        description="Analisis mendalam kejadian bencana prioritas di Indonesia berbasis rekaman resmi BNPB Geoportal dan SITABA Kementerian PU — melacak dampak per kabupaten/kota dan status akses bantuan."
+        imageSrc="/images/case-aceh-hydro.jpg"
+        imageAlt="Peta topografi Sumatera bagian utara dan Aceh"
+      />
+      <section className="py-12 md:py-16 bg-background" aria-label="Daftar studi kasus bencana">
         <div className="container-main">
-          <header className="mb-10">
-            <h1 id="case-listing-heading" className="font-display font-bold text-3xl md:text-4xl lg:text-5xl text-primary mb-4">
-              Studi Kasus Bencana
-            </h1>
-            <p className="text-secondary-text text-lg max-w-3xl leading-relaxed">
-              Analisis mendalam kejadian bencana prioritas di Indonesia berbasis rekaman resmi BNPB Geoportal
-              dan SITABA Kementerian PU. Setiap studi kasus melacak dampak per kabupaten/kota, status akses bantuan,
-              dan rujukan sumber yang dapat diverifikasi.
-            </p>
-          </header>
-
           <Suspense fallback={<CaseListSkeleton />}>
             <CaseStudiesListFromDb />
           </Suspense>

@@ -4,12 +4,24 @@ import {
   MCPToolset,
   type StreamableHTTPConnectionParams,
 } from '@google/adk';
-import { getMcpServiceSecret, signServiceToken } from '@/lib/service-auth';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import {
+  getMcpServiceSecret,
+  isMcpSecretExplicitlyConfigured,
+  signServiceToken,
+} from '@/lib/service-auth';
 
 export const ADK_MODEL_NAME = 'gemini-2.5-flash';
 
+export interface AgentHistoryTurn {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
 export interface AgentHealthStatus {
   configured: boolean;
+  mcpSecretConfigured: boolean;
   model: string;
   mcpServers: Array<{
     id: string;
@@ -25,6 +37,8 @@ export interface RunAgentResult {
   model: string;
   toolsUsed: string[];
   durationMs: number;
+  mode: 'adk-gemini' | 'mcp-direct-fallback';
+  fallbackNotice?: string;
 }
 
 function getConfiguredGeminiKey(): string | undefined {
@@ -35,6 +49,7 @@ function getConfiguredGeminiKey(): string | undefined {
 export function getAgentHealthStatus(): AgentHealthStatus {
   return {
     configured: Boolean(getConfiguredGeminiKey()),
+    mcpSecretConfigured: isMcpSecretExplicitlyConfigured(),
     model: ADK_MODEL_NAME,
     mcpServers: [
       {
@@ -64,9 +79,384 @@ ATURAN KETAT:
 4. Jawab dalam Bahasa Indonesia yang jelas, ringkas, objektif, dan terstruktur (gunakan poin atau ringkasan singkat bila membantu).
 5. Platform ini tidak mengumpulkan donasi dan tidak meminta data pribadi pengguna.`;
 
+function buildContextualPrompt(question: string, history?: AgentHistoryTurn[]): string {
+  if (!history || history.length === 0) {
+    return question;
+  }
+
+  const recent = history.slice(-6).map((turn) => {
+    const speaker = turn.role === 'user' ? 'Pengguna' : 'Asisten';
+    const clipped = turn.content.trim().slice(0, 1200);
+    return `${speaker}: ${clipped}`;
+  });
+
+  return `Riwayat percakapan sebelumnya:\n${recent.join('\n')}\n\nPertanyaan terbaru pengguna:\n${question}`;
+}
+
+/* ---------- Direct Zero-Trust MCP Fallback ---------- */
+
+const KNOWN_REGIONS = [
+  'papua selatan',
+  'papua tengah',
+  'papua pegunungan',
+  'papua barat daya',
+  'papua barat',
+  'papua',
+  'nusa tenggara timur',
+  'ntt',
+  'nusa tenggara barat',
+  'ntb',
+  'aceh',
+  'sumatera utara',
+  'sumatera barat',
+  'sumatera selatan',
+  'riau',
+  'kepulauan riau',
+  'jambi',
+  'bengkulu',
+  'lampung',
+  'bangka belitung',
+  'banten',
+  'dki jakarta',
+  'jakarta',
+  'jawa barat',
+  'jawa tengah',
+  'di yogyakarta',
+  'yogyakarta',
+  'jawa timur',
+  'bali',
+  'kalimantan barat',
+  'kalimantan tengah',
+  'kalimantan selatan',
+  'kalimantan timur',
+  'kalimantan utara',
+  'sulawesi utara',
+  'sulawesi tengah',
+  'sulawesi selatan',
+  'sulawesi tenggara',
+  'gorontalo',
+  'sulawesi barat',
+  'maluku utara',
+  'maluku',
+  'sumedang',
+  'flores',
+  'sikka',
+  'bandung',
+  'semarang',
+  'surabaya',
+  'medan',
+  'padang',
+  'makassar',
+];
+
+function extractRegionQuery(lowerQuestion: string): string | null {
+  for (const region of KNOWN_REGIONS) {
+    if (lowerQuestion.includes(region)) {
+      if (region === 'ntt') return 'Nusa Tenggara Timur';
+      if (region === 'ntb') return 'Nusa Tenggara Barat';
+      return region;
+    }
+  }
+  const match = lowerQuestion.match(/\b(?:wilayah|provinsi|kabupaten|kota|daerah)\s+([a-z][a-z\s]{2,30})/);
+  if (match && match[1]) {
+    const cleaned = match[1].replace(/\b(yang|atau|dan|ini|terkini|terbaru)\b.*$/i, '').trim();
+    const stopWords = new Set(['mana', 'apa', 'mana saja', 'apa saja', 'saja', 'tertinggi', 'terbesar', 'berapa', 'bagaimana']);
+    if (cleaned.length >= 3 && !stopWords.has(cleaned)) return cleaned;
+  }
+  return null;
+}
+
+function detectIncidentCategory(lowerQuestion: string): string {
+  if (lowerQuestion.includes('gempa') || lowerQuestion.includes('tsunami')) return 'EARTHQUAKE';
+  if (lowerQuestion.includes('banjir') || lowerQuestion.includes('genangan')) return 'FLOOD';
+  if (lowerQuestion.includes('longsor') || lowerQuestion.includes('jalan putus')) return 'LANDSLIDE';
+  if (lowerQuestion.includes('gunung') || lowerQuestion.includes('erupsi') || lowerQuestion.includes('magma')) return 'VOLCANO';
+  if (lowerQuestion.includes('cuaca') || lowerQuestion.includes('hujan') || lowerQuestion.includes('angin')) return 'EXTREME_WEATHER';
+  if (lowerQuestion.includes('karhutla') || lowerQuestion.includes('titik panas') || lowerQuestion.includes('api') || lowerQuestion.includes('kebakaran')) return 'OTHER';
+  return 'ALL';
+}
+
+function parseMcpToolJson<T>(res: unknown): T | null {
+  if (!res || typeof res !== 'object') return null;
+  const content = (res as { content?: Array<{ type?: string; text?: string }> }).content;
+  if (!Array.isArray(content)) return null;
+  const textItem = content.find((c) => c.type === 'text' && typeof c.text === 'string');
+  if (!textItem?.text) return null;
+  try {
+    return JSON.parse(textItem.text) as T;
+  } catch {
+    return null;
+  }
+}
+
+function formatWibShort(iso: string): string {
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return iso;
+  return new Intl.DateTimeFormat('id-ID', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Asia/Jakarta',
+  }).format(dt) + ' WIB';
+}
+
+function buildFallbackNotice(reasonCode?: string, reasonMessage?: string): string {
+  if (reasonCode === '403') {
+    return 'API Gemini mengembalikan 403 (free tier belum aktif pada proyek Google AI Studio ini), sehingga jawaban diambil langsung melalui 2 Zero-Trust MCP Server resmi.';
+  }
+  if (reasonCode === '429') {
+    return 'Kuota permintaan API Gemini sedang penuh (429), sehingga jawaban diambil langsung melalui 2 Zero-Trust MCP Server resmi.';
+  }
+  const detail = reasonCode ? `kode ${reasonCode}` : reasonMessage ? reasonMessage.slice(0, 80) : 'gangguan layanan LLM';
+  return `Model Gemini sedang tidak tersedia (${detail}), sehingga jawaban diambil langsung melalui 2 Zero-Trust MCP Server resmi.`;
+}
+
+async function createAuthedMcpClient(url: string, token: string): Promise<Client> {
+  const client = new Client({ name: 'satgas-mcp-fallback', version: '1.0.0' });
+  const transport = new StreamableHTTPClientTransport(new URL(url), {
+    requestInit: {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  });
+  await client.connect(transport);
+  return client;
+}
+
+async function runDirectMcpFallback(params: {
+  question: string;
+  baseOrigin: string;
+  disasterToken: string;
+  geoToken: string;
+  reasonCode?: string;
+  reasonMessage?: string;
+}): Promise<{ answer: string; toolsUsed: string[]; fallbackNotice: string }> {
+  const lower = params.question.toLowerCase();
+  const wantsTrends = /\b(tren|naik|turun|minggu|grafik|perbandingan|provinsi|rapor)\b/.test(lower);
+  const wantsInarisk = /\b(inarisk|layer|indeks|peta bahaya)\b/.test(lower);
+  const wantsSources = /\b(sumber|instansi|registri|kredibel)\b/.test(lower);
+  const regionQuery = extractRegionQuery(lower);
+  const wantsIncidents =
+    /\b(gempa|banjir|longsor|gunung|karhutla|titik panas|cuaca|bencana|kejadian|terkini|terbaru|hari ini|status)\b/.test(lower) ||
+    (!wantsTrends && !wantsInarisk && !wantsSources && !regionQuery);
+
+  const disasterUrl = `${params.baseOrigin}/api/mcp/disaster-data`;
+  const geoUrl = `${params.baseOrigin}/api/mcp/geo-maps`;
+
+  const [disasterClient, geoClient] = await Promise.all([
+    createAuthedMcpClient(disasterUrl, params.disasterToken),
+    createAuthedMcpClient(geoUrl, params.geoToken),
+  ]);
+
+  const toolsUsed: string[] = [];
+  const sections: string[] = [];
+
+  try {
+    if (wantsIncidents) {
+      const category = detectIncidentCategory(lower);
+      toolsUsed.push('get_disaster_incidents');
+      const raw = await disasterClient.callTool({
+        name: 'get_disaster_incidents',
+        arguments: { category, limit: 6 },
+      });
+      const parsed = parseMcpToolJson<{
+        updatedAt?: string;
+        totalMatched?: number;
+        incidents?: Array<{
+          title: string;
+          categoryLabel: string;
+          occurredAt: string;
+          locationText: string;
+          summary: string;
+          sourceName?: string;
+        }>;
+      }>(raw);
+
+      if (parsed?.incidents && parsed.incidents.length > 0) {
+        const bullets = parsed.incidents
+          .map(
+            (inc) =>
+              `- **${inc.title}** (${inc.categoryLabel}) — ${inc.locationText}, ${formatWibShort(inc.occurredAt)}. ${inc.summary} _(Sumber: ${inc.sourceName ?? 'Instansi Resmi'})_`
+          )
+          .join('\n');
+        sections.push(
+          `### Kejadian Bencana Terkini (${parsed.totalMatched ?? parsed.incidents.length} tercatat)\n${bullets}`
+        );
+      }
+    }
+
+    if (wantsTrends) {
+      const category = detectIncidentCategory(lower);
+      toolsUsed.push('get_disaster_trends');
+      const raw = await disasterClient.callTool({
+        name: 'get_disaster_trends',
+        arguments: { category, rangeDays: 30 },
+      });
+      const parsed = parseMcpToolJson<{
+        dataUntilLabel?: string;
+        categoryLabel?: string;
+        unitLabel?: string;
+        summary?: {
+          last7dCount?: number;
+          prev7dCount?: number;
+          pctVsPrevWeek?: number | null;
+          totalRangeCount?: number;
+          avgPerDay?: number;
+        };
+        topIncreases?: Array<{
+          name: string;
+          count7d: number;
+          prev7d: number;
+          diff7d: number;
+          pctVsPrevWeek: number | null;
+        }>;
+        topProvincesBy7d?: Array<{
+          name: string;
+          count7d: number;
+          reportLabel: string;
+        }>;
+      }>(raw);
+
+      if (parsed?.summary) {
+        const pct =
+          parsed.summary.pctVsPrevWeek !== null && parsed.summary.pctVsPrevWeek !== undefined
+            ? ` (${parsed.summary.pctVsPrevWeek >= 0 ? '+' : ''}${parsed.summary.pctVsPrevWeek}% vs minggu lalu)`
+            : '';
+        const topList = (parsed.topIncreases ?? [])
+          .slice(0, 5)
+          .map(
+            (p) =>
+              `- **${p.name}**: **${p.count7d}** ${parsed.unitLabel ?? 'kejadian'} (naik +${p.diff7d} dari ${p.prev7d}${p.pctVsPrevWeek !== null ? `, +${p.pctVsPrevWeek}%` : ''})`
+          )
+          .join('\n');
+        sections.push(
+          `### Tren Bencana (${parsed.categoryLabel ?? 'Semua Bencana'} s.d. ${parsed.dataUntilLabel ?? '-'})\n- **7 hari terakhir:** **${parsed.summary.last7dCount ?? 0}** ${parsed.unitLabel ?? 'kejadian'}${pct}\n- **Total 30 hari:** ${parsed.summary.totalRangeCount ?? 0} (rata-rata ${parsed.summary.avgPerDay ?? 0}/hari)\n${topList ? `\n**Provinsi dengan kenaikan tertinggi:**\n${topList}` : ''}`
+        );
+      }
+    }
+
+    if (regionQuery) {
+      toolsUsed.push('search_indonesia_regions');
+      const regRaw = await geoClient.callTool({
+        name: 'search_indonesia_regions',
+        arguments: { query: regionQuery, limit: 4 },
+      });
+      const regParsed = parseMcpToolJson<{
+        regions?: Array<{ code: string; name: string; level: string; status: string }>;
+      }>(regRaw);
+
+      if (regParsed?.regions && regParsed.regions.length > 0) {
+        const primary = regParsed.regions[0];
+        toolsUsed.push('get_region_detail');
+        const detailRaw = await disasterClient.callTool({
+          name: 'get_region_detail',
+          arguments: { regionCode: primary.code },
+        });
+        const detailParsed = parseMcpToolJson<{
+          found?: boolean;
+          region?: {
+            code: string;
+            name: string;
+            status?: string;
+            stats?: Array<{ label: string; value: string; unit?: string; source?: { title?: string } }>;
+            eventImpacts?: Array<{ eventName: string; occurredAt: string; status?: string }>;
+          };
+        }>(detailRaw);
+
+        const listMd = regParsed.regions
+          .map((r) => `- **${r.name}** (Kode \`${r.code}\`) — Status: \`${r.status}\``)
+          .join('\n');
+
+        let detailExtra = '';
+        if (detailParsed?.found && detailParsed.region?.stats?.length) {
+          detailExtra =
+            '\n' +
+            detailParsed.region.stats
+              .slice(0, 4)
+              .map(
+                (s) =>
+                  `- ${s.label}: **${s.value}** ${s.unit ?? ''} _(${s.source?.title ?? 'Sumber Resmi'})_`
+              )
+              .join('\n');
+        }
+
+        sections.push(`### Status Wilayah Terkait ("${regionQuery}")\n${listMd}${detailExtra}`);
+      }
+    }
+
+    if (wantsInarisk) {
+      toolsUsed.push('get_inarisk_hazard_info');
+      const raw = await geoClient.callTool({
+        name: 'get_inarisk_hazard_info',
+        arguments: { hazardType: 'ALL' },
+      });
+      const parsed = parseMcpToolJson<{
+        layers?: Array<{ id: string; name: string; wmsLayer: string; description: string }>;
+      }>(raw);
+
+      if (parsed?.layers && parsed.layers.length > 0) {
+        const listMd = parsed.layers
+          .map((l) => `- **${l.name}** (\`${l.wmsLayer}\`): ${l.description}`)
+          .join('\n');
+        sections.push(`### Layer Indeks Bahaya inaRISK BNPB ([Buka Peta](/peta))\n${listMd}`);
+      }
+    }
+
+    if (wantsSources) {
+      toolsUsed.push('list_official_sources');
+      const raw = await disasterClient.callTool({
+        name: 'list_official_sources',
+        arguments: {},
+      });
+      const parsed = parseMcpToolJson<{
+        totalSources?: number;
+        sources?: Array<{ title: string; category: string; url?: string }>;
+      }>(raw);
+
+      if (parsed?.sources && parsed.sources.length > 0) {
+        const listMd = parsed.sources
+          .slice(0, 8)
+          .map((s) => `- **${s.title}** (${s.category})${s.url ? ` — [${s.url}](${s.url})` : ''}`)
+          .join('\n');
+        sections.push(`### Sumber Data Resmi Terverifikasi (${parsed.totalSources ?? parsed.sources.length} registri)\n${listMd}`);
+      }
+    }
+
+    if (sections.length === 0) {
+      toolsUsed.push('get_disaster_incidents');
+      const raw = await disasterClient.callTool({
+        name: 'get_disaster_incidents',
+        arguments: { category: 'ALL', limit: 5 },
+      });
+      const parsed = parseMcpToolJson<{
+        incidents?: Array<{ title: string; locationText: string; occurredAt: string }>;
+      }>(raw);
+      const fallbackBullets = (parsed?.incidents ?? [])
+        .map((inc) => `- **${inc.title}** — ${inc.locationText} (${formatWibShort(inc.occurredAt)})`)
+        .join('\n');
+      sections.push(
+        `### Ringkasan Kejadian Bencana Terkini\n${fallbackBullets || 'Belum ada insiden aktif yang tercatat saat ini.'}`
+      );
+    }
+
+    sections.push(
+      `Lihat visualisasi lengkap di [Peta Nasional](/peta) dan [Analisis Tren](/tren).`
+    );
+
+    return {
+      answer: sections.join('\n\n'),
+      toolsUsed: Array.from(new Set(toolsUsed)),
+      fallbackNotice: buildFallbackNotice(params.reasonCode, params.reasonMessage),
+    };
+  } finally {
+    await Promise.allSettled([disasterClient.close(), geoClient.close()]);
+  }
+}
+
 export async function runDisasterAdkAgent(params: {
   question: string;
   originUrl: string;
+  history?: AgentHistoryTurn[];
 }): Promise<RunAgentResult> {
   const apiKey = getConfiguredGeminiKey();
   if (!apiKey) {
@@ -131,21 +521,28 @@ export async function runDisasterAdkAgent(params: {
 
     const toolsUsedSet = new Set<string>();
     const textChunks: string[] = [];
+    const promptWithContext = buildContextualPrompt(params.question, params.history);
+
+    let adkErrorCode: string | undefined;
+    let adkErrorMessage: string | undefined;
 
     for await (const event of runner.runEphemeral({
       userId: 'public_user',
       newMessage: {
         role: 'user',
-        parts: [{ text: params.question }],
+        parts: [{ text: promptWithContext }],
       },
     })) {
+      if (event.errorCode || event.errorMessage) {
+        adkErrorCode = event.errorCode;
+        adkErrorMessage = event.errorMessage;
+      }
       const parts = event.content?.parts ?? [];
       for (const part of parts) {
         if (part.functionCall?.name) {
           toolsUsedSet.add(part.functionCall.name);
         }
         if (typeof part.text === 'string' && part.text.trim()) {
-          // Collect model text responses (skip user echo)
           if (event.author && event.author !== 'user') {
             textChunks.push(part.text);
           }
@@ -153,15 +550,46 @@ export async function runDisasterAdkAgent(params: {
       }
     }
 
-    const answer =
-      textChunks.join('\n').trim() ||
-      'Maaf, asisten tidak menghasilkan jawaban untuk pertanyaan tersebut. Silakan coba pertanyaan yang lebih spesifik.';
+    if (textChunks.length > 0) {
+      return {
+        answer: textChunks.join('\n').trim(),
+        model: ADK_MODEL_NAME,
+        toolsUsed: Array.from(toolsUsedSet),
+        durationMs: Date.now() - startedAt,
+        mode: 'adk-gemini',
+      };
+    }
+
+    if (adkErrorCode || adkErrorMessage) {
+      console.warn(
+        `[adk-disaster-agent] Gemini returned error (${adkErrorCode ?? 'unknown'}), switching to Zero-Trust MCP fallback.`
+      );
+      const fallback = await runDirectMcpFallback({
+        question: params.question,
+        baseOrigin,
+        disasterToken,
+        geoToken,
+        reasonCode: adkErrorCode,
+        reasonMessage: adkErrorMessage,
+      });
+
+      return {
+        answer: fallback.answer,
+        model: ADK_MODEL_NAME,
+        toolsUsed: fallback.toolsUsed,
+        durationMs: Date.now() - startedAt,
+        mode: 'mcp-direct-fallback',
+        fallbackNotice: fallback.fallbackNotice,
+      };
+    }
 
     return {
-      answer,
+      answer:
+        'Maaf, asisten tidak menghasilkan jawaban untuk pertanyaan tersebut. Silakan coba pertanyaan yang lebih spesifik.',
       model: ADK_MODEL_NAME,
       toolsUsed: Array.from(toolsUsedSet),
       durationMs: Date.now() - startedAt,
+      mode: 'adk-gemini',
     };
   } finally {
     await Promise.allSettled([disasterToolset.close(), geoToolset.close()]);

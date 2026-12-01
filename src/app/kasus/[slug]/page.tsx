@@ -65,7 +65,7 @@ function CaseDetailSkeleton() {
 
 export default function CasePage({ params }: CasePageProps) {
   return (
-    <MainLayout>
+    <MainLayout hasHero>
       <Suspense fallback={<CaseDetailSkeleton />}>
         <CaseDetailLoader params={params} />
       </Suspense>

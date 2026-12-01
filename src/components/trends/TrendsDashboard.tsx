@@ -202,25 +202,8 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
 
   return (
     <div className="space-y-6">
-      {/* Header + Category Filter Pills */}
-      <header className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <h1 id="trends-heading" className="font-display font-bold text-3xl md:text-4xl text-primary">
-              Tren Bencana Nasional
-            </h1>
-            <p className="text-secondary-text text-base mt-2 max-w-3xl">
-              Grafik kejadian bencana harian lintas wilayah, perbandingan terhadap minggu dan tahun sebelumnya, serta rapor tren 38 provinsi Indonesia.
-            </p>
-          </div>
-          <Link
-            href="/peta"
-            className="text-sm font-medium text-primary underline hover:text-black whitespace-nowrap flex-shrink-0"
-          >
-            Buka Peta Interaktif →
-          </Link>
-        </div>
-
+      {/* Category Filter Pills */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Pilih kategori bencana">
           {CATEGORY_TABS.map((tab) => {
             const active = data.category === tab.key;
@@ -248,7 +231,7 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
             );
           })}
         </div>
-      </header>
+      </div>
 
       {/* Top 3 KPI Summary Cards */}
       <section aria-label="Ringkasan 7 hari terakhir" className="grid gap-4 md:grid-cols-3">

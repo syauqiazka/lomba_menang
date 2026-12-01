@@ -1,0 +1,95 @@
+import Image from "next/image";
+import Link from "next/link";
+
+interface ImpactCounterBannerProps {
+  eyebrow?: string;
+  heading?: string;
+  subtitle?: string;
+  metricValue?: string;
+  metricCaption?: string;
+  primaryHref?: string;
+  primaryLabel?: string;
+  secondaryHref?: string;
+  secondaryLabel?: string;
+}
+
+export function ImpactCounterBanner({
+  eyebrow = "Cakupan Transparansi Nasional",
+  heading = "Informasi Akurat Membantu Respon Lebih Cepat",
+  subtitle = "Bismillah Menang menghubungkan data telemetri resmi BMKG, BNPB, dan Kementerian PU dengan direktori kampanye eksternal yang terverifikasi — 0% penampungan dana internal.",
+  metricValue = "514 Kab/Kota",
+  metricCaption = "38 Provinsi Terpetakan · 0% Perantara Dana · Audit Publik",
+  primaryHref = "/bantuan/donasi",
+  primaryLabel = "Direktori Donasi Eksternal →",
+  secondaryHref = "/login",
+  secondaryLabel = "Masuk / Kirim Laporan",
+}: ImpactCounterBannerProps) {
+  return (
+    <div className="relative rounded-[28px] overflow-hidden border border-sky-200/20 bg-gradient-to-br from-[#081d29] via-[#0f3d56] to-[#196b82] text-white px-6 py-14 sm:px-12 sm:py-20 text-center shadow-2xl">
+      <div
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_15%,rgba(245,183,49,0.22),transparent_58%)]"
+        aria-hidden="true"
+      />
+
+      {/* 4 Floating Circular Raster Medallions */}
+      <div
+        className="hidden md:block absolute top-10 left-10 w-16 h-16 rounded-full overflow-hidden ring-2 ring-white/40 shadow-lg"
+        aria-hidden="true"
+      >
+        <Image src="/images/case-aceh-hydro.jpg" alt="" fill sizes="64px" className="object-cover" />
+      </div>
+      <div
+        className="hidden md:block absolute bottom-12 left-16 w-20 h-20 rounded-full overflow-hidden ring-2 ring-white/40 shadow-lg"
+        aria-hidden="true"
+      >
+        <Image src="/images/detail-glass-contours.jpg" alt="" fill sizes="80px" className="object-cover" />
+      </div>
+      <div
+        className="hidden md:block absolute top-12 right-14 w-16 h-16 rounded-full overflow-hidden ring-2 ring-white/40 shadow-lg"
+        aria-hidden="true"
+      >
+        <Image src="/images/case-ntt-volcano.jpg" alt="" fill sizes="64px" className="object-cover" />
+      </div>
+      <div
+        className="hidden md:block absolute bottom-12 right-12 w-20 h-20 rounded-full overflow-hidden ring-2 ring-white/40 shadow-lg"
+        aria-hidden="true"
+      >
+        <Image src="/images/detail-globe-glow.jpg" alt="" fill sizes="80px" className="object-cover" />
+      </div>
+
+      <div className="relative z-10 max-w-2xl mx-auto space-y-5">
+        <p className="font-mono text-xs uppercase tracking-widest text-[#fde047]">
+          {eyebrow}
+        </p>
+        <h2 className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-white leading-tight">
+          {heading}
+        </h2>
+        <p className="text-sm sm:text-base text-white/85 leading-relaxed">{subtitle}</p>
+
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
+          <Link
+            href={primaryHref}
+            className="inline-flex items-center justify-center rounded-full bg-[#f5b731] px-7 py-3 text-sm sm:text-base font-semibold text-[#092230] hover:bg-[#facc15] transition-colors shadow-md"
+          >
+            {primaryLabel}
+          </Link>
+          <Link
+            href={secondaryHref}
+            className="inline-flex items-center justify-center rounded-full border border-white/35 bg-white/10 backdrop-blur-md px-6 py-3 text-sm sm:text-base font-medium text-white hover:bg-white/20 transition-colors"
+          >
+            {secondaryLabel}
+          </Link>
+        </div>
+
+        <div className="pt-6 border-t border-white/15">
+          <p className="font-display font-extrabold tabular-nums tracking-tight text-5xl sm:text-6xl lg:text-7xl text-white">
+            {metricValue}
+          </p>
+          <p className="mt-2 font-mono text-[11px] uppercase tracking-widest text-white/75">
+            {metricCaption}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

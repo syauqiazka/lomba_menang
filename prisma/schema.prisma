@@ -154,3 +154,553 @@ model Stat {
   @@index([key])
   @@index([asOfDate])
 }
+
+// ============================================================================
+// Community Trust & Safety — External Donation Ecosystem (Additive Models)
+// ============================================================================
+
+enum UserRole {
+  APPLICANT
+  MODERATOR
+  ADMIN
+}
+
+enum ApplicantType {
+  OFFICIAL_ORGANIZATION
+  COMMUNITY_GROUP
+  INDIVIDUAL
+}
+
+enum PlatformLegalReviewStatus {
+  PENDING
+  IN_REVIEW
+  CLEARED
+  BLOCKED
+}
+
+enum PlatformApprovalStatus {
+  PENDING_REVIEW
+  APPROVED
+  SUSPENDED
+  REJECTED
+  EXPIRED
+}
+
+enum PlatformApiAvailability {
+  NONE
+  PRIVATE_B2B_ONLY
+  DOCUMENTED_SANDBOX
+  DOCUMENTED_PUBLIC
+}
+
+enum ApiAuthorizationStatus {
+  NOT_AUTHORIZED
+  SANDBOX_AUTHORIZED
+  PRODUCTION_AUTHORIZED
+  REVOKED
+}
+
+enum CampaignApplicationStatus {
+  DRAFT
+  SUBMITTED
+  IDENTITY_REVIEW
+  BENEFICIARY_REVIEW
+  LEGAL_REVIEW
+  PLATFORM_REVIEW
+  NEEDS_MORE_INFORMATION
+  APPROVED
+  REJECTED
+  SUSPENDED
+  EXPIRED
+}
+
+enum CampaignIntegrationMethod {
+  EXTERNAL_LINK
+  AUTHORIZED_API
+}
+
+enum CampaignPublicStatus {
+  ACTIVE
+  PAUSED
+  SUSPENDED
+  EXPIRED
+  ARCHIVED
+}
+
+enum VerificationCategory {
+  APPLICANT_IDENTITY
+  ORGANIZATION_LEGITIMACY
+  APPLICANT_AUTHORIZATION
+  BENEFICIARY_RELATIONSHIP
+  BENEFICIARY_CONSENT
+  CAMPAIGN_PURPOSE
+  NEED_EVIDENCE
+  GEO_DISASTER_RELEVANCE
+  LEGAL_ELIGIBILITY
+  EXTERNAL_PLATFORM
+  DESTINATION_URL_SAFETY
+  STATUS_AND_EXPIRY
+  FRAUD_IMPERSONATION
+  PRIVACY_EXPLOITATION
+}
+
+enum VerificationDecision {
+  PENDING
+  PASSED
+  NEEDS_INFO
+  FAILED
+}
+
+enum ComplaintCategory {
+  SUSPECTED_FRAUD
+  IMPERSONATION
+  MISLEADING_CLAIMS
+  UNAUTHORIZED_FUNDRAISING
+  INCORRECT_DESTINATION
+  PRIVACY_VIOLATION
+}
+
+enum ComplaintStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED_VALID
+  DISMISSED
+}
+
+model ExternalFundraisingPlatform {
+  id                      String                    @id @default(cuid())
+  name                    String
+  officialDomain          String                    @unique
+  officialWebsite         String
+  legalOperator           String
+  legalReviewStatus       PlatformLegalReviewStatus @default(PENDING)
+  verificationStatus      PlatformApprovalStatus    @default(PENDING_REVIEW)
+  termsUrl                String?
+  privacyPolicyUrl        String?
+  verificationProcedures  String?
+  paymentResponsibility   String
+  refundComplaintUrl      String?
+  fraudReportUrl          String?
+  apiAvailability         PlatformApiAvailability   @default(NONE)
+  apiDocsUrl              String?
+  apiAuthorizationStatus  ApiAuthorizationStatus    @default(NOT_AUTHORIZED)
+  partnershipStatus       String                    @default("NOT_PARTNERED")
+  reviewedAt              DateTime?
+  reviewedBy              String?
+  createdAt               DateTime                  @default(now())
+  updatedAt               DateTime                  @updatedAt
+
+  applications            FundraisingCampaignApplication[]
+  campaigns               FundraisingCampaign[]
+  syncLogs                FundraisingPlatformSyncLog[]
+  auditEvents             CampaignAuditEvent[]
+
+  @@index([verificationStatus])
+  @@index([apiAuthorizationStatus])
+}
+
+model FundraisingCampaignApplication {
+  id                          String                    @id @default(cuid())
+  applicantUserId             String
+  applicantType               ApplicantType
+  organizationId              String?
+  organizationLegalName       String?
+  organizationRegNumber       String?
+  groupName                   String?
+  authorizedRepresentative    String
+  title                       String
+  description                 String
+  purpose                     String
+  disasterContext             String
+  beneficiaryDescription      String
+  relationshipToBeneficiaries String
+  provinceCode                String?
+  regencyCode                 String?
+  externalPlatformId          String
+  externalPlatform            ExternalFundraisingPlatform @relation(fields: [externalPlatformId], references: [id])
+  externalCampaignUrl         String
+  campaignExpiresAt           DateTime
+  accountabilityPlan          String
+  legalBasisNotes             String?
+  applicationStatus           CampaignApplicationStatus @default(SUBMITTED)
+  submittedAt                 DateTime?
+  reviewedAt                  DateTime?
+  createdAt                   DateTime                  @default(now())
+  updatedAt                   DateTime                  @updatedAt
+
+  campaign                    FundraisingCampaign?
+  verifications               CampaignVerification[]
+  auditEvents                 CampaignAuditEvent[]
+  privateEvidence             PrivateEvidenceRecord[]
+
+  @@index([applicantUserId])
+  @@index([applicantType])
+  @@index([applicationStatus])
+  @@index([externalPlatformId])
+}
+
+model FundraisingCampaign {
+  id                    String                      @id @default(cuid())
+  applicationId         String                      @unique
+  application           FundraisingCampaignApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  title                 String
+  publicDescription     String
+  purpose               String
+  organizerDisplayName  String
+  applicantType         ApplicantType
+  disasterContext       String
+  provinceCode          String?
+  regencyCode           String?
+  externalPlatformId    String
+  externalPlatform      ExternalFundraisingPlatform @relation(fields: [externalPlatformId], references: [id])
+  externalCampaignId    String?
+  externalCampaignUrl   String
+  integrationMethod     CampaignIntegrationMethod   @default(EXTERNAL_LINK)
+  publicStatus          CampaignPublicStatus        @default(ACTIVE)
+  verificationSummary   String
+  verificationBadges    Json
+  syncedFinancials      Json?
+  verifiedAt            DateTime
+  lastCheckedAt         DateTime
+  lastSyncedAt          DateTime?
+  expiresAt             DateTime
+  createdAt             DateTime                    @default(now())
+  updatedAt             DateTime                    @updatedAt
+
+  verifications         CampaignVerification[]
+  auditEvents           CampaignAuditEvent[]
+  syncLogs              FundraisingPlatformSyncLog[]
+  complaints            CampaignComplaint[]
+
+  @@index([publicStatus])
+  @@index([provinceCode])
+  @@index([applicantType])
+  @@index([externalPlatformId])
+  @@index([expiresAt])
+}
+
+model CampaignVerification {
+  id                   String                         @id @default(cuid())
+  applicationId        String
+  application          FundraisingCampaignApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  campaignId           String?
+  campaign             FundraisingCampaign?           @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  reviewerId           String
+  verificationCategory VerificationCategory
+  decision             VerificationDecision
+  evidenceReferences   String?
+  internalNotes        String?
+  createdAt            DateTime                       @default(now())
+
+  @@index([applicationId])
+  @@index([campaignId])
+  @@index([verificationCategory])
+}
+
+model CampaignAuditEvent {
+  id            String                          @id @default(cuid())
+  campaignId    String?
+  campaign      FundraisingCampaign?            @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  applicationId String?
+  application   FundraisingCampaignApplication? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  platformId    String?
+  platform      ExternalFundraisingPlatform?    @relation(fields: [platformId], references: [id], onDelete: SetNull)
+  actorId       String
+  actorRole     UserRole
+  action        String
+  previousValue String?
+  newValue      String?
+  reason        String
+  createdAt     DateTime                        @default(now())
+
+  @@index([campaignId])
+  @@index([applicationId])
+  @@index([platformId])
+  @@index([createdAt])
+}
+
+model FundraisingPlatformSyncLog {
+  id            String                      @id @default(cuid())
+  platformId    String
+  platform      ExternalFundraisingPlatform @relation(fields: [platformId], references: [id], onDelete: Cascade)
+  campaignId    String
+  campaign      FundraisingCampaign         @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  syncStatus    String
+  syncTimestamp DateTime                    @default(now())
+  errorCode     String?
+  errorSummary  String?
+
+  @@index([platformId])
+  @@index([campaignId])
+  @@index([syncTimestamp])
+}
+
+model CampaignComplaint {
+  id              String              @id @default(cuid())
+  campaignId      String
+  campaign        FundraisingCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  reporterType    String              @default("PUBLIC")
+  category        ComplaintCategory
+  description     String
+  status          ComplaintStatus     @default(OPEN)
+  resolutionNotes String?
+  resolvedBy      String?
+  resolvedAt      DateTime?
+  createdAt       DateTime            @default(now())
+
+  @@index([campaignId])
+  @@index([status])
+}
+
+model PrivateEvidenceRecord {
+  id               String                         @id @default(cuid())
+  applicationId    String
+  application      FundraisingCampaignApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  applicantUserId  String
+  documentType     String
+  originalFilename String
+  mimeType         String
+  sizeBytes        Int
+  sha256           String
+  storageKey       String                         @unique
+  retentionUntil   DateTime
+  createdAt        DateTime                       @default(now())
+
+  @@index([applicationId])
+  @@index([applicantUserId])
+}
+
+// ============================================================================
+// Community Trust & Safety System — Structured Reporting & Moderation (Additive)
+// ============================================================================
+
+enum CommunityReportCategory {
+  DISASTER_CONDITION
+  INFRASTRUCTURE_DAMAGE
+  ROAD_ACCESS
+  EVACUATION_SHELTER
+  COMMUNITY_NEEDS
+  PUBLIC_FACILITY
+  VERIFIED_FIELD_UPDATE
+}
+
+enum CommunityModerationStatus {
+  PENDING
+  UNDER_REVIEW
+  NEEDS_MORE_INFORMATION
+  APPROVED
+  REJECTED
+  FLAGGED
+  ARCHIVED
+}
+
+enum CommunityVerificationLabel {
+  AWAITING_REVIEW
+  UNDER_VERIFICATION
+  CONFIRMED
+  PARTIALLY_CONFIRMED
+  UNCONFIRMED
+  REJECTED
+}
+
+enum SafetyRiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum CommunityClaimStatus {
+  UNVERIFIED
+  CONFIRMED
+  DISPUTED
+  FALSE
+}
+
+enum CommunityAppealStatus {
+  OPEN
+  UNDER_REVIEW
+  ACCEPTED
+  REJECTED
+}
+
+enum CommunityAbuseCategory {
+  PERSONAL_FUNDRAISING
+  FRAUDULENT_CLAIM
+  DELIBERATE_MISINFORMATION
+  HARASSMENT
+  VICTIM_IDENTITY_EXPOSURE
+  REPEATED_SPAM
+  MALICIOUS_LINK
+}
+
+enum CommunityAbuseStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED_VALID
+  DISMISSED
+}
+
+enum AccountEnforcementAction {
+  WARNING
+  TEMPORARY_SUSPENSION
+  PERMANENT_SUSPENSION
+  REINSTATED
+}
+
+model CommunityReport {
+  id                      String                     @id @default(cuid())
+  submitterUserId         String
+  category                CommunityReportCategory
+  title                   String
+  description             String
+  provinceCode            String
+  provinceName            String
+  regencyName             String
+  districtName            String?
+  villageName             String?
+  observedAt              DateTime?
+  submittedAt             DateTime                   @default(now())
+  publishedAt             DateTime?
+  updatedAt               DateTime                   @updatedAt
+  optionalReferenceUrl    String?
+  moderationStatus        CommunityModerationStatus  @default(PENDING)
+  verificationLabel       CommunityVerificationLabel @default(AWAITING_REVIEW)
+  overallRiskLevel        SafetyRiskLevel            @default(LOW)
+  restrictedQueue         Boolean                    @default(false)
+  privacyRedactionApplied Boolean                    @default(false)
+  contentHash             String
+  verificationSummary     String?
+  correctionNotice        String?
+  honestyConfirmed        Boolean                    @default(true)
+
+  safetyChecks            CommunitySafetyCheck[]
+  claims                  CommunityReportClaim[]
+  evidence                CommunityEvidence[]
+  moderationEvents        CommunityModerationEvent[]
+  abuseReports            CommunityAbuseReport[]
+  appeals                 CommunityAppeal[]
+
+  @@index([moderationStatus])
+  @@index([category])
+  @@index([provinceCode])
+  @@index([submitterUserId])
+  @@index([contentHash])
+}
+
+model CommunitySafetyCheck {
+  id                 String          @id @default(cuid())
+  reportId           String
+  report             CommunityReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  checkName          String
+  result             String
+  riskLevel          SafetyRiskLevel
+  reasonSummary      String
+  evidenceReferences String?
+  ruleVersion        String
+  createdAt          DateTime        @default(now())
+
+  @@index([reportId])
+  @@index([checkName])
+}
+
+model CommunityReportClaim {
+  id                String               @id @default(cuid())
+  reportId          String
+  report            CommunityReport      @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  claimText         String
+  status            CommunityClaimStatus @default(UNVERIFIED)
+  evidenceReference String?
+  moderatorId       String?
+  updatedAt         DateTime             @updatedAt
+
+  @@index([reportId])
+}
+
+model CommunityEvidence {
+  id                       String          @id @default(cuid())
+  reportId                 String
+  report                   CommunityReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  submitterUserId          String
+  originalFilename         String
+  mimeType                 String
+  sizeBytes                Int
+  sha256                   String
+  storageKey               String          @unique
+  hasQrisMarker            Boolean         @default(false)
+  isDuplicateImage         Boolean         @default(false)
+  privacyRedactionRequired Boolean         @default(false)
+  isPublicApproved         Boolean         @default(false)
+  safetySummary            String
+  retentionUntil           DateTime
+  createdAt                DateTime        @default(now())
+
+  @@index([reportId])
+  @@index([sha256])
+}
+
+model CommunityModerationEvent {
+  id                       String                     @id @default(cuid())
+  reportId                 String
+  report                   CommunityReport            @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  moderatorId              String
+  moderatorRole            UserRole
+  action                   String
+  previousStatus           CommunityModerationStatus?
+  newStatus                CommunityModerationStatus?
+  reason                   String
+  internalNotes            String?
+  externalSourceReferences String?
+  evidenceReferences       String?
+  createdAt                DateTime                   @default(now())
+
+  @@index([reportId])
+  @@index([createdAt])
+}
+
+model CommunityAbuseReport {
+  id              String                 @id @default(cuid())
+  reportId        String
+  report          CommunityReport        @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  reporterUserId  String
+  category        CommunityAbuseCategory
+  description     String
+  status          CommunityAbuseStatus   @default(OPEN)
+  resolutionNotes String?
+  resolvedBy      String?
+  resolvedAt      DateTime?
+  createdAt       DateTime               @default(now())
+
+  @@index([reportId])
+  @@index([status])
+}
+
+model CommunityAppeal {
+  id              String                @id @default(cuid())
+  reportId        String
+  report          CommunityReport       @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  appellantUserId String
+  reason          String
+  status          CommunityAppealStatus @default(OPEN)
+  decisionNotes   String?
+  decidedBy       String?
+  decidedAt       DateTime?
+  createdAt       DateTime              @default(now())
+
+  @@index([reportId])
+  @@index([status])
+}
+
+model CommunityAccountEnforcement {
+  id                String                   @id @default(cuid())
+  targetUserId      String
+  action            AccountEnforcementAction
+  reason            String
+  violationCategory CommunityAbuseCategory
+  moderatorId       String
+  expiresAt         DateTime?
+  createdAt         DateTime                 @default(now())
+
+  @@index([targetUserId])
+  @@index([createdAt])
+}
