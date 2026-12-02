@@ -64,7 +64,7 @@ const EVIDENCE_STEPS = [
   {
     number: "04",
     title: "Verifikasi Manusia",
-    description: "Laporan komunitas dan kampanye eksternal disaring otomatis lalu diputuskan moderator manusia.",
+    description: "Laporan komunitas, catatan kebutuhan, dan bukti bantuan disaring otomatis lalu diputuskan verifikator manusia.",
   },
 ];
 

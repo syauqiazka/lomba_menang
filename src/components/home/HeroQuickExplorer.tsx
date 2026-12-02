@@ -59,8 +59,8 @@ export function HeroQuickExplorer() {
       aria-label="Navigasi cepat data bencana nasional"
       className="w-full rounded-2xl bg-white/96 backdrop-blur-xl text-primary-text border border-white/80 shadow-[0_20px_50px_rgba(0,0,0,0.3)] p-2.5 sm:p-3"
     >
-      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-12 items-center">
-        <div className="lg:col-span-4 px-3 py-1.5 rounded-xl bg-[#f3f7f9] border border-[#d5e2ea]">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12 items-center">
+        <div className="min-w-0 lg:col-span-4 px-3 py-1.5 rounded-xl bg-[#f3f7f9] border border-[#d5e2ea]">
           <label
             htmlFor="hero-prov"
             className="block font-mono text-[10px] uppercase tracking-wider text-[#16697a]"

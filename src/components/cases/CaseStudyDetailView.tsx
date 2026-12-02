@@ -109,7 +109,7 @@ export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail 
           <h2 id="stats-heading" className="font-display font-semibold text-2xl text-primary mb-6">
             Statistik Dampak Resmi
           </h2>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
             {caseStudy.stats.map((stat) => (
               <StatisticDisplay key={stat.key} data={stat} variant="featured" />
             ))}
@@ -219,7 +219,7 @@ export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail 
           <h2 id="evidence-heading" className="font-display font-semibold text-2xl text-primary mb-6">
             Sumber Resmi &amp; Rujukan Data
           </h2>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {caseStudy.sources.map((src) => (
               <Card key={src.id} className="hover:border-primary transition-colors">
                 <CardContent>
@@ -265,7 +265,7 @@ export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail 
           <h2 id="case-methodology-heading" className="font-display font-semibold text-2xl text-primary mb-6">
             Metodologi &amp; Keterbatasan Studi Kasus
           </h2>
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             <Card>
               <CardContent>
                 <h3 className="font-display font-semibold text-base text-primary mb-3">Pengumpulan Data</h3>

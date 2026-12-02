@@ -340,7 +340,7 @@ export function LoginPageClient() {
               </h2>
               <p className="text-xs text-secondary-text leading-relaxed">
                 Akun dilindungi kata sandi terenkripsi (<code className="font-mono">scrypt</code>) di
-                basis data agar riwayat laporan dan pengajuan kampanye hanya dapat diakses oleh pemiliknya.
+                basis data agar riwayat laporan, kebutuhan warga, dan catatan bantuan hanya dapat diakses oleh pemiliknya.
               </p>
             </div>
 
@@ -641,8 +641,8 @@ export function LoginPageClient() {
                 onChange={(e) => setStaffRole(e.target.value as "MODERATOR" | "ADMIN")}
                 className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-sm"
               >
-                <option value="MODERATOR">MODERATOR (Verifikasi Laporan, Banding &amp; Kampanye)</option>
-                <option value="ADMIN">ADMIN (Termasuk Persetujuan Platform &amp; Suspensi Permanen)</option>
+                <option value="MODERATOR">MODERATOR (Verifikasi Laporan, Kebutuhan &amp; Bantuan)</option>
+                <option value="ADMIN">ADMIN (Verifikasi Penuh, Audit &amp; Penegakan Akun)</option>
               </select>
             </div>
             <div>

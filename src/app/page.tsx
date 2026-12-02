@@ -9,6 +9,7 @@ import { HeroQuickExplorer } from "@/components/home/HeroQuickExplorer";
 import { EditorialSpotlightCarousel } from "@/components/home/EditorialSpotlightCarousel";
 import { ImpactCounterBanner } from "@/components/ui/ImpactCounterBanner";
 import { LinkButton } from "@/components/ui/Button";
+import { ArrowRightIcon, ArrowUpRightIcon } from "@/components/ui/DirectionIcon";
 import { StatisticDisplay } from "@/components/ui/StatisticDisplay";
 import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { getAllCaseStudySummaries } from "@/lib/case-studies";
@@ -180,6 +181,7 @@ function HeroBriefSkeleton() {
 }
 
 async function NationalStatsFromDb() {
+  await connection();
   const { dbStats, provinceCount, regencyCount, sourceCount } = await getNationalStatsBundle();
 
   if (dbStats.length > 0) {
@@ -302,6 +304,7 @@ function getCaseStudyCover(slug: string): { src: string; alt: string } {
 }
 
 async function FeaturedCaseStudiesFromDb() {
+  await connection();
   const summaries = await getAllCaseStudySummaries();
 
   return (
@@ -496,8 +499,8 @@ export default function HomePage() {
                     Aceh &amp; Flores NTT
                   </p>
                 </div>
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#0f3548] text-white text-xs flex-shrink-0">
-                  ↗
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#0f3548] text-white flex-shrink-0">
+                  <ArrowUpRightIcon className="w-4 h-4" />
                 </span>
               </div>
             </Link>
@@ -541,9 +544,9 @@ export default function HomePage() {
                   <Link
                     href="/peta"
                     aria-label="Buka Peta Nasional"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/15 backdrop-blur-md border border-white/30 text-white hover:bg-white hover:text-[#0f3548] transition-colors"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/15 backdrop-blur-md border border-white/30 text-white hover:bg-white hover:text-[#0f3548] transition-colors flex-shrink-0"
                   >
-                    ↗
+                    <ArrowUpRightIcon className="w-4 h-4" />
                   </Link>
                 </div>
               </div>
@@ -578,11 +581,11 @@ export default function HomePage() {
           {/* Row 1: 3 Photo-Backed Bento Cards */}
           <ScrollReveal
             staggerSelector=".bento-card"
-            className="grid gap-4 md:grid-cols-12 mb-4"
+            className="grid grid-cols-1 gap-4 md:grid-cols-12 mb-4"
           >
             <Link
               href="/peta"
-              className="bento-card group relative md:col-span-4 h-72 rounded-3xl overflow-hidden bg-[#1a2e36] border border-border"
+              className="bento-card group relative min-w-0 md:col-span-4 min-h-[17rem] md:h-72 rounded-3xl overflow-hidden bg-[#1a2e36] border border-border"
             >
               <Image
                 src="/images/hero-indonesia-map.jpg"
@@ -606,7 +609,7 @@ export default function HomePage() {
                     BMKG InaTEWS, MAGMA, NASA FIRMS &amp; status akses 514 kab/kota.
                   </p>
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0f3548] group-hover:scale-110 transition-transform flex-shrink-0">
-                    →
+                    <ArrowRightIcon className="w-4 h-4" />
                   </span>
                 </div>
               </div>
@@ -614,7 +617,7 @@ export default function HomePage() {
 
             <Link
               href="/tren"
-              className="bento-card group relative md:col-span-4 h-72 rounded-3xl overflow-hidden bg-[#1e2c26] border border-border"
+              className="bento-card group relative min-w-0 md:col-span-4 min-h-[17rem] md:h-72 rounded-3xl overflow-hidden bg-[#1e2c26] border border-border"
             >
               <Image
                 src="/images/karhutla-forest-haze.jpg"
@@ -638,7 +641,7 @@ export default function HomePage() {
                     Grafik kejadian harian serta perbandingan mingguan dan tahunan.
                   </p>
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0f3548] group-hover:scale-110 transition-transform flex-shrink-0">
-                    →
+                    <ArrowRightIcon className="w-4 h-4" />
                   </span>
                 </div>
               </div>
@@ -646,7 +649,7 @@ export default function HomePage() {
 
             <Link
               href="/asisten"
-              className="bento-card group relative md:col-span-4 h-72 rounded-3xl overflow-hidden bg-[#0f3548] border border-border"
+              className="bento-card group relative min-w-0 md:col-span-4 min-h-[17rem] md:h-72 rounded-3xl overflow-hidden bg-[#0f3548] border border-border"
             >
               <Image
                 src="/images/ops-command-desk.jpg"
@@ -670,7 +673,7 @@ export default function HomePage() {
                     Tanya jawab berbasis dua server MCP read-only terverifikasi.
                   </p>
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0f3548] group-hover:scale-110 transition-transform flex-shrink-0">
-                    →
+                    <ArrowRightIcon className="w-4 h-4" />
                   </span>
                 </div>
               </div>
@@ -680,11 +683,11 @@ export default function HomePage() {
           {/* Row 2: Photo Card + Ocean-Teal Highlight Card + Warm Ivory Info Card */}
           <ScrollReveal
             staggerSelector=".bento-card-2"
-            className="grid gap-4 md:grid-cols-12"
+            className="grid grid-cols-1 gap-4 md:grid-cols-12"
           >
             <Link
               href="/community"
-              className="bento-card-2 group relative md:col-span-4 h-64 rounded-3xl overflow-hidden bg-[#1e2e34] border border-border"
+              className="bento-card-2 group relative min-w-0 md:col-span-4 min-h-[16rem] md:h-64 rounded-3xl overflow-hidden bg-[#1e2e34] border border-border"
             >
               <Image
                 src="/images/community-field-report.jpg"
@@ -708,7 +711,7 @@ export default function HomePage() {
                     Laporan lapangan warga dengan moderasi manusia &amp; privasi UU PDP.
                   </p>
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0f3548] group-hover:scale-110 transition-transform flex-shrink-0">
-                    →
+                    <ArrowRightIcon className="w-4 h-4" />
                   </span>
                 </div>
               </div>
@@ -716,7 +719,7 @@ export default function HomePage() {
 
             <Link
               href="/kebutuhan"
-              className="bento-card-2 group relative md:col-span-4 h-64 rounded-3xl overflow-hidden bg-[#0c2d3e] text-white border border-sky-200/20 hover:border-[#f5b731]/60 transition-colors"
+              className="bento-card-2 group relative min-w-0 md:col-span-4 min-h-[16rem] md:h-64 rounded-3xl overflow-hidden bg-[#0c2d3e] text-white border border-sky-200/20 hover:border-[#f5b731]/60 transition-colors"
             >
               <Image
                 src="/images/aid-logistics-relief.jpg"
@@ -739,14 +742,14 @@ export default function HomePage() {
                   <p className="text-xs text-sky-100/90 max-w-[220px]">
                     Hitung selisih antara kebutuhan valid warga dengan bantuan yang benar-benar diterima.
                   </p>
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#f5b731] text-[#092230] font-bold group-hover:scale-110 transition-transform flex-shrink-0">
-                    →
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#f5b731] text-[#092230] group-hover:scale-110 transition-transform flex-shrink-0">
+                    <ArrowRightIcon className="w-4 h-4" />
                   </span>
                 </div>
               </div>
             </Link>
 
-            <div className="bento-card-2 group relative md:col-span-4 h-64 rounded-3xl overflow-hidden border border-border bg-[#0f3548] text-white">
+            <div className="bento-card-2 group relative min-w-0 md:col-span-4 min-h-[16rem] md:h-64 rounded-3xl overflow-hidden border border-border bg-[#0f3548] text-white">
               <Image
                 src="/images/verification-desk-audit.jpg"
                 alt="Peta dan kompas verifikasi metodologi data"
@@ -1098,8 +1101,8 @@ export default function HomePage() {
       {/* BAND 7 — Hazard Scope Collage & Atmospheric CTA Banner */}
       <section className="py-16 md:py-24 bg-background" aria-labelledby="hazard-scope-heading">
         <div className="container-main space-y-16">
-          <div className="grid gap-10 lg:grid-cols-12 items-start">
-            <ScrollReveal className="lg:col-span-4 space-y-3" y={18}>
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-start">
+            <ScrollReveal className="min-w-0 lg:col-span-4 space-y-3" y={18}>
               <p className="font-mono text-xs uppercase tracking-widest text-secondary-text">
                 Cakupan Pemantauan
               </p>
@@ -1112,7 +1115,7 @@ export default function HomePage() {
               </p>
             </ScrollReveal>
 
-            <ScrollReveal className="lg:col-span-8 grid gap-4 sm:grid-cols-3" staggerSelector="article">
+            <ScrollReveal className="min-w-0 lg:col-span-8 grid grid-cols-1 gap-4 sm:grid-cols-3" staggerSelector="article">
               {disasterContext.map((item) => (
                 <article
                   key={item.title}

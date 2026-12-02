@@ -333,8 +333,8 @@ export function EventDetailClient({
           )}
 
           {/* Detailed Individual Needs & Deliveries Cards */}
-          <div className="grid gap-6 lg:grid-cols-2">
-            <section className="rounded-2xl border border-border bg-white p-5 space-y-4">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <section className="min-w-0 rounded-2xl border border-border bg-white p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-display text-base font-semibold text-primary">
                   Daftar Catatan Kebutuhan ({needs.length})
@@ -556,7 +556,7 @@ export function EventDetailClient({
               <h3 className="font-display text-base font-semibold text-primary">
                 Statistik Terhubung ({stats.length})
               </h3>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {stats.slice(0, 12).map((s) => (
                   <div key={s.id} className="rounded-xl border border-border bg-[#faf8f2] p-3.5 text-xs space-y-1">
                     <p className="text-secondary-text">{s.label}</p>

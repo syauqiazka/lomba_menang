@@ -21,6 +21,7 @@ import { MapLegend } from './MapLegend';
 import { RegionPanel } from './RegionPanel';
 import { IncidentPanel } from './IncidentPanel';
 import { StatusBadge } from '@/components/ui/Badge';
+import { ChevronDownIcon } from '@/components/ui/DirectionIcon';
 import { sanitizeCsvCell } from '@/lib/security';
 import {
   useMapInteraction,
@@ -1047,6 +1048,27 @@ export function DisasterMap({
     mapInstance.addControl(new maplibregl.ScaleControl({ maxWidth: 100, unit: 'metric' }), 'bottom-left');
     mapInstance.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
 
+    // Keep MapLibre compact attribution collapsed on narrow mobile screens so it stays inside bounds
+    if (typeof window !== 'undefined' && window.innerWidth < 640 && mapContainerRef.current) {
+      const attribEl = mapContainerRef.current.querySelector('.maplibregl-ctrl-attrib');
+      if (attribEl) {
+        attribEl.classList.remove('maplibregl-compact-show');
+        if (attribEl instanceof HTMLDetailsElement) {
+          attribEl.open = false;
+        }
+      }
+    }
+
+    let containerResizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && mapContainerRef.current) {
+      containerResizeObserver = new ResizeObserver(() => {
+        if (mapRef.current) {
+          mapRef.current.resize();
+        }
+      });
+      containerResizeObserver.observe(mapContainerRef.current);
+    }
+
     mapInstance.on('load', async () => {
       mapLoadedRef.current = true;
       mapInstance.fitBounds(INDONESIA_BOUNDS, { padding: 24, duration: 0 });
@@ -1454,6 +1476,8 @@ export function DisasterMap({
     });
 
     return () => {
+      containerResizeObserver?.disconnect();
+      containerResizeObserver = null;
       mapLoadedRef.current = false;
       selectedFeatureStateRef.current = null;
       incidentPopupRef.current?.remove();
@@ -2162,7 +2186,7 @@ export function DisasterMap({
   }, [showAdvancedLayers, reducedMotion]);
 
   return (
-    <div className="space-y-4 p-4">
+    <div className="space-y-4 p-3 sm:p-4 min-w-0 max-w-full">
       {/* Live Neon DB KPI Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Ringkasan cakupan peta">
         <div className="border border-border rounded-xl p-3 bg-secondary-background/60">
@@ -2296,9 +2320,11 @@ export function DisasterMap({
                 {activeAdvancedOptionsCount}
               </span>
             )}
-            <span aria-hidden="true" className="text-[10px]">
-              {showAdvancedLayers ? '▴' : '▾'}
-            </span>
+            <ChevronDownIcon
+              className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                showAdvancedLayers ? 'rotate-180' : ''
+              }`}
+            />
           </button>
         </div>
 
@@ -2490,7 +2516,7 @@ export function DisasterMap({
                   if (dateFilter !== 'ALL') setDateFilter('ALL');
                   void handleSelectIncident(latestRealtimeEq.id);
                 }}
-                className="text-left text-primary hover:underline truncate max-w-[600px] cursor-pointer"
+                className="text-left text-primary hover:underline truncate max-w-full sm:max-w-[600px] cursor-pointer"
                 title="Klik untuk memusatkan peta ke gempabumi terbaru"
               >
                 <span className="font-mono font-bold text-[#dc2626]">
@@ -2580,12 +2606,12 @@ export function DisasterMap({
           <MapLegend statusCounts={summaryCounts.statusCounts} />
         </div>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           {/* WebGL Map Viewport */}
-          <div className="lg:col-span-8 relative border border-border rounded-lg overflow-hidden bg-[#d8e7f2]">
+          <div className="min-w-0 w-full lg:col-span-8 relative border border-border rounded-lg overflow-hidden bg-[#d8e7f2]">
             <div
               ref={mapContainerRef}
-              className="w-full h-[460px] lg:h-[600px]"
+              className="w-full h-[380px] sm:h-[460px] lg:h-[600px]"
               role="application"
               aria-label="Peta interaktif sebaran bencana Indonesia"
             />
@@ -2606,7 +2632,7 @@ export function DisasterMap({
               <div
                 className="pointer-events-none absolute z-20 bg-background border border-border rounded-lg px-3 py-2 text-xs max-w-[260px]"
                 style={{
-                  left: Math.min(hoverInfo.x + 12, 480),
+                  left: `min(${Math.max(12, Math.round(hoverInfo.x + 12))}px, max(12px, calc(100% - 220px)))`,
                   top: Math.max(hoverInfo.y - 12, 12),
                 }}
               >
@@ -2669,7 +2695,7 @@ export function DisasterMap({
               </div>
             )}
 
-            <div className="pointer-events-none absolute bottom-10 right-3 z-10 bg-background/90 border border-border rounded px-2.5 py-1 text-[11px] font-mono text-secondary-text">
+            <div className="pointer-events-none absolute bottom-11 right-2 sm:bottom-10 sm:right-3 z-10 bg-background/90 border border-border rounded px-2 py-1 text-[10px] sm:text-[11px] font-mono text-secondary-text max-w-[calc(100%-16px)] truncate">
               {cursorCoords
                 ? `${cursorCoords.lat.toFixed(2)}°, ${cursorCoords.lng.toFixed(2)}° · Z ${cursorCoords.zoom.toFixed(1)}`
                 : `${viewport.center[1].toFixed(2)}°, ${viewport.center[0].toFixed(2)}° · Z ${viewport.zoom.toFixed(1)}`}
@@ -2678,7 +2704,7 @@ export function DisasterMap({
 
           {/* Searchable Tracker Sidebar */}
           <aside
-            className="lg:col-span-4 border border-border rounded-lg bg-background flex flex-col h-[460px] lg:h-[600px]"
+            className="min-w-0 w-full lg:col-span-4 border border-border rounded-lg bg-background flex flex-col h-[420px] sm:h-[460px] lg:h-[600px] overflow-hidden"
             aria-label="Daftar wilayah interaktif"
           >
             <div className="p-3 border-b border-border space-y-2">

@@ -9,19 +9,19 @@ const DisasterMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="p-4 space-y-4">
+      <div className="p-3 sm:p-4 space-y-4 min-w-0">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="h-[74px] rounded-lg border border-border bg-secondary-background/60 animate-pulse" />
           ))}
         </div>
         <div className="h-[132px] rounded-lg border border-border bg-secondary-background/40 animate-pulse" />
-        <div className="grid gap-4 lg:grid-cols-12">
-          <div className="lg:col-span-8 h-[460px] lg:h-[600px] rounded-lg border border-border bg-secondary-background/60 flex flex-col items-center justify-center p-6">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-8 h-[380px] sm:h-[460px] lg:h-[600px] rounded-lg border border-border bg-secondary-background/60 flex flex-col items-center justify-center p-6">
             <div className="animate-spin rounded-full h-10 w-10 border-2 border-primary border-t-transparent mb-3" aria-hidden="true" />
             <p className="text-sm text-secondary-text">Menyiapkan kanvas peta interaktif Indonesia…</p>
           </div>
-          <div className="lg:col-span-4 h-[460px] lg:h-[600px] rounded-lg border border-border bg-secondary-background/40 animate-pulse" />
+          <div className="min-w-0 lg:col-span-4 h-[420px] sm:h-[460px] lg:h-[600px] rounded-lg border border-border bg-secondary-background/40 animate-pulse" />
         </div>
       </div>
     ),

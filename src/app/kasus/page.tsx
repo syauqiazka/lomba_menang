@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import { MainLayout, PageHero } from "@/components/layout";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Badge, StatusBadge } from "@/components/ui/Badge";
@@ -30,6 +31,7 @@ const eventTypeConfig = {
 };
 
 async function CaseStudiesListFromDb() {
+  await connection();
   const caseStudies = await getAllCaseStudySummaries();
 
   return (

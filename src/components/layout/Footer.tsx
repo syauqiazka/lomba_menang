@@ -10,9 +10,9 @@ export function Footer() {
   return (
     <footer className="bg-gradient-to-b from-[#0a2332] to-[#071924] text-white border-t border-sky-200/15 mt-auto overflow-hidden" role="contentinfo">
       <div className="container-main pt-12 md:pt-16 pb-8">
-        <ScrollReveal className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12" y={18} staggerSelector=".footer-col">
+        <ScrollReveal className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12" y={18} staggerSelector=".footer-col">
           {/* Brand Column */}
-          <div className="footer-col lg:col-span-4 space-y-4">
+          <div className="footer-col min-w-0 lg:col-span-4 space-y-4">
             <Link href="/" className="inline-flex items-center gap-2.5 font-display font-bold text-2xl text-white">
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-full overflow-hidden ring-1 ring-[#f5b731]/65 bg-[#0f3548]">
                 <Image

@@ -17,7 +17,7 @@ export interface AuthSessionState {
   user: ClientSessionUser | null;
 }
 
-const AUTH_EVENT_NAME = "bismillah-auth-changed";
+const AUTH_EVENT_NAME = "resqmap-auth-changed";
 
 export function notifyAuthChanged(): void {
   if (typeof window !== "undefined") {

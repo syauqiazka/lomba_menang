@@ -382,8 +382,8 @@ export function CommunityCreateClient() {
       </section>
 
       {/* 2-Column Split Form + Sticky Privacy & Verification Sidebar */}
-      <div className="grid gap-6 lg:grid-cols-12 items-start">
-        <section className="lg:col-span-8 rounded-3xl border border-border bg-white p-6 sm:p-8 shadow-[0_1px_4px_rgba(11,13,15,0.04)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+        <section className="min-w-0 lg:col-span-8 rounded-3xl border border-border bg-white p-5 sm:p-8 shadow-[0_1px_4px_rgba(11,13,15,0.04)]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-border/80">
             <div>
               <h2 className="font-display text-xl font-semibold text-primary">

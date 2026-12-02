@@ -39,30 +39,70 @@ export function ScrollReveal({
 
     if (targets.length === 0) return;
 
+    let revealed = false;
+    let fallbackTimer: number | null = null;
+    let observer: IntersectionObserver | null = null;
+
+    const reveal = (immediate = false) => {
+      if (revealed) return;
+      revealed = true;
+      observer?.disconnect();
+      observer = null;
+      if (fallbackTimer !== null) {
+        window.clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+      if (immediate) {
+        gsap.set(targets, { opacity: 1, y: 0, clearProps: "transform,opacity" });
+        return;
+      }
+      gsap.to(targets, {
+        opacity: 1,
+        y: 0,
+        duration: 0.72,
+        delay,
+        stagger: staggerSelector ? 0.08 : 0,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+      });
+    };
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.98) {
+      // Element is already inside or above the viewport on mount — animate in smoothly right away
+      gsap.set(targets, { opacity: 0, y });
+      reveal(false);
+      return;
+    }
+
     gsap.set(targets, { opacity: 0, y });
 
-    const observer = new IntersectionObserver(
+    observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          gsap.to(targets, {
-            opacity: 1,
-            y: 0,
-            duration: 0.72,
-            delay,
-            stagger: staggerSelector ? 0.08 : 0,
-            ease: "power3.out",
-            clearProps: "transform",
-          });
-          observer.disconnect();
+          reveal(false);
           break;
         }
       },
-      { threshold: 0.08, rootMargin: "0px 0px -32px 0px" }
+      { threshold: 0.01, rootMargin: "0px 0px -8px 0px" }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+
+    fallbackTimer = window.setTimeout(() => {
+      const currentRect = el.getBoundingClientRect();
+      if (currentRect.top < window.innerHeight * 1.15) {
+        reveal(false);
+      }
+    }, 1200);
+
+    return () => {
+      observer?.disconnect();
+      if (fallbackTimer !== null) {
+        window.clearTimeout(fallbackTimer);
+      }
+    };
   }, [delay, y, staggerSelector]);
 
   return (

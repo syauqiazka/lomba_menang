@@ -93,6 +93,9 @@ function loadCommunityState(): CommunityStoreState {
 function saveCommunityState(state: CommunityStoreState): void {
   inMemoryCommunityState = state;
   if (memoryTestMode) return;
+  if (process.env.VERCEL === '1' || Boolean(process.env.DATABASE_URL?.trim())) {
+    return;
+  }
 
   try {
     fs.mkdirSync(path.dirname(COMMUNITY_STATE_FILE), { recursive: true });
@@ -863,7 +866,11 @@ export function uploadCommunityEvidence(input: {
   const storageKey = `${report.id}_${evId}${ext}`;
 
   EVIDENCE_MEMORY_BUFFERS.set(storageKey, Buffer.from(storedBytes));
-  if (!memoryTestMode) {
+  if (
+    !memoryTestMode &&
+    process.env.VERCEL !== '1' &&
+    !process.env.DATABASE_URL?.trim()
+  ) {
     try {
       fs.mkdirSync(COMMUNITY_EVIDENCE_DIR, { recursive: true });
       fs.writeFileSync(path.join(COMMUNITY_EVIDENCE_DIR, storageKey), storedBytes);

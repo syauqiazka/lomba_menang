@@ -280,7 +280,7 @@ export function AidTransparencyClient() {
 
       {/* Filters & Simulation Toggle */}
       <section className="rounded-2xl border border-border bg-white p-5 space-y-4">
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div>
             <label htmlFor="filter-event" className="block text-xs font-medium text-secondary-text mb-1">
               Kejadian Bencana
@@ -470,7 +470,7 @@ export function AidTransparencyClient() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="form-event" className="block text-xs font-medium text-secondary-text mb-1">
                   Kejadian Bencana *

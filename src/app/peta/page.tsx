@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { MainLayout, PageHero } from "@/components/layout";
 import { Card, CardContent } from "@/components/ui/Card";
 import { getMapRegions, getAllMapRegencies, getMapSummaryCounts } from "@/lib/map-data";
@@ -43,6 +44,7 @@ async function MapPageContent({
 }: {
   searchParams: Promise<{ status?: string; province?: string; prov?: string }>;
 }) {
+  await connection();
   const [regions, regencies, summaryCounts, initialFilters] = await Promise.all([
     getMapRegions(),
     getAllMapRegencies(),
@@ -52,21 +54,21 @@ async function MapPageContent({
 
   return (
     <>
-      <Card className="mb-8">
-        <CardContent className="p-0">
+      <Card padding="none" className="mb-8 overflow-hidden">
+        <div className="min-w-0">
           <DisasterMapClient
             initialRegions={regions}
             initialRegencies={regencies}
             summaryCounts={summaryCounts}
             initialFilters={initialFilters}
           />
-        </CardContent>
+        </div>
       </Card>
 
       <Card>
         <CardContent>
           <h3 className="font-display font-semibold text-lg text-primary mb-4">Legenda &amp; Atribusi</h3>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
             <div className="border border-border rounded-lg p-3 bg-background">
               <div className="flex items-center justify-between gap-2 mb-1.5">
                 <div className="flex items-center gap-2">
@@ -78,7 +80,7 @@ async function MapPageContent({
                 </span>
               </div>
               <p className="text-xs text-secondary-text">
-                Tidak tercatat pada layer kejadian atau kerusakan aktif BNPB/PU dalam snapshot 28 Nov 2026.
+                Tidak tercatat pada layer kejadian atau kerusakan aktif BNPB/PU saat ini.
               </p>
             </div>
 
@@ -207,22 +209,22 @@ async function MapPageContent({
 function MapSectionSkeleton() {
   return (
     <div className="space-y-6" role="status" aria-label="Memuat peta nasional dan data wilayah">
-      <Card>
-        <CardContent className="p-4 space-y-4">
+      <Card padding="none" className="overflow-hidden">
+        <div className="p-3 sm:p-4 space-y-4">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className="h-[74px] rounded-lg border border-border bg-secondary-background/60 animate-pulse" />
             ))}
           </div>
           <div className="h-[132px] rounded-lg border border-border bg-secondary-background/40 animate-pulse" />
-          <div className="grid gap-4 lg:grid-cols-12">
-            <div className="lg:col-span-8 h-[460px] lg:h-[600px] rounded-lg border border-border bg-secondary-background/60 flex flex-col items-center justify-center p-6">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <div className="min-w-0 lg:col-span-8 h-[380px] sm:h-[460px] lg:h-[600px] rounded-lg border border-border bg-secondary-background/60 flex flex-col items-center justify-center p-6">
               <div className="animate-spin rounded-full h-10 w-10 border-2 border-primary border-t-transparent mb-3" aria-hidden="true" />
               <p className="text-sm text-secondary-text">Memuat data wilayah dan peta nasional…</p>
             </div>
-            <div className="lg:col-span-4 h-[460px] lg:h-[600px] rounded-lg border border-border bg-secondary-background/40 animate-pulse" />
+            <div className="min-w-0 lg:col-span-4 h-[420px] sm:h-[460px] lg:h-[600px] rounded-lg border border-border bg-secondary-background/40 animate-pulse" />
           </div>
-        </CardContent>
+        </div>
       </Card>
     </div>
   );

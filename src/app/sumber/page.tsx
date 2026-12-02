@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
+import { connection } from "next/server";
 import { MainLayout, PageHero } from "@/components/layout";
 import { Card, CardContent } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/Button";
@@ -28,6 +29,7 @@ const liveFeedsSummary = [
 ];
 
 async function SourcesListFromDb() {
+  await connection();
   const rows = await getSourcesRegistry();
 
   const serialized: SourceRegistryItem[] = rows.map((row) => ({

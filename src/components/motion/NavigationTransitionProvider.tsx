@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import gsap from "gsap";
 
-const NAV_EVENT = "bismillah-nav-start";
+const NAV_EVENT = "resqmap-nav-start";
 
 const ROUTE_LABELS: Array<{ prefix: string; label: string }> = [
   { prefix: "/peta", label: "Peta Kebencanaan ResQMap" },

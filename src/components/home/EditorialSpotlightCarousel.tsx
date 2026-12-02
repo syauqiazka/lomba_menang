@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
+import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/DirectionIcon";
 
 const SPOTLIGHT_SLIDES = [
   {
@@ -118,8 +119,8 @@ export function EditorialSpotlightCarousel() {
           </h2>
         </div>
 
-        <div className="relative rounded-[28px] bg-gradient-to-br from-[#081d29] via-[#0f3548] to-[#155066] overflow-hidden border border-sky-200/20 shadow-xl p-5 sm:p-8 lg:p-10">
-          <div className="grid gap-5 lg:grid-cols-12 items-center">
+        <div className="relative rounded-[28px] bg-gradient-to-br from-[#081d29] via-[#0f3548] to-[#155066] overflow-hidden border border-sky-200/20 shadow-xl p-4 sm:p-8 lg:p-10">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-center">
             {/* Left Thumbnail Preview */}
             <button
               type="button"
@@ -138,7 +139,7 @@ export function EditorialSpotlightCarousel() {
             </button>
 
             {/* Center Active Showcase */}
-            <div className="lg:col-span-8 relative h-[340px] sm:h-[400px] rounded-2xl overflow-hidden border border-white/25">
+            <div className="min-w-0 lg:col-span-8 relative min-h-[380px] sm:min-h-[410px] rounded-2xl overflow-hidden border border-white/25">
               <div ref={imageWrapRef} className="absolute inset-0">
                 <Image
                   src={active.image}
@@ -157,9 +158,10 @@ export function EditorialSpotlightCarousel() {
                 <button
                   type="button"
                   onClick={() => setActiveIndex((activeIndex - 1 + total) % total)}
-                  className="rounded-full bg-white/95 text-[#0f3548] px-3.5 py-1.5 text-xs font-medium hover:bg-white transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/95 text-[#0f3548] px-3.5 py-1.5 text-xs font-medium hover:bg-white transition-colors cursor-pointer"
                 >
-                  ← Prev
+                  <ArrowLeftIcon className="w-3.5 h-3.5" />
+                  <span>Prev</span>
                 </button>
                 <span className="rounded-full bg-[#092230]/75 backdrop-blur-md border border-white/20 px-3 py-1 font-mono text-[11px] text-white">
                   {activeIndex + 1} / {total}
@@ -167,9 +169,10 @@ export function EditorialSpotlightCarousel() {
                 <button
                   type="button"
                   onClick={() => setActiveIndex((activeIndex + 1) % total)}
-                  className="rounded-full bg-white/95 text-[#0f3548] px-3.5 py-1.5 text-xs font-medium hover:bg-white transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/95 text-[#0f3548] px-3.5 py-1.5 text-xs font-medium hover:bg-white transition-colors cursor-pointer"
                 >
-                  Next →
+                  <span>Next</span>
+                  <ArrowRightIcon className="w-3.5 h-3.5" />
                 </button>
               </div>
 

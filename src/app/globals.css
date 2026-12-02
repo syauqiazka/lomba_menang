@@ -93,6 +93,7 @@
     font-family: var(--font-body);
     font-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
     line-height: 1.55;
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -169,6 +170,7 @@
 
 @layer components {
   .container-main {
+    width: 100%;
     max-width: var(--container-max);
     margin: 0 auto;
     padding-left: var(--container-padding-mobile);
@@ -282,7 +284,16 @@
   .table-container {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    overflow: hidden;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .maplibregl-map {
+    max-width: 100%;
+  }
+
+  .maplibregl-ctrl-attrib {
+    max-width: calc(100% - 16px);
   }
 
   .table-container table {

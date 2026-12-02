@@ -108,7 +108,7 @@ export function UserDashboardClient() {
         </h2>
         <p className="text-sm text-secondary-text leading-relaxed">
           Masuk untuk melihat status laporan komunitas Anda, mengunggah bukti pendukung privat,
-          mengajukan kampanye donasi eksternal, atau memantau keputusan moderasi.
+          mencatat kebutuhan warga atau bantuan diterima, serta memantau keputusan verifikasi.
         </p>
         <div className="pt-2">
           <Link

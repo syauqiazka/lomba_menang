@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
+import { ChevronDownIcon } from "@/components/ui/DirectionIcon";
 
 export interface FaqItem {
   question: string;
@@ -95,11 +96,11 @@ export function FaqAccordion({ eyebrow, heading, subtitle, items }: FaqAccordion
                 </span>
                 <span
                   aria-hidden="true"
-                  className={`inline-flex h-7 w-7 items-center justify-center rounded-full border text-xs transition-transform flex-shrink-0 ${
+                  className={`inline-flex h-7 w-7 items-center justify-center rounded-full border transition-transform flex-shrink-0 ${
                     isOpen ? "rotate-180 bg-[#0f3548] text-white border-[#0f3548]" : "bg-white text-primary border-border"
                   }`}
                 >
-                  ▾
+                  <ChevronDownIcon className="w-3.5 h-3.5" />
                 </span>
               </button>
               {isOpen && <FaqPanel id={panelId} btnId={btnId} answer={item.answer} />}
