@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { listPublicCampaigns } from '@/lib/donation-store';
+import { hydrateDonationStoreFromDb, listPublicCampaigns } from '@/lib/donation-store';
 import type { ApplicantType, CampaignPublicStatus } from '@/types/donation';
 
 const VALID_APPLICANTS = new Set<ApplicantType>([
@@ -16,6 +16,7 @@ const VALID_STATUSES = new Set<CampaignPublicStatus>([
 ]);
 
 export async function GET(request: Request) {
+  await hydrateDonationStoreFromDb();
   const { searchParams } = new URL(request.url);
   const province = searchParams.get('province')?.trim() || undefined;
   const rawType = searchParams.get('applicantType')?.trim() as ApplicantType | undefined;

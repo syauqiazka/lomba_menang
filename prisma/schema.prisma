@@ -704,3 +704,27 @@ model CommunityAccountEnforcement {
   @@index([targetUserId])
   @@index([createdAt])
 }
+
+// ============================================================================
+// Persistent Accounts & Private Binary Evidence Storage (Serverless-Safe)
+// ============================================================================
+
+model UserAccount {
+  id           String   @id
+  email        String   @unique
+  displayName  String
+  role         UserRole @default(APPLICANT)
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([email])
+  @@index([role])
+}
+
+model PrivateFileBlob {
+  storageKey String   @id
+  mimeType   String
+  bytes      Bytes
+  createdAt  DateTime @default(now())
+}

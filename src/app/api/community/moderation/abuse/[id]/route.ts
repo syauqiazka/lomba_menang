@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/donation-auth';
-import { resolveCommunityAbuseReport } from '@/lib/community-store';
+import {
+  hydrateCommunityStoreFromDb,
+  persistCommunityStateToDb,
+  resolveCommunityAbuseReport,
+} from '@/lib/community-store';
 
 const AbuseResolveSchema = z.object({
   status: z.enum(['UNDER_REVIEW', 'RESOLVED_VALID', 'DISMISSED']),
@@ -41,6 +45,8 @@ export async function PATCH(
     );
   }
 
+  await hydrateCommunityStoreFromDb();
+
   const res = resolveCommunityAbuseReport({
     abuseReportId: id,
     moderatorId: auth.session.userId,
@@ -56,6 +62,8 @@ export async function PATCH(
       { status: res.status, headers: { 'Cache-Control': 'no-store' } }
     );
   }
+
+  await persistCommunityStateToDb();
 
   return NextResponse.json(
     { abuseReport: res.abuseReport },

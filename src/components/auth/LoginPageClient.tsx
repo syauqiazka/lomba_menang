@@ -19,8 +19,11 @@ export function LoginPageClient() {
   const [activeTab, setActiveTab] = useState<LoginTab>(initialTab);
 
   // Regular User (APPLICANT) form state
+  const [userAuthMode, setUserAuthMode] = useState<"login" | "register">("login");
   const [userName, setUserName] = useState("");
   const [userEmail, setUserEmail] = useState("");
+  const [userPassword, setUserPassword] = useState("");
+  const [userConfirmPassword, setUserConfirmPassword] = useState("");
   const [userError, setUserError] = useState<string | null>(null);
   const [userSubmitting, setUserSubmitting] = useState(false);
 
@@ -62,24 +65,48 @@ export function LoginPageClient() {
   async function handleUserLogin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (userSubmitting) return;
-    setUserSubmitting(true);
     setUserError(null);
+
+    if (userAuthMode === "register" && userPassword !== userConfirmPassword) {
+      setUserError("Konfirmasi kata sandi tidak cocok.");
+      return;
+    }
+
+    setUserSubmitting(true);
 
     try {
       const res = await fetch("/api/auth/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          displayName: userName.trim(),
-          applicantEmailHint: userEmail.trim(),
-          role: "APPLICANT",
-        }),
+        body: JSON.stringify(
+          userAuthMode === "register"
+            ? {
+                mode: "register",
+                displayName: userName.trim(),
+                email: userEmail.trim(),
+                password: userPassword,
+                role: "APPLICANT",
+              }
+            : {
+                mode: "login",
+                email: userEmail.trim(),
+                password: userPassword,
+                role: "APPLICANT",
+              },
+        ),
       });
       const data = (await res.json()) as { error?: { message?: string } };
       if (!res.ok) {
-        setUserError(data.error?.message ?? "Gagal masuk sebagai pengguna.");
+        setUserError(
+          data.error?.message ??
+            (userAuthMode === "register"
+              ? "Gagal mendaftarkan akun pengguna."
+              : "Gagal masuk ke akun pengguna."),
+        );
         return;
       }
+      setUserPassword("");
+      setUserConfirmPassword("");
       notifyAuthChanged();
       router.push(sanitizeNextPath(rawNext, "/akun"));
       router.refresh();
@@ -247,49 +274,125 @@ export function LoginPageClient() {
 
       {activeTab === "USER" ? (
         <section ref={tabPanelRef} className="rounded-xl border border-border bg-white p-6 space-y-4" role="tabpanel">
-          <div className="space-y-1">
-            <h2 className="font-display text-xl font-semibold text-primary">
-              Akun Pengguna Biasa / Pelapor Lapangan
-            </h2>
-            <p className="text-xs text-secondary-text leading-relaxed">
-              Masuk sebagai pengguna biasa untuk mengirim laporan kondisi bencana, mengunggah bukti
-              privat, mengajukan kampanye donasi eksternal, memantau status verifikasi, dan mengajukan
-              banding. Identitas Anda dirahasiakan dari publik.
-            </p>
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <h2 className="font-display text-xl font-semibold text-primary">
+                Akun Pengguna Biasa / Pelapor Lapangan
+              </h2>
+              <p className="text-xs text-secondary-text leading-relaxed">
+                Akun dilindungi kata sandi terenkripsi (<code className="font-mono">scrypt</code>) di
+                basis data agar riwayat laporan dan pengajuan kampanye hanya dapat diakses oleh pemiliknya.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-border bg-secondary-background/60 p-1" role="tablist" aria-label="Pilih mode autentikasi pengguna">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={userAuthMode === "login"}
+                onClick={() => {
+                  setUserAuthMode("login");
+                  setUserError(null);
+                }}
+                className={`min-h-[40px] rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                  userAuthMode === "login"
+                    ? "bg-primary text-white shadow-xs"
+                    : "text-secondary-text hover:text-primary"
+                }`}
+              >
+                Masuk Akun
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={userAuthMode === "register"}
+                onClick={() => {
+                  setUserAuthMode("register");
+                  setUserError(null);
+                }}
+                className={`min-h-[40px] rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                  userAuthMode === "register"
+                    ? "bg-primary text-white shadow-xs"
+                    : "text-secondary-text hover:text-primary"
+                }`}
+              >
+                Daftar Akun Baru
+              </button>
+            </div>
           </div>
 
           <form onSubmit={handleUserLogin} className="space-y-3">
-            <div>
-              <label htmlFor="login-user-name" className="block text-xs font-medium text-secondary-text mb-1">
-                Nama Lengkap / Organisasi *
-              </label>
-              <input
-                id="login-user-name"
-                type="text"
-                required
-                minLength={2}
-                maxLength={80}
-                value={userName}
-                onChange={(e) => setUserName(e.target.value)}
-                placeholder="Contoh: Siti Aminah"
-                className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-sm"
-              />
-            </div>
+            {userAuthMode === "register" && (
+              <div>
+                <label htmlFor="login-user-name" className="block text-xs font-medium text-secondary-text mb-1">
+                  Nama Lengkap / Organisasi *
+                </label>
+                <input
+                  id="login-user-name"
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={80}
+                  autoComplete="name"
+                  value={userName}
+                  onChange={(e) => setUserName(e.target.value)}
+                  placeholder="Contoh: Siti Aminah"
+                  className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-base sm:text-sm"
+                />
+              </div>
+            )}
             <div>
               <label htmlFor="login-user-email" className="block text-xs font-medium text-secondary-text mb-1">
-                Email Kontak (untuk konsistensi riwayat pengajuan) *
+                Email Terdaftar *
               </label>
               <input
                 id="login-user-email"
                 type="email"
                 required
                 maxLength={120}
+                autoComplete="email"
                 value={userEmail}
                 onChange={(e) => setUserEmail(e.target.value)}
                 placeholder="nama@contoh.id"
-                className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-sm"
+                className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-base sm:text-sm"
               />
             </div>
+            <div>
+              <label htmlFor="login-user-password" className="block text-xs font-medium text-secondary-text mb-1">
+                Kata Sandi (min. 8 karakter) *
+              </label>
+              <input
+                id="login-user-password"
+                type="password"
+                required
+                minLength={8}
+                maxLength={128}
+                autoComplete={userAuthMode === "register" ? "new-password" : "current-password"}
+                value={userPassword}
+                onChange={(e) => setUserPassword(e.target.value)}
+                placeholder="Minimal 8 karakter"
+                className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-base sm:text-sm"
+              />
+            </div>
+            {userAuthMode === "register" && (
+              <div>
+                <label htmlFor="login-user-password-confirm" className="block text-xs font-medium text-secondary-text mb-1">
+                  Konfirmasi Kata Sandi *
+                </label>
+                <input
+                  id="login-user-password-confirm"
+                  type="password"
+                  required
+                  minLength={8}
+                  maxLength={128}
+                  autoComplete="new-password"
+                  value={userConfirmPassword}
+                  onChange={(e) => setUserConfirmPassword(e.target.value)}
+                  placeholder="Ulangi kata sandi"
+                  className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-base sm:text-sm"
+                />
+              </div>
+            )}
             {userError && (
               <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900">
                 {userError}
@@ -298,9 +401,15 @@ export function LoginPageClient() {
             <button
               type="submit"
               disabled={userSubmitting}
-              className="min-h-[44px] w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white disabled:opacity-40"
+              className="min-h-[44px] w-full rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-accent transition-colors disabled:opacity-40 cursor-pointer"
             >
-              {userSubmitting ? "Membuat Sesi..." : "Masuk sebagai Pengguna"}
+              {userSubmitting
+                ? userAuthMode === "register"
+                  ? "Mendaftarkan Akun..."
+                  : "Memverifikasi Akun..."
+                : userAuthMode === "register"
+                  ? "Daftar & Masuk"
+                  : "Masuk dengan Email & Kata Sandi"}
             </button>
           </form>
         </section>

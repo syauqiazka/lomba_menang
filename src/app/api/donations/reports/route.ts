@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { submitCampaignComplaint } from '@/lib/donation-store';
+import {
+  hydrateDonationStoreFromDb,
+  persistDonationStateToDb,
+  submitCampaignComplaint,
+} from '@/lib/donation-store';
 
 const ReportSchema = z.object({
   campaignId: z.string().min(3).max(64),
@@ -39,6 +43,8 @@ export async function POST(request: Request) {
     );
   }
 
+  await hydrateDonationStoreFromDb();
+
   const res = submitCampaignComplaint({
     campaignId: parsed.data.campaignId,
     category: parsed.data.category,
@@ -51,6 +57,8 @@ export async function POST(request: Request) {
       { status: res.status, headers: { 'Cache-Control': 'no-store' } }
     );
   }
+
+  await persistDonationStateToDb();
 
   return NextResponse.json(
     { complaint: res.complaint },

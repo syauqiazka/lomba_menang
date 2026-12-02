@@ -83,7 +83,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
           {/* Brand Logo */}
           <Link
             href="/"
-            className={`flex items-center gap-2.5 font-display font-bold text-lg tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-full px-1 py-1 flex-shrink-0 ${
+            className={`flex items-center gap-2.5 font-display font-bold text-base sm:text-lg tracking-tight whitespace-nowrap min-w-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-full px-1 py-1 flex-shrink-0 ${
               useDarkOverlayHeader ? "text-white" : "text-primary"
             }`}
             aria-label="Transparansi Bantuan Bencana - Beranda"
@@ -124,11 +124,12 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
           >
             {primaryNav.map((item) => {
               const active = isNavActive(item.href);
+              const isMapLink = item.href === "/peta";
               return (
                 <Link
                   key={item.name}
                   href={item.href}
-                  className={`text-xs xl:text-[13px] rounded-full px-3.5 py-1.5 whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  className={`text-xs xl:text-[13px] rounded-full px-2.5 xl:px-3.5 py-1.5 whitespace-nowrap inline-flex items-center gap-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     active
                       ? useDarkOverlayHeader
                         ? "bg-[#16697a] text-white border border-white/25 font-medium shadow-xs"
@@ -139,7 +140,13 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                   }`}
                   aria-current={active ? "page" : undefined}
                 >
-                  {item.name}
+                  {isMapLink && (
+                    <span className="relative flex h-2 w-2" aria-hidden="true">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                    </span>
+                  )}
+                  <span>{item.name}</span>
                 </Link>
               );
             })}
@@ -151,7 +158,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                 onClick={() => setIsInfoOpen((prev) => !prev)}
                 aria-expanded={isInfoOpen}
                 aria-haspopup="menu"
-                className={`text-xs xl:text-[13px] rounded-full px-3.5 py-1.5 whitespace-nowrap inline-flex items-center gap-1 transition-all ${
+                className={`text-xs xl:text-[13px] rounded-full px-2.5 xl:px-3.5 py-1.5 whitespace-nowrap inline-flex items-center gap-1 transition-all ${
                   isInfoActive
                     ? useDarkOverlayHeader
                       ? "bg-[#16697a] text-white border border-white/25 font-medium"
@@ -273,7 +280,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
 
           <button
             type="button"
-            className={`lg:hidden inline-flex items-center justify-center p-2 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            className={`lg:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] p-2 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               useDarkOverlayHeader
                 ? "text-white bg-white/15 backdrop-blur-md border border-white/25"
                 : "text-secondary-text hover:text-primary bg-white border border-border"
@@ -342,7 +349,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
         {isMobileMenuOpen && (
           <div
             id="mobile-menu"
-            className="lg:hidden mt-3 p-4 rounded-2xl border border-border bg-white shadow-2xl animate-slide-up text-primary-text"
+            className="lg:hidden mt-3 p-4 rounded-2xl border border-border bg-white shadow-2xl animate-slide-up text-primary-text max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain"
             role="navigation"
             aria-label="Menu mobile"
           >
@@ -353,7 +360,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                   <Link
                     key={item.name}
                     href={item.href}
-                    className={`px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                    className={`min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                       active
                         ? "bg-[#0f3548] text-white"
                         : "text-secondary-text hover:text-primary hover:bg-secondary-background"

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, FormEvent } from "react";
 import Link from "next/link";
+import { ShareSummaryButton } from "@/components/ui/ShareSummaryButton";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import type {
   CommunityAbuseCategory,
@@ -151,9 +152,19 @@ export function CommunityReportDetailClient({ reportId }: { reportId: string }) 
           </span>
         </div>
 
-        <h2 className="font-display text-2xl sm:text-3xl font-bold text-primary">
-          {report.title}
-        </h2>
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-primary">
+            {report.title}
+          </h2>
+          <div className="flex-shrink-0">
+            <ShareSummaryButton
+              title={report.title}
+              summary={`${report.generalLocation} — ${report.description}`}
+              attribution="Laporan Komunitas Terverifikasi (Bukan pernyataan resmi pemerintah) — Bismillah Menang"
+              path={`/community/${report.id}`}
+            />
+          </div>
+        </div>
 
         {report.correctionNotice && (
           <div className="rounded-lg border border-amber-300 bg-amber-50 p-3.5 text-sm text-amber-950">

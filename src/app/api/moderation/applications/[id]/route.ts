@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/donation-auth';
 import {
+  hydrateDonationStoreFromDb,
+  persistDonationStateToDb,
   recordVerificationCheck,
   transitionApplicationStatus,
 } from '@/lib/donation-store';
@@ -77,6 +79,7 @@ export async function PATCH(
     );
   }
 
+  await hydrateDonationStoreFromDb();
   const data = parsed.data;
   if (data.action === 'VERIFY_CHECK') {
     const res = recordVerificationCheck({
@@ -94,6 +97,7 @@ export async function PATCH(
         { status: res.status, headers: { 'Cache-Control': 'no-store' } }
       );
     }
+    await persistDonationStateToDb();
     return NextResponse.json(
       { verification: res.record },
       { status: 200, headers: { 'Cache-Control': 'no-store' } }
@@ -114,6 +118,8 @@ export async function PATCH(
       { status: res.status, headers: { 'Cache-Control': 'no-store' } }
     );
   }
+
+  await persistDonationStateToDb();
 
   return NextResponse.json(
     { application: res.application, campaign: res.campaign ?? null },

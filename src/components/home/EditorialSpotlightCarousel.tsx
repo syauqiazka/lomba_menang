@@ -9,47 +9,47 @@ import { ScrollReveal } from "@/components/motion/ScrollReveal";
 const SPOTLIGHT_SLIDES = [
   {
     id: "peta",
-    eyebrow: "01 · Telemetri & Batas Administratif",
+    eyebrow: "Telemetri & Batas Administratif",
     title: "Peta Nasional 514 Kabupaten/Kota",
     description:
       "Integrasi langsung BMKG InaTEWS, gunung api PVMBG MAGMA, titik panas NASA FIRMS, dan status akses darat BNPB/PU.",
     image: "/images/hero-indonesia-map.jpg",
     imageAlt: "Peta topografi Kepulauan Indonesia",
     href: "/peta",
-    ctaLabel: "Buka Peta Live →",
+    ctaLabel: "Buka Peta Live",
   },
   {
     id: "ai",
-    eyebrow: "02 · Kecerdasan Buatan Read-Only",
+    eyebrow: "Kecerdasan Buatan Read-Only",
     title: "Asisten Analis Google ADK + MCP",
     description:
       "Tanya jawab lintas data resmi menggunakan dua server Model Context Protocol zero-trust tanpa manipulasi data sumber.",
     image: "/images/editorial-obsidian-globe.jpg",
     imageAlt: "Bola dunia analisis Google ADK dan MCP",
     href: "/asisten",
-    ctaLabel: "Tanya Asisten AI →",
+    ctaLabel: "Tanya Asisten AI",
   },
   {
     id: "donasi",
-    eyebrow: "03 · Pemisahan Pemrosesan Dana",
+    eyebrow: "Pemisahan Pemrosesan Dana",
     title: "Direktori Kampanye Eksternal Terverifikasi",
     description:
       "Kampanye kemanusiaan organisasi, komunitas, dan individu teraudit legalitas PUB dengan pembayaran 100% di luar platform.",
     image: "/images/editorial-topo-glass.jpg",
     imageAlt: "Lapisan kaca topografi kurasi kampanye",
     href: "/bantuan/donasi",
-    ctaLabel: "Telusuri Direktori →",
+    ctaLabel: "Telusuri Direktori",
   },
   {
     id: "komunitas",
-    eyebrow: "04 · Human-in-the-Loop",
+    eyebrow: "Verifikasi Berbasis Manusia",
     title: "Pelaporan Warga & Perlindungan Privasi",
     description:
       "Setiap unggahan komunitas melewati penyaringan keamanan, moderasi manusia, dan pelindungan identitas sesuai UU PDP.",
     image: "/images/case-ntt-volcano.jpg",
     imageAlt: "Topografi wilayah Indonesia bagian timur",
     href: "/community",
-    ctaLabel: "Lihat Umpan Komunitas →",
+    ctaLabel: "Lihat Umpan Komunitas",
   },
 ];
 

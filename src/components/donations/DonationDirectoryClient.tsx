@@ -350,29 +350,62 @@ export function DonationDirectoryClient() {
             Memuat direktori kampanye terverifikasi...
           </div>
         ) : campaigns.length === 0 ? (
-          <div className="rounded-xl border border-border bg-white p-8 text-center space-y-3">
-            <p className="font-display text-lg font-semibold text-primary">
-              Belum Ada Kampanye Eksternal yang Lolos Verifikasi Penuh
-            </p>
-            <p className="text-sm text-secondary-text max-w-xl mx-auto leading-relaxed">
-              Platform tidak menerbitkan kampanye secara otomatis atau mengarang daftar penggalangan dana.
-              Setiap pengajuan wajib melewati verifikasi identitas, relasi penerima manfaat, kelayakan
-              hukum PUB Indonesia, dan tinjauan moderator sebelum tampil di sini.
-            </p>
-            <div className="pt-2 flex flex-wrap justify-center gap-3">
-              <Link
-                href="/bantuan/ajukan-kampanye"
-                className="min-h-[44px] inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white"
-              >
-                Ajukan Verifikasi Kampanye
-              </Link>
-              <Link
-                href="/bantu"
-                className="min-h-[44px] inline-flex items-center rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-primary"
-              >
-                Lihat Saluran Bantuan Instansi Resmi
-              </Link>
+          <div className="space-y-4">
+            <div className="rounded-xl border border-border bg-white p-8 text-center space-y-3">
+              <p className="font-display text-lg font-semibold text-primary">
+                Belum Ada Kampanye Eksternal yang Lolos Verifikasi Penuh
+              </p>
+              <p className="text-sm text-secondary-text max-w-xl mx-auto leading-relaxed">
+                Platform tidak menerbitkan kampanye secara otomatis atau mengarang daftar penggalangan dana.
+                Setiap pengajuan wajib melewati verifikasi identitas, relasi penerima manfaat, kelayakan
+                hukum PUB Indonesia, dan tinjauan moderator sebelum tampil di sini.
+              </p>
+              <div className="pt-2 flex flex-wrap justify-center gap-3">
+                <Link
+                  href="/bantuan/ajukan-kampanye"
+                  className="min-h-[44px] inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white"
+                >
+                  Ajukan Verifikasi Kampanye
+                </Link>
+                <Link
+                  href="/bantu"
+                  className="min-h-[44px] inline-flex items-center rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-primary"
+                >
+                  Lihat Saluran Bantuan Instansi Resmi
+                </Link>
+              </div>
             </div>
+
+            <aside
+              aria-label="Ilustrasi format kartu kampanye eksternal terverifikasi"
+              className="rounded-2xl border border-dashed border-border bg-secondary-background/40 p-5 opacity-90 space-y-3"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-mono uppercase tracking-wider text-secondary-text">
+                  Contoh Format Kartu Kampanye Eksternal (Ilustrasi — Bukan Data Aktif)
+                </span>
+                <span className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-medium text-sky-900">
+                  0% Penampungan Dana Internal
+                </span>
+              </div>
+              <div className="rounded-2xl border border-border bg-white p-4 space-y-2 text-xs">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[11px] text-emerald-800">
+                    ACTIVE
+                  </span>
+                  <span className="rounded-full border border-border bg-secondary-background px-2 py-0.5 text-primary">
+                    Organisasi Resmi
+                  </span>
+                </div>
+                <p className="font-display text-base font-semibold text-primary">
+                  [Contoh Format] Kampanye Bantuan Logistik Terverifikasi pada Platform Resmi Eksternal
+                </p>
+                <p className="text-secondary-text">
+                  Menampilkan daftar pemeriksaan legalitas PUB yang telah diselesaikan serta tombol pengalihan
+                  aman dengan layar konfirmasi eksternal.
+                </p>
+              </div>
+            </aside>
           </div>
         ) : (
           <div ref={campaignGridRef} className="grid gap-5 md:grid-cols-2">

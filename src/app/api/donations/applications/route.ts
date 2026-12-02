@@ -2,7 +2,9 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/donation-auth';
 import {
+  hydrateDonationStoreFromDb,
   listApplicationsForApplicant,
+  persistDonationStateToDb,
   submitCampaignApplication,
 } from '@/lib/donation-store';
 
@@ -39,6 +41,7 @@ export async function GET(request: Request) {
     );
   }
 
+  await hydrateDonationStoreFromDb();
   const applications = listApplicationsForApplicant(auth.session.userId);
   return NextResponse.json(
     { applications },
@@ -103,6 +106,8 @@ export async function POST(request: Request) {
     );
   }
 
+  await hydrateDonationStoreFromDb();
+
   const result = submitCampaignApplication({
     applicantUserId: auth.session.userId,
     applicantType: data.applicantType,
@@ -132,6 +137,8 @@ export async function POST(request: Request) {
       { status: 400, headers: { 'Cache-Control': 'no-store' } }
     );
   }
+
+  await persistDonationStateToDb();
 
   return NextResponse.json(
     { application: result.application },

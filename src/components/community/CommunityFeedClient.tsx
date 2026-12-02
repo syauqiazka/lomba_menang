@@ -180,22 +180,58 @@ export function CommunityFeedClient() {
           Memuat laporan komunitas terverifikasi...
         </div>
       ) : reports.length === 0 ? (
-        <div className="rounded-xl border border-border bg-white p-8 text-center space-y-3">
-          <p className="font-display text-lg font-semibold text-primary">
-            Belum Ada Laporan Komunitas yang Dipublikasikan
-          </p>
-          <p className="text-sm text-secondary-text max-w-xl mx-auto leading-relaxed">
-            Demi mencegah disinformasi dan melindungi korban, setiap laporan warga tidak tampil otomatis
-            dan wajib melewati verifikasi moderator sebelum dipublikasikan ke umpan ini.
-          </p>
-          <div className="pt-2">
-            <Link
-              href="/community/create"
-              className="min-h-[44px] inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white"
-            >
-              Ajukan Laporan Pertama →
-            </Link>
+        <div className="space-y-4">
+          <div className="rounded-xl border border-border bg-white p-8 text-center space-y-3">
+            <p className="font-display text-lg font-semibold text-primary">
+              Belum Ada Laporan Komunitas yang Dipublikasikan
+            </p>
+            <p className="text-sm text-secondary-text max-w-xl mx-auto leading-relaxed">
+              Demi mencegah disinformasi dan melindungi korban, setiap laporan warga tidak tampil otomatis
+              dan wajib melewati verifikasi moderator sebelum dipublikasikan ke umpan ini.
+            </p>
+            <div className="pt-2">
+              <Link
+                href="/community/create"
+                className="min-h-[44px] inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white"
+              >
+                Ajukan Laporan Pertama →
+              </Link>
+            </div>
           </div>
+
+          <aside
+            aria-label="Ilustrasi format kartu laporan terverifikasi"
+            className="rounded-2xl border border-dashed border-border bg-secondary-background/40 p-5 opacity-90 space-y-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-mono uppercase tracking-wider text-secondary-text">
+                Contoh Format Kartu Terverifikasi (Ilustrasi — Bukan Data Aktif)
+              </span>
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-900">
+                Pra-Moderasi + Redaksi UU PDP
+              </span>
+            </div>
+            <div className="rounded-xl border border-border bg-white p-4 space-y-2 text-xs">
+              <div className="flex flex-wrap gap-1.5">
+                <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-indigo-900">
+                  Laporan Komunitas (Non-Resmi)
+                </span>
+                <span className="rounded-full border border-teal-200 bg-teal-50 px-2 py-0.5 text-teal-900">
+                  Terkonfirmasi Sebagian
+                </span>
+                <span className="rounded-full border border-border bg-secondary-background px-2 py-0.5 text-primary">
+                  Kondisi Jalan &amp; Akses
+                </span>
+              </div>
+              <p className="font-display text-base font-semibold text-primary">
+                [Contoh Format] Akses jembatan penghubung kecamatan terdampak luapan sungai
+              </p>
+              <p className="text-secondary-text">
+                Lokasi publik hanya ditampilkan hingga tingkat Kab/Kota atau Kelurahan tanpa alamat rumah,
+                nomor telepon pribadi, maupun foto wajah korban.
+              </p>
+            </div>
+          </aside>
         </div>
       ) : (
         <div ref={feedGridRef} className="grid gap-4 md:grid-cols-2">

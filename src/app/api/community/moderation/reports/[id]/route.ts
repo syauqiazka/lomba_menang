@@ -1,7 +1,12 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/donation-auth';
-import { moderateCommunityReport, verifyReportClaim } from '@/lib/community-store';
+import {
+  hydrateCommunityStoreFromDb,
+  moderateCommunityReport,
+  persistCommunityStateToDb,
+  verifyReportClaim,
+} from '@/lib/community-store';
 
 const ModerationActionSchema = z.discriminatedUnion('action', [
   z.object({
@@ -72,6 +77,7 @@ export async function PATCH(
     );
   }
 
+  await hydrateCommunityStoreFromDb();
   const data = parsed.data;
   if (data.action === 'VERIFY_CLAIM') {
     const res = verifyReportClaim({
@@ -89,6 +95,7 @@ export async function PATCH(
         { status: res.status, headers: { 'Cache-Control': 'no-store' } }
       );
     }
+    await persistCommunityStateToDb();
     return NextResponse.json(
       { claim: res.claim },
       { status: 200, headers: { 'Cache-Control': 'no-store' } }
@@ -115,6 +122,8 @@ export async function PATCH(
       { status: res.status, headers: { 'Cache-Control': 'no-store' } }
     );
   }
+
+  await persistCommunityStateToDb();
 
   return NextResponse.json(
     { report: res.report },

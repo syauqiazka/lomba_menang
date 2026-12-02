@@ -6,6 +6,8 @@ import {
   runAutomatedSafetyPipeline,
   scanEvidenceBufferForSafety,
 } from '@/lib/community-safety';
+import { stripImageMetadataForPrivacy } from '@/lib/image-privacy';
+import { isDbCircuitOpen, prisma } from '@/lib/prisma';
 import { isSafePublicHttpUrl } from '@/lib/security';
 import type { SessionUser } from '@/lib/donation-auth';
 import type {
@@ -103,6 +105,458 @@ export function resetCommunityStoreForTests(): void {
   memoryTestMode = true;
   EVIDENCE_MEMORY_BUFFERS.clear();
   inMemoryCommunityState = createEmptyState();
+}
+
+/* ---------- Neon PostgreSQL Persistence & Hydration Layer ---------- */
+
+function shouldUseCommunityDb(): boolean {
+  return !memoryTestMode && Boolean(process.env.DATABASE_URL?.trim()) && !isDbCircuitOpen();
+}
+
+export async function hydrateCommunityStoreFromDb(): Promise<void> {
+  if (!shouldUseCommunityDb()) return;
+
+  try {
+    const [
+      reports,
+      safetyChecks,
+      claims,
+      evidence,
+      moderationEvents,
+      abuseReports,
+      appeals,
+      enforcements,
+    ] = await Promise.all([
+      prisma.communityReport.findMany(),
+      prisma.communitySafetyCheck.findMany(),
+      prisma.communityReportClaim.findMany(),
+      prisma.communityEvidence.findMany(),
+      prisma.communityModerationEvent.findMany(),
+      prisma.communityAbuseReport.findMany(),
+      prisma.communityAppeal.findMany(),
+      prisma.communityAccountEnforcement.findMany(),
+    ]);
+
+    inMemoryCommunityState = {
+      reports: reports.map((r) => ({
+        id: r.id,
+        submitterUserId: r.submitterUserId,
+        category: r.category,
+        title: r.title,
+        description: r.description,
+        provinceCode: r.provinceCode,
+        provinceName: r.provinceName,
+        regencyName: r.regencyName,
+        districtName: r.districtName ?? undefined,
+        villageName: r.villageName ?? undefined,
+        observedAt: r.observedAt ? r.observedAt.toISOString() : undefined,
+        submittedAt: r.submittedAt.toISOString(),
+        publishedAt: r.publishedAt ? r.publishedAt.toISOString() : undefined,
+        updatedAt: r.updatedAt.toISOString(),
+        optionalReferenceUrl: r.optionalReferenceUrl ?? undefined,
+        moderationStatus: r.moderationStatus,
+        verificationLabel: r.verificationLabel,
+        overallRiskLevel: r.overallRiskLevel,
+        restrictedQueue: r.restrictedQueue,
+        privacyRedactionApplied: r.privacyRedactionApplied,
+        contentHash: r.contentHash,
+        verificationSummary: r.verificationSummary ?? undefined,
+        correctionNotice: r.correctionNotice ?? undefined,
+        honestyConfirmed: r.honestyConfirmed,
+      })),
+      safetyChecks: safetyChecks.map((ch) => ({
+        id: ch.id,
+        reportId: ch.reportId,
+        checkName: ch.checkName as CommunitySafetyCheckRecord['checkName'],
+        result: ch.result as CommunitySafetyCheckRecord['result'],
+        riskLevel: ch.riskLevel,
+        reasonSummary: ch.reasonSummary,
+        evidenceReferences: ch.evidenceReferences ?? undefined,
+        ruleVersion: ch.ruleVersion,
+        createdAt: ch.createdAt.toISOString(),
+      })),
+      claims: claims.map((cl) => ({
+        id: cl.id,
+        reportId: cl.reportId,
+        claimText: cl.claimText,
+        status: cl.status,
+        evidenceReference: cl.evidenceReference ?? undefined,
+        moderatorId: cl.moderatorId ?? undefined,
+        updatedAt: cl.updatedAt.toISOString(),
+      })),
+      evidence: evidence.map((ev) => ({
+        id: ev.id,
+        reportId: ev.reportId,
+        submitterUserId: ev.submitterUserId,
+        originalFilename: ev.originalFilename,
+        mimeType: ev.mimeType,
+        sizeBytes: ev.sizeBytes,
+        sha256: ev.sha256,
+        storageKey: ev.storageKey,
+        hasQrisMarker: ev.hasQrisMarker,
+        isDuplicateImage: ev.isDuplicateImage,
+        privacyRedactionRequired: ev.privacyRedactionRequired,
+        isPublicApproved: ev.isPublicApproved,
+        safetySummary: ev.safetySummary,
+        retentionUntil: ev.retentionUntil.toISOString(),
+        createdAt: ev.createdAt.toISOString(),
+      })),
+      moderationEvents: moderationEvents.map((m) => ({
+        id: m.id,
+        reportId: m.reportId,
+        moderatorId: m.moderatorId,
+        moderatorRole: m.moderatorRole,
+        action: m.action,
+        previousStatus: m.previousStatus ?? undefined,
+        newStatus: m.newStatus ?? undefined,
+        reason: m.reason,
+        internalNotes: m.internalNotes ?? undefined,
+        externalSourceReferences: m.externalSourceReferences ?? undefined,
+        evidenceReferences: m.evidenceReferences ?? undefined,
+        createdAt: m.createdAt.toISOString(),
+      })),
+      abuseReports: abuseReports.map((ab) => ({
+        id: ab.id,
+        reportId: ab.reportId,
+        reporterUserId: ab.reporterUserId,
+        category: ab.category,
+        description: ab.description,
+        status: ab.status,
+        resolutionNotes: ab.resolutionNotes ?? undefined,
+        resolvedBy: ab.resolvedBy ?? undefined,
+        resolvedAt: ab.resolvedAt ? ab.resolvedAt.toISOString() : undefined,
+        createdAt: ab.createdAt.toISOString(),
+      })),
+      appeals: appeals.map((ap) => ({
+        id: ap.id,
+        reportId: ap.reportId,
+        appellantUserId: ap.appellantUserId,
+        reason: ap.reason,
+        status: ap.status,
+        decisionNotes: ap.decisionNotes ?? undefined,
+        decidedBy: ap.decidedBy ?? undefined,
+        decidedAt: ap.decidedAt ? ap.decidedAt.toISOString() : undefined,
+        createdAt: ap.createdAt.toISOString(),
+      })),
+      enforcements: enforcements.map((enf) => ({
+        id: enf.id,
+        targetUserId: enf.targetUserId,
+        action: enf.action,
+        reason: enf.reason,
+        violationCategory: enf.violationCategory,
+        moderatorId: enf.moderatorId,
+        expiresAt: enf.expiresAt ? enf.expiresAt.toISOString() : undefined,
+        createdAt: enf.createdAt.toISOString(),
+      })),
+    };
+  } catch (err) {
+    console.warn(
+      '[community-db] Hydration fallback:',
+      err instanceof Error ? err.message.split('\n')[0].slice(0, 140) : 'Unknown error'
+    );
+  }
+}
+
+export async function persistCommunityStateToDb(): Promise<void> {
+  if (!shouldUseCommunityDb()) return;
+  const state = loadCommunityState();
+
+  try {
+    for (const r of state.reports) {
+      await prisma.communityReport.upsert({
+        where: { id: r.id },
+        create: {
+          id: r.id,
+          submitterUserId: r.submitterUserId,
+          category: r.category,
+          title: r.title,
+          description: r.description,
+          provinceCode: r.provinceCode,
+          provinceName: r.provinceName,
+          regencyName: r.regencyName,
+          districtName: r.districtName ?? null,
+          villageName: r.villageName ?? null,
+          observedAt: r.observedAt ? new Date(r.observedAt) : null,
+          submittedAt: new Date(r.submittedAt),
+          publishedAt: r.publishedAt ? new Date(r.publishedAt) : null,
+          updatedAt: new Date(r.updatedAt),
+          optionalReferenceUrl: r.optionalReferenceUrl ?? null,
+          moderationStatus: r.moderationStatus,
+          verificationLabel: r.verificationLabel,
+          overallRiskLevel: r.overallRiskLevel,
+          restrictedQueue: r.restrictedQueue,
+          privacyRedactionApplied: r.privacyRedactionApplied,
+          contentHash: r.contentHash,
+          verificationSummary: r.verificationSummary ?? null,
+          correctionNotice: r.correctionNotice ?? null,
+          honestyConfirmed: r.honestyConfirmed,
+        },
+        update: {
+          title: r.title,
+          description: r.description,
+          moderationStatus: r.moderationStatus,
+          verificationLabel: r.verificationLabel,
+          overallRiskLevel: r.overallRiskLevel,
+          restrictedQueue: r.restrictedQueue,
+          privacyRedactionApplied: r.privacyRedactionApplied,
+          publishedAt: r.publishedAt ? new Date(r.publishedAt) : null,
+          updatedAt: new Date(r.updatedAt),
+          verificationSummary: r.verificationSummary ?? null,
+          correctionNotice: r.correctionNotice ?? null,
+        },
+      });
+    }
+
+    if (state.safetyChecks.length > 0) {
+      await prisma.communitySafetyCheck.createMany({
+        data: state.safetyChecks.map((ch) => ({
+          id: ch.id,
+          reportId: ch.reportId,
+          checkName: ch.checkName,
+          result: ch.result,
+          riskLevel: ch.riskLevel,
+          reasonSummary: ch.reasonSummary,
+          evidenceReferences: ch.evidenceReferences ?? null,
+          ruleVersion: ch.ruleVersion,
+          createdAt: new Date(ch.createdAt),
+        })),
+        skipDuplicates: true,
+      });
+    }
+
+    for (const cl of state.claims) {
+      await prisma.communityReportClaim.upsert({
+        where: { id: cl.id },
+        create: {
+          id: cl.id,
+          reportId: cl.reportId,
+          claimText: cl.claimText,
+          status: cl.status,
+          evidenceReference: cl.evidenceReference ?? null,
+          moderatorId: cl.moderatorId ?? null,
+          updatedAt: new Date(cl.updatedAt),
+        },
+        update: {
+          claimText: cl.claimText,
+          status: cl.status,
+          evidenceReference: cl.evidenceReference ?? null,
+          moderatorId: cl.moderatorId ?? null,
+          updatedAt: new Date(cl.updatedAt),
+        },
+      });
+    }
+
+    for (const ev of state.evidence) {
+      await prisma.communityEvidence.upsert({
+        where: { id: ev.id },
+        create: {
+          id: ev.id,
+          reportId: ev.reportId,
+          submitterUserId: ev.submitterUserId,
+          originalFilename: ev.originalFilename,
+          mimeType: ev.mimeType,
+          sizeBytes: ev.sizeBytes,
+          sha256: ev.sha256,
+          storageKey: ev.storageKey,
+          hasQrisMarker: ev.hasQrisMarker,
+          isDuplicateImage: ev.isDuplicateImage,
+          privacyRedactionRequired: ev.privacyRedactionRequired,
+          isPublicApproved: ev.isPublicApproved,
+          safetySummary: ev.safetySummary,
+          retentionUntil: new Date(ev.retentionUntil),
+          createdAt: new Date(ev.createdAt),
+        },
+        update: {
+          isPublicApproved: ev.isPublicApproved,
+          hasQrisMarker: ev.hasQrisMarker,
+          isDuplicateImage: ev.isDuplicateImage,
+          privacyRedactionRequired: ev.privacyRedactionRequired,
+          safetySummary: ev.safetySummary,
+        },
+      });
+
+      const buf = EVIDENCE_MEMORY_BUFFERS.get(ev.storageKey);
+      if (buf) {
+        await prisma.privateFileBlob.upsert({
+          where: { storageKey: ev.storageKey },
+          create: {
+            storageKey: ev.storageKey,
+            mimeType: ev.mimeType,
+            bytes: Uint8Array.from(buf),
+          },
+          update: {
+            mimeType: ev.mimeType,
+            bytes: Uint8Array.from(buf),
+          },
+        });
+      }
+    }
+
+    if (state.moderationEvents.length > 0) {
+      await prisma.communityModerationEvent.createMany({
+        data: state.moderationEvents.map((m) => ({
+          id: m.id,
+          reportId: m.reportId,
+          moderatorId: m.moderatorId,
+          moderatorRole: m.moderatorRole,
+          action: m.action,
+          previousStatus: m.previousStatus ?? null,
+          newStatus: m.newStatus ?? null,
+          reason: m.reason,
+          internalNotes: m.internalNotes ?? null,
+          externalSourceReferences: m.externalSourceReferences ?? null,
+          evidenceReferences: m.evidenceReferences ?? null,
+          createdAt: new Date(m.createdAt),
+        })),
+        skipDuplicates: true,
+      });
+    }
+
+    for (const ab of state.abuseReports) {
+      await prisma.communityAbuseReport.upsert({
+        where: { id: ab.id },
+        create: {
+          id: ab.id,
+          reportId: ab.reportId,
+          reporterUserId: ab.reporterUserId,
+          category: ab.category,
+          description: ab.description,
+          status: ab.status,
+          resolutionNotes: ab.resolutionNotes ?? null,
+          resolvedBy: ab.resolvedBy ?? null,
+          resolvedAt: ab.resolvedAt ? new Date(ab.resolvedAt) : null,
+          createdAt: new Date(ab.createdAt),
+        },
+        update: {
+          status: ab.status,
+          resolutionNotes: ab.resolutionNotes ?? null,
+          resolvedBy: ab.resolvedBy ?? null,
+          resolvedAt: ab.resolvedAt ? new Date(ab.resolvedAt) : null,
+        },
+      });
+    }
+
+    for (const ap of state.appeals) {
+      await prisma.communityAppeal.upsert({
+        where: { id: ap.id },
+        create: {
+          id: ap.id,
+          reportId: ap.reportId,
+          appellantUserId: ap.appellantUserId,
+          reason: ap.reason,
+          status: ap.status,
+          decisionNotes: ap.decisionNotes ?? null,
+          decidedBy: ap.decidedBy ?? null,
+          decidedAt: ap.decidedAt ? new Date(ap.decidedAt) : null,
+          createdAt: new Date(ap.createdAt),
+        },
+        update: {
+          status: ap.status,
+          decisionNotes: ap.decisionNotes ?? null,
+          decidedBy: ap.decidedBy ?? null,
+          decidedAt: ap.decidedAt ? new Date(ap.decidedAt) : null,
+        },
+      });
+    }
+
+    if (state.enforcements.length > 0) {
+      await prisma.communityAccountEnforcement.createMany({
+        data: state.enforcements.map((enf) => ({
+          id: enf.id,
+          targetUserId: enf.targetUserId,
+          action: enf.action,
+          reason: enf.reason,
+          violationCategory: enf.violationCategory,
+          moderatorId: enf.moderatorId,
+          expiresAt: enf.expiresAt ? new Date(enf.expiresAt) : null,
+          createdAt: new Date(enf.createdAt),
+        })),
+        skipDuplicates: true,
+      });
+    }
+  } catch (err) {
+    console.warn(
+      '[community-db] Persist warning:',
+      err instanceof Error ? err.message.split('\n')[0].slice(0, 140) : 'Unknown error'
+    );
+  }
+}
+
+export async function loadCommunityEvidenceBytesFromDb(storageKey: string): Promise<Buffer | null> {
+  const mem = EVIDENCE_MEMORY_BUFFERS.get(storageKey);
+  if (mem) return mem;
+
+  const fullPath = path.join(COMMUNITY_EVIDENCE_DIR, path.basename(storageKey));
+  if (fs.existsSync(fullPath)) {
+    return fs.readFileSync(fullPath);
+  }
+
+  if (!shouldUseCommunityDb()) return null;
+
+  try {
+    const blob = await prisma.privateFileBlob.findUnique({ where: { storageKey } });
+    if (!blob) return null;
+    const buf = Buffer.from(blob.bytes);
+    EVIDENCE_MEMORY_BUFFERS.set(storageKey, buf);
+    return buf;
+  } catch {
+    return null;
+  }
+}
+
+export async function getCommunityEvidenceForDownloadWithDb(
+  session: SessionUser | null,
+  evidenceId: string
+): Promise<
+  | { ok: true; record: CommunityEvidenceRecord; bytes: Buffer }
+  | { ok: false; status: number; code: string; message: string }
+> {
+  await hydrateCommunityStoreFromDb();
+  const state = loadCommunityState();
+  const record = state.evidence.find((e) => e.id === evidenceId);
+  if (!record) {
+    if (!session) {
+      return { ok: false, status: 401, code: 'AUTHENTICATION_REQUIRED', message: 'Autentikasi diperlukan.' };
+    }
+    return { ok: false, status: 404, code: 'NOT_FOUND', message: 'Bukti tidak ditemukan.' };
+  }
+
+  const report = state.reports.find((r) => r.id === record.reportId);
+  const canViewPublicly =
+    Boolean(report && report.moderationStatus === 'APPROVED') &&
+    record.isPublicApproved &&
+    !record.privacyRedactionRequired &&
+    !record.hasQrisMarker;
+
+  if (!canViewPublicly) {
+    if (!session) {
+      return {
+        ok: false,
+        status: 401,
+        code: 'AUTHENTICATION_REQUIRED',
+        message: 'Bukti belum disetujui untuk publik dan hanya dapat diakses pemohon atau moderator.',
+      };
+    }
+    if (
+      session.role !== 'MODERATOR' &&
+      session.role !== 'ADMIN' &&
+      session.userId !== record.submitterUserId
+    ) {
+      return {
+        ok: false,
+        status: 403,
+        code: 'FORBIDDEN_IDOR',
+        message: 'Akses ditolak: bukti laporan lain bersifat privat.',
+      };
+    }
+  }
+
+  const bytes = await loadCommunityEvidenceBytesFromDb(record.storageKey);
+  if (!bytes) {
+    return { ok: false, status: 404, code: 'EVIDENCE_BYTES_MISSING', message: 'Berkas fisik tidak ditemukan.' };
+  }
+
+  return { ok: true, record, bytes };
 }
 
 function appendModerationAuditEvent(
@@ -388,6 +842,9 @@ export function uploadCommunityEvidence(input: {
     };
   }
 
+  const sanitized = stripImageMetadataForPrivacy(input.buffer, input.mimeType);
+  const storedBytes = sanitized.buffer;
+
   const evId = `cev_${crypto.randomUUID().slice(0, 12)}`;
   const ext =
     input.mimeType === 'application/pdf'
@@ -399,11 +856,11 @@ export function uploadCommunityEvidence(input: {
           : '.jpg';
   const storageKey = `${report.id}_${evId}${ext}`;
 
-  EVIDENCE_MEMORY_BUFFERS.set(storageKey, Buffer.from(input.buffer));
+  EVIDENCE_MEMORY_BUFFERS.set(storageKey, Buffer.from(storedBytes));
   if (!memoryTestMode) {
     try {
       fs.mkdirSync(COMMUNITY_EVIDENCE_DIR, { recursive: true });
-      fs.writeFileSync(path.join(COMMUNITY_EVIDENCE_DIR, storageKey), input.buffer);
+      fs.writeFileSync(path.join(COMMUNITY_EVIDENCE_DIR, storageKey), storedBytes);
     } catch {
       // Kept in memory if read-only FS
     }
@@ -413,6 +870,9 @@ export function uploadCommunityEvidence(input: {
   const nowIso = now.toISOString();
   const retentionUntil = new Date(now.getTime() + 180 * 24 * 60 * 60 * 1000).toISOString();
   const safeName = path.basename(input.filename).replace(/[^a-zA-Z0-9._-]/g, '_');
+  const finalSafetySummary = sanitized.metadataStripped
+    ? `${scan.safetySummary} Metadata EXIF/GPS dihapus otomatis (UU PDP).`
+    : scan.safetySummary;
 
   const record: CommunityEvidenceRecord = {
     id: evId,
@@ -420,14 +880,14 @@ export function uploadCommunityEvidence(input: {
     submitterUserId: input.submitterUserId,
     originalFilename: safeName,
     mimeType: input.mimeType,
-    sizeBytes: input.buffer.length,
+    sizeBytes: storedBytes.length,
     sha256: scan.sha256,
     storageKey,
     hasQrisMarker: scan.hasQrisMarker,
     isDuplicateImage: scan.isDuplicateImage,
     privacyRedactionRequired: scan.privacyRedactionRequired,
     isPublicApproved: false, // Never public until human moderator explicitly approves
-    safetySummary: scan.safetySummary,
+    safetySummary: finalSafetySummary,
     retentionUntil,
     createdAt: nowIso,
   };

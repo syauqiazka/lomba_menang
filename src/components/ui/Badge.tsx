@@ -36,7 +36,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
     return (
       <span
         ref={ref}
-        className={`inline-flex items-center font-body font-medium rounded-full ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
+        className={`inline-flex items-center whitespace-nowrap border border-current/12 font-body font-medium rounded-full ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
         {...props}
       >
         {children}

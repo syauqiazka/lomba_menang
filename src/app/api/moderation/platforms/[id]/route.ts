@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/donation-auth';
-import { adminUpdatePlatform } from '@/lib/donation-store';
+import {
+  adminUpdatePlatform,
+  hydrateDonationStoreFromDb,
+  persistDonationStateToDb,
+} from '@/lib/donation-store';
 
 const PlatformPatchSchema = z.object({
   verificationStatus: z
@@ -50,6 +54,8 @@ export async function PATCH(
     );
   }
 
+  await hydrateDonationStoreFromDb();
+
   try {
     const updated = adminUpdatePlatform({
       platformId: id,
@@ -57,6 +63,7 @@ export async function PATCH(
       actorRole: auth.session.role,
       ...parsed.data,
     });
+    await persistDonationStateToDb();
     return NextResponse.json(
       { platform: updated },
       { status: 200, headers: { 'Cache-Control': 'no-store' } }

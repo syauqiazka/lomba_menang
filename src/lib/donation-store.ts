@@ -1,6 +1,8 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { Prisma } from '@prisma/client';
+import { isDbCircuitOpen, prisma } from '@/lib/prisma';
 import {
   buildPublicVerificationLabels,
   evaluatePublishEligibility,
@@ -9,6 +11,7 @@ import {
   validateEvidenceUpload,
   validateExternalCampaignUrl,
 } from '@/lib/donation-policy';
+import { stripImageMetadataForPrivacy } from '@/lib/image-privacy';
 import type {
   ApiAuthorizationStatus,
   ApplicantType,
@@ -194,6 +197,483 @@ export function resetDonationStoreForTests(): void {
   memoryOnlyTestMode = true;
   PRIVATE_EVIDENCE_BUFFERS.clear();
   inMemoryState = createInitialState();
+}
+
+/* ---------- Neon PostgreSQL Persistence & Hydration Layer ---------- */
+
+function shouldUseDonationDb(): boolean {
+  return !memoryOnlyTestMode && Boolean(process.env.DATABASE_URL?.trim()) && !isDbCircuitOpen();
+}
+
+export async function hydrateDonationStoreFromDb(): Promise<void> {
+  if (!shouldUseDonationDb()) return;
+
+  try {
+    let platforms = await prisma.externalFundraisingPlatform.findMany();
+    if (platforms.length === 0) {
+      const seeds = buildSeedPlatforms(new Date().toISOString());
+      await prisma.externalFundraisingPlatform.createMany({
+        data: seeds.map((p) => ({
+          id: p.id,
+          name: p.name,
+          officialDomain: p.officialDomain,
+          officialWebsite: p.officialWebsite,
+          legalOperator: p.legalOperator,
+          legalReviewStatus: p.legalReviewStatus,
+          verificationStatus: p.verificationStatus,
+          termsUrl: p.termsUrl ?? null,
+          privacyPolicyUrl: p.privacyPolicyUrl ?? null,
+          verificationProcedures: p.verificationProcedures ?? null,
+          paymentResponsibility: p.paymentResponsibility,
+          refundComplaintUrl: p.refundComplaintUrl ?? null,
+          fraudReportUrl: p.fraudReportUrl ?? null,
+          apiAvailability: p.apiAvailability,
+          apiDocsUrl: p.apiDocsUrl ?? null,
+          apiAuthorizationStatus: p.apiAuthorizationStatus,
+          partnershipStatus: p.partnershipStatus,
+          reviewedAt: p.reviewedAt ? new Date(p.reviewedAt) : null,
+          reviewedBy: p.reviewedBy ?? null,
+          createdAt: new Date(p.createdAt),
+          updatedAt: new Date(p.updatedAt),
+        })),
+        skipDuplicates: true,
+      });
+      platforms = await prisma.externalFundraisingPlatform.findMany();
+    }
+
+    const [
+      applications,
+      campaigns,
+      verifications,
+      auditEvents,
+      syncLogs,
+      complaints,
+      evidence,
+    ] = await Promise.all([
+      prisma.fundraisingCampaignApplication.findMany(),
+      prisma.fundraisingCampaign.findMany(),
+      prisma.campaignVerification.findMany(),
+      prisma.campaignAuditEvent.findMany(),
+      prisma.fundraisingPlatformSyncLog.findMany(),
+      prisma.campaignComplaint.findMany(),
+      prisma.privateEvidenceRecord.findMany(),
+    ]);
+
+    inMemoryState = {
+      platforms: platforms.map((p) => ({
+        id: p.id,
+        name: p.name,
+        officialDomain: p.officialDomain,
+        officialWebsite: p.officialWebsite,
+        legalOperator: p.legalOperator,
+        legalReviewStatus: p.legalReviewStatus,
+        verificationStatus: p.verificationStatus,
+        termsUrl: p.termsUrl ?? undefined,
+        privacyPolicyUrl: p.privacyPolicyUrl ?? undefined,
+        verificationProcedures: p.verificationProcedures ?? undefined,
+        paymentResponsibility: p.paymentResponsibility,
+        refundComplaintUrl: p.refundComplaintUrl ?? undefined,
+        fraudReportUrl: p.fraudReportUrl ?? undefined,
+        apiAvailability: p.apiAvailability,
+        apiDocsUrl: p.apiDocsUrl ?? undefined,
+        apiAuthorizationStatus: p.apiAuthorizationStatus,
+        partnershipStatus: p.partnershipStatus,
+        reviewedAt: p.reviewedAt ? p.reviewedAt.toISOString() : undefined,
+        reviewedBy: p.reviewedBy ?? undefined,
+        createdAt: p.createdAt.toISOString(),
+        updatedAt: p.updatedAt.toISOString(),
+      })),
+      applications: applications.map((a) => ({
+        id: a.id,
+        applicantUserId: a.applicantUserId,
+        applicantType: a.applicantType,
+        organizationId: a.organizationId ?? undefined,
+        organizationLegalName: a.organizationLegalName ?? undefined,
+        organizationRegNumber: a.organizationRegNumber ?? undefined,
+        groupName: a.groupName ?? undefined,
+        authorizedRepresentative: a.authorizedRepresentative,
+        title: a.title,
+        description: a.description,
+        purpose: a.purpose,
+        disasterContext: a.disasterContext,
+        beneficiaryDescription: a.beneficiaryDescription,
+        relationshipToBeneficiaries: a.relationshipToBeneficiaries,
+        provinceCode: a.provinceCode ?? undefined,
+        regencyCode: a.regencyCode ?? undefined,
+        externalPlatformId: a.externalPlatformId,
+        externalCampaignUrl: a.externalCampaignUrl,
+        campaignExpiresAt: a.campaignExpiresAt.toISOString(),
+        accountabilityPlan: a.accountabilityPlan,
+        legalBasisNotes: a.legalBasisNotes ?? undefined,
+        applicationStatus: a.applicationStatus,
+        submittedAt: (a.submittedAt ?? a.createdAt).toISOString(),
+        reviewedAt: a.reviewedAt ? a.reviewedAt.toISOString() : undefined,
+        createdAt: a.createdAt.toISOString(),
+        updatedAt: a.updatedAt.toISOString(),
+      })),
+      campaigns: campaigns.map((c) => ({
+        id: c.id,
+        applicationId: c.applicationId,
+        title: c.title,
+        publicDescription: c.publicDescription,
+        purpose: c.purpose,
+        organizerDisplayName: c.organizerDisplayName,
+        applicantType: c.applicantType,
+        disasterContext: c.disasterContext,
+        provinceCode: c.provinceCode ?? undefined,
+        regencyCode: c.regencyCode ?? undefined,
+        externalPlatformId: c.externalPlatformId,
+        externalCampaignId: c.externalCampaignId ?? undefined,
+        externalCampaignUrl: c.externalCampaignUrl,
+        integrationMethod: c.integrationMethod,
+        publicStatus: c.publicStatus,
+        verificationSummary: c.verificationSummary,
+        verificationLabels: Array.isArray(c.verificationBadges)
+          ? (c.verificationBadges as string[])
+          : [],
+        syncedFinancials: (c.syncedFinancials as SyncedFinancialsDTO | null) ?? null,
+        verifiedAt: c.verifiedAt.toISOString(),
+        lastCheckedAt: c.lastCheckedAt.toISOString(),
+        lastSyncedAt: c.lastSyncedAt ? c.lastSyncedAt.toISOString() : undefined,
+        expiresAt: c.expiresAt.toISOString(),
+        createdAt: c.createdAt.toISOString(),
+        updatedAt: c.updatedAt.toISOString(),
+      })),
+      verifications: verifications.map((v) => ({
+        id: v.id,
+        applicationId: v.applicationId,
+        campaignId: v.campaignId ?? undefined,
+        reviewerId: v.reviewerId,
+        verificationCategory: v.verificationCategory,
+        decision: v.decision,
+        evidenceReferences: v.evidenceReferences ?? undefined,
+        internalNotes: v.internalNotes ?? undefined,
+        createdAt: v.createdAt.toISOString(),
+      })),
+      auditEvents: auditEvents.map((au) => ({
+        id: au.id,
+        campaignId: au.campaignId ?? undefined,
+        applicationId: au.applicationId ?? undefined,
+        platformId: au.platformId ?? undefined,
+        actorId: au.actorId,
+        actorRole: au.actorRole,
+        action: au.action,
+        previousValue: au.previousValue ?? undefined,
+        newValue: au.newValue ?? undefined,
+        reason: au.reason,
+        createdAt: au.createdAt.toISOString(),
+      })),
+      syncLogs: syncLogs.map((s) => ({
+        id: s.id,
+        platformId: s.platformId,
+        campaignId: s.campaignId,
+        syncStatus: s.syncStatus as FundraisingPlatformSyncLogRecord['syncStatus'],
+        syncTimestamp: s.syncTimestamp.toISOString(),
+        errorCode: s.errorCode ?? undefined,
+        errorSummary: s.errorSummary ?? undefined,
+      })),
+      complaints: complaints.map((cm) => ({
+        id: cm.id,
+        campaignId: cm.campaignId,
+        reporterType: cm.reporterType,
+        category: cm.category,
+        description: cm.description,
+        status: cm.status,
+        resolutionNotes: cm.resolutionNotes ?? undefined,
+        resolvedBy: cm.resolvedBy ?? undefined,
+        resolvedAt: cm.resolvedAt ? cm.resolvedAt.toISOString() : undefined,
+        createdAt: cm.createdAt.toISOString(),
+      })),
+      evidence: evidence.map((ev) => ({
+        id: ev.id,
+        applicationId: ev.applicationId,
+        applicantUserId: ev.applicantUserId,
+        documentType: ev.documentType as PrivateEvidenceRecord['documentType'],
+        originalFilename: ev.originalFilename,
+        mimeType: ev.mimeType,
+        sizeBytes: ev.sizeBytes,
+        sha256: ev.sha256,
+        storageKey: ev.storageKey,
+        retentionUntil: ev.retentionUntil.toISOString(),
+        createdAt: ev.createdAt.toISOString(),
+      })),
+    };
+  } catch (err) {
+    console.warn(
+      '[donation-db] Hydration fallback:',
+      err instanceof Error ? err.message.split('\n')[0].slice(0, 140) : 'Unknown error'
+    );
+  }
+}
+
+export async function persistDonationStateToDb(): Promise<void> {
+  if (!shouldUseDonationDb()) return;
+  const state = loadState();
+
+  try {
+    for (const p of state.platforms) {
+      await prisma.externalFundraisingPlatform.upsert({
+        where: { id: p.id },
+        create: {
+          id: p.id,
+          name: p.name,
+          officialDomain: p.officialDomain,
+          officialWebsite: p.officialWebsite,
+          legalOperator: p.legalOperator,
+          legalReviewStatus: p.legalReviewStatus,
+          verificationStatus: p.verificationStatus,
+          termsUrl: p.termsUrl ?? null,
+          privacyPolicyUrl: p.privacyPolicyUrl ?? null,
+          verificationProcedures: p.verificationProcedures ?? null,
+          paymentResponsibility: p.paymentResponsibility,
+          refundComplaintUrl: p.refundComplaintUrl ?? null,
+          fraudReportUrl: p.fraudReportUrl ?? null,
+          apiAvailability: p.apiAvailability,
+          apiDocsUrl: p.apiDocsUrl ?? null,
+          apiAuthorizationStatus: p.apiAuthorizationStatus,
+          partnershipStatus: p.partnershipStatus,
+          reviewedAt: p.reviewedAt ? new Date(p.reviewedAt) : null,
+          reviewedBy: p.reviewedBy ?? null,
+          createdAt: new Date(p.createdAt),
+          updatedAt: new Date(p.updatedAt),
+        },
+        update: {
+          legalReviewStatus: p.legalReviewStatus,
+          verificationStatus: p.verificationStatus,
+          apiAvailability: p.apiAvailability,
+          apiAuthorizationStatus: p.apiAuthorizationStatus,
+          partnershipStatus: p.partnershipStatus,
+          reviewedAt: p.reviewedAt ? new Date(p.reviewedAt) : null,
+          reviewedBy: p.reviewedBy ?? null,
+          updatedAt: new Date(p.updatedAt),
+        },
+      });
+    }
+
+    for (const a of state.applications) {
+      await prisma.fundraisingCampaignApplication.upsert({
+        where: { id: a.id },
+        create: {
+          id: a.id,
+          applicantUserId: a.applicantUserId,
+          applicantType: a.applicantType,
+          organizationId: a.organizationId ?? null,
+          organizationLegalName: a.organizationLegalName ?? null,
+          organizationRegNumber: a.organizationRegNumber ?? null,
+          groupName: a.groupName ?? null,
+          authorizedRepresentative: a.authorizedRepresentative,
+          title: a.title,
+          description: a.description,
+          purpose: a.purpose,
+          disasterContext: a.disasterContext,
+          beneficiaryDescription: a.beneficiaryDescription,
+          relationshipToBeneficiaries: a.relationshipToBeneficiaries,
+          provinceCode: a.provinceCode ?? null,
+          regencyCode: a.regencyCode ?? null,
+          externalPlatformId: a.externalPlatformId,
+          externalCampaignUrl: a.externalCampaignUrl,
+          campaignExpiresAt: new Date(a.campaignExpiresAt),
+          accountabilityPlan: a.accountabilityPlan,
+          legalBasisNotes: a.legalBasisNotes ?? null,
+          applicationStatus: a.applicationStatus,
+          submittedAt: a.submittedAt ? new Date(a.submittedAt) : null,
+          reviewedAt: a.reviewedAt ? new Date(a.reviewedAt) : null,
+          createdAt: new Date(a.createdAt),
+          updatedAt: new Date(a.updatedAt),
+        },
+        update: {
+          applicationStatus: a.applicationStatus,
+          reviewedAt: a.reviewedAt ? new Date(a.reviewedAt) : null,
+          updatedAt: new Date(a.updatedAt),
+        },
+      });
+    }
+
+    for (const c of state.campaigns) {
+      const syncedJson = c.syncedFinancials
+        ? (c.syncedFinancials as unknown as Prisma.InputJsonValue)
+        : Prisma.JsonNull;
+      const badgesJson = c.verificationLabels as unknown as Prisma.InputJsonValue;
+
+      await prisma.fundraisingCampaign.upsert({
+        where: { id: c.id },
+        create: {
+          id: c.id,
+          applicationId: c.applicationId,
+          title: c.title,
+          publicDescription: c.publicDescription,
+          purpose: c.purpose,
+          organizerDisplayName: c.organizerDisplayName,
+          applicantType: c.applicantType,
+          disasterContext: c.disasterContext,
+          provinceCode: c.provinceCode ?? null,
+          regencyCode: c.regencyCode ?? null,
+          externalPlatformId: c.externalPlatformId,
+          externalCampaignId: c.externalCampaignId ?? null,
+          externalCampaignUrl: c.externalCampaignUrl,
+          integrationMethod: c.integrationMethod,
+          publicStatus: c.publicStatus,
+          verificationSummary: c.verificationSummary,
+          verificationBadges: badgesJson,
+          syncedFinancials: syncedJson,
+          verifiedAt: new Date(c.verifiedAt),
+          lastCheckedAt: new Date(c.lastCheckedAt),
+          lastSyncedAt: c.lastSyncedAt ? new Date(c.lastSyncedAt) : null,
+          expiresAt: new Date(c.expiresAt),
+          createdAt: new Date(c.createdAt),
+          updatedAt: new Date(c.updatedAt),
+        },
+        update: {
+          externalCampaignUrl: c.externalCampaignUrl,
+          integrationMethod: c.integrationMethod,
+          publicStatus: c.publicStatus,
+          verificationSummary: c.verificationSummary,
+          verificationBadges: badgesJson,
+          syncedFinancials: syncedJson,
+          lastCheckedAt: new Date(c.lastCheckedAt),
+          lastSyncedAt: c.lastSyncedAt ? new Date(c.lastSyncedAt) : null,
+          updatedAt: new Date(c.updatedAt),
+        },
+      });
+    }
+
+    if (state.verifications.length > 0) {
+      await prisma.campaignVerification.createMany({
+        data: state.verifications.map((v) => ({
+          id: v.id,
+          applicationId: v.applicationId,
+          campaignId: v.campaignId ?? null,
+          reviewerId: v.reviewerId,
+          verificationCategory: v.verificationCategory,
+          decision: v.decision,
+          evidenceReferences: v.evidenceReferences ?? null,
+          internalNotes: v.internalNotes ?? null,
+          createdAt: new Date(v.createdAt),
+        })),
+        skipDuplicates: true,
+      });
+    }
+
+    for (const cm of state.complaints) {
+      await prisma.campaignComplaint.upsert({
+        where: { id: cm.id },
+        create: {
+          id: cm.id,
+          campaignId: cm.campaignId,
+          reporterType: cm.reporterType,
+          category: cm.category,
+          description: cm.description,
+          status: cm.status,
+          resolutionNotes: cm.resolutionNotes ?? null,
+          resolvedBy: cm.resolvedBy ?? null,
+          resolvedAt: cm.resolvedAt ? new Date(cm.resolvedAt) : null,
+          createdAt: new Date(cm.createdAt),
+        },
+        update: {
+          status: cm.status,
+          resolutionNotes: cm.resolutionNotes ?? null,
+          resolvedBy: cm.resolvedBy ?? null,
+          resolvedAt: cm.resolvedAt ? new Date(cm.resolvedAt) : null,
+        },
+      });
+    }
+
+    for (const ev of state.evidence) {
+      await prisma.privateEvidenceRecord.upsert({
+        where: { id: ev.id },
+        create: {
+          id: ev.id,
+          applicationId: ev.applicationId,
+          applicantUserId: ev.applicantUserId,
+          documentType: ev.documentType,
+          originalFilename: ev.originalFilename,
+          mimeType: ev.mimeType,
+          sizeBytes: ev.sizeBytes,
+          sha256: ev.sha256,
+          storageKey: ev.storageKey,
+          retentionUntil: new Date(ev.retentionUntil),
+          createdAt: new Date(ev.createdAt),
+        },
+        update: {
+          sizeBytes: ev.sizeBytes,
+        },
+      });
+
+      const buf = PRIVATE_EVIDENCE_BUFFERS.get(ev.storageKey);
+      if (buf) {
+        await prisma.privateFileBlob.upsert({
+          where: { storageKey: ev.storageKey },
+          create: {
+            storageKey: ev.storageKey,
+            mimeType: ev.mimeType,
+            bytes: Uint8Array.from(buf),
+          },
+          update: {
+            mimeType: ev.mimeType,
+            bytes: Uint8Array.from(buf),
+          },
+        });
+      }
+    }
+
+    if (state.auditEvents.length > 0) {
+      await prisma.campaignAuditEvent.createMany({
+        data: state.auditEvents.map((au) => ({
+          id: au.id,
+          campaignId: au.campaignId ?? null,
+          applicationId: au.applicationId ?? null,
+          platformId: au.platformId ?? null,
+          actorId: au.actorId,
+          actorRole: au.actorRole,
+          action: au.action,
+          previousValue: au.previousValue ?? null,
+          newValue: au.newValue ?? null,
+          reason: au.reason,
+          createdAt: new Date(au.createdAt),
+        })),
+        skipDuplicates: true,
+      });
+    }
+
+    if (state.syncLogs.length > 0) {
+      await prisma.fundraisingPlatformSyncLog.createMany({
+        data: state.syncLogs.map((s) => ({
+          id: s.id,
+          platformId: s.platformId,
+          campaignId: s.campaignId,
+          syncStatus: s.syncStatus,
+          syncTimestamp: new Date(s.syncTimestamp),
+          errorCode: s.errorCode ?? null,
+          errorSummary: s.errorSummary ?? null,
+        })),
+        skipDuplicates: true,
+      });
+    }
+  } catch (err) {
+    console.warn(
+      '[donation-db] Persist warning:',
+      err instanceof Error ? err.message.split('\n')[0].slice(0, 140) : 'Unknown error'
+    );
+  }
+}
+
+export async function readPrivateEvidenceBytesWithDb(record: PrivateEvidenceRecord): Promise<Buffer | null> {
+  const local = readPrivateEvidenceBytes(record);
+  if (local) return local;
+
+  if (!shouldUseDonationDb()) return null;
+
+  try {
+    const blob = await prisma.privateFileBlob.findUnique({
+      where: { storageKey: record.storageKey },
+    });
+    if (!blob) return null;
+    const buf = Buffer.from(blob.bytes);
+    PRIVATE_EVIDENCE_BUFFERS.set(record.storageKey, buf);
+    return buf;
+  } catch {
+    return null;
+  }
 }
 
 function appendAuditEvent(
@@ -476,6 +956,8 @@ export function storePrivateEvidence(input: {
     };
   }
 
+  const sanitized = stripImageMetadataForPrivacy(input.buffer, input.mimeType);
+  const storedBytes = sanitized.buffer;
   const sha256 = crypto.createHash('sha256').update(input.buffer).digest('hex');
   const id = `ev_${crypto.randomUUID().slice(0, 12)}`;
   const ext =
@@ -488,11 +970,11 @@ export function storePrivateEvidence(input: {
           : '.jpg';
   const storageKey = `${app.id}_${id}${ext}`;
 
-  PRIVATE_EVIDENCE_BUFFERS.set(storageKey, Buffer.from(input.buffer));
+  PRIVATE_EVIDENCE_BUFFERS.set(storageKey, Buffer.from(storedBytes));
   if (!memoryOnlyTestMode) {
     try {
       fs.mkdirSync(PRIVATE_EVIDENCE_DIR, { recursive: true });
-      fs.writeFileSync(path.join(PRIVATE_EVIDENCE_DIR, storageKey), input.buffer);
+      fs.writeFileSync(path.join(PRIVATE_EVIDENCE_DIR, storageKey), storedBytes);
     } catch {
       // Kept in memory if FS is read-only
     }
@@ -509,7 +991,7 @@ export function storePrivateEvidence(input: {
     documentType: input.documentType,
     originalFilename: sanitizedName,
     mimeType: input.mimeType,
-    sizeBytes: input.buffer.length,
+    sizeBytes: storedBytes.length,
     sha256,
     storageKey,
     retentionUntil,

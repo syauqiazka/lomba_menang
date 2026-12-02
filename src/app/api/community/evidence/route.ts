@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/donation-auth';
-import { uploadCommunityEvidence } from '@/lib/community-store';
+import {
+  hydrateCommunityStoreFromDb,
+  persistCommunityStateToDb,
+  uploadCommunityEvidence,
+} from '@/lib/community-store';
 
 export async function POST(request: Request) {
   const session = getSessionFromRequest(request);
@@ -31,6 +35,8 @@ export async function POST(request: Request) {
     );
   }
 
+  await hydrateCommunityStoreFromDb();
+
   const buffer = Buffer.from(await fileEntry.arrayBuffer());
   const res = uploadCommunityEvidence({
     reportId,
@@ -46,6 +52,8 @@ export async function POST(request: Request) {
       { status: res.status, headers: { 'Cache-Control': 'no-store' } }
     );
   }
+
+  await persistCommunityStateToDb();
 
   return NextResponse.json(
     {

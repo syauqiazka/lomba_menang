@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/donation-auth';
-import { resolveCampaignComplaint } from '@/lib/donation-store';
+import {
+  hydrateDonationStoreFromDb,
+  persistDonationStateToDb,
+  resolveCampaignComplaint,
+} from '@/lib/donation-store';
 
 const ComplaintPatchSchema = z.object({
   status: z.enum(['UNDER_REVIEW', 'RESOLVED_VALID', 'DISMISSED']),
@@ -41,6 +45,8 @@ export async function PATCH(
     );
   }
 
+  await hydrateDonationStoreFromDb();
+
   const res = resolveCampaignComplaint({
     complaintId: id,
     actorId: auth.session.userId,
@@ -56,6 +62,8 @@ export async function PATCH(
       { status: res.status, headers: { 'Cache-Control': 'no-store' } }
     );
   }
+
+  await persistDonationStateToDb();
 
   return NextResponse.json(
     { complaint: res.complaint },

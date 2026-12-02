@@ -2,8 +2,10 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/donation-auth';
 import {
+  hydrateCommunityStoreFromDb,
   listCommunityReportsForUser,
   listPublicCommunityReports,
+  persistCommunityStateToDb,
   submitCommunityReport,
 } from '@/lib/community-store';
 import type { CommunityReportCategory } from '@/types/community';
@@ -42,6 +44,7 @@ const SubmitCommunityReportSchema = z.object({
 });
 
 export async function GET(request: Request) {
+  await hydrateCommunityStoreFromDb();
   const { searchParams } = new URL(request.url);
   const scope = searchParams.get('scope')?.trim();
 
@@ -112,6 +115,8 @@ export async function POST(request: Request) {
     );
   }
 
+  await hydrateCommunityStoreFromDb();
+
   const res = submitCommunityReport({
     submitterUserId: auth.session.userId,
     submitterRole: auth.session.role,
@@ -124,6 +129,8 @@ export async function POST(request: Request) {
       { status: res.status, headers: { 'Cache-Control': 'no-store' } }
     );
   }
+
+  await persistCommunityStateToDb();
 
   return NextResponse.json(
     {

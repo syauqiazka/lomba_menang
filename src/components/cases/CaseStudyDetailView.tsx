@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/Card";
 import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { StatisticDisplay } from "@/components/ui/StatisticDisplay";
 import { LinkButton } from "@/components/ui/Button";
+import { ShareSummaryButton } from "@/components/ui/ShareSummaryButton";
 import type { CaseStudyDetail } from "@/lib/case-studies";
 
 const typeLabelMap = {
@@ -80,7 +81,14 @@ export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail 
                 {caseStudy.description}
               </p>
             </div>
-            <div className="flex-shrink-0">
+            <div className="flex flex-wrap items-center gap-3 flex-shrink-0">
+              <ShareSummaryButton
+                title={caseStudy.title}
+                summary={caseStudy.description}
+                attribution="Dossier Studi Kasus Berbasis Sumber Resmi — Bismillah Menang"
+                path={`/kasus/${caseStudy.slug}`}
+                variant="dark"
+              />
               <LinkButton variant="inverted" href={`/peta?prov=${encodeURIComponent(caseStudy.provinceCode)}`} size="md">
                 Buka di Peta Interaktif →
               </LinkButton>

@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useState, FormEvent } from "react";
+import { useEffect, useRef, useState, FormEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import gsap from "gsap";
 import { notifyAuthChanged, useAuthSession } from "@/hooks/useAuthSession";
 import type {
   AccountEnforcementAction,
   CommunityAbuseCategory,
   CommunityClaimStatus,
+  CommunityEvidenceRecord,
   CommunityModerationOverviewDTO,
   CommunityModerationStatus,
   CommunityReportCategory,
@@ -40,6 +43,48 @@ export function CommunityModerationClient() {
 
   const [reasonByReport, setReasonByReport] = useState<Record<string, string>>({});
   const [notesByReport, setNotesByReport] = useState<Record<string, string>>({});
+  const [selectedEvidence, setSelectedEvidence] = useState<CommunityEvidenceRecord | null>(null);
+  const [evidenceRevealed, setEvidenceRevealed] = useState(false);
+
+  const tabContentRef = useRef<HTMLDivElement | null>(null);
+  const isFirstTabRender = useRef(true);
+
+  useEffect(() => {
+    if (!selectedEvidence) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedEvidence(null);
+        setEvidenceRevealed(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedEvidence]);
+
+  useEffect(() => {
+    if (!overview) return;
+    if (isFirstTabRender.current) {
+      isFirstTabRender.current = false;
+      return;
+    }
+    const container = tabContentRef.current;
+    if (!container) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const tween = gsap.fromTo(
+      container,
+      { autoAlpha: 0, y: 10 },
+      { autoAlpha: 1, y: 0, duration: 0.25, ease: "power2.out", clearProps: "transform,opacity,visibility" }
+    );
+    return () => {
+      tween.kill();
+    };
+  }, [activeTab, overview]);
 
   async function refreshOverview(cat = catFilter, risk = riskFilter) {
     await refresh();
@@ -310,36 +355,60 @@ export function CommunityModerationClient() {
       )}
 
       {overview && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex overflow-x-auto gap-2 pb-1.5" role="tablist" aria-label="Antrean moderasi komunitas">
           {(
             [
-              ["PENDING", `Tertunda (${overview.pendingQueue.length})`],
-              ["RESTRICTED", `Antrean Terbatas Donasi (${overview.restrictedFundraisingQueue.length})`],
-              ["UNDER_REVIEW", `Dalam Tinjauan/Ditandai (${overview.underReviewQueue.length})`],
-              ["NEEDS_INFO", `Perlu Info (${overview.needsMoreInfoQueue.length})`],
-              ["PUBLISHED", `Terbit/Dikoreksi (${overview.publishedAndCorrectedQueue.length})`],
-              ["APPEALS", `Banding (${overview.appeals.length})`],
-              ["ABUSE", `Laporan Pelanggaran (${overview.abuseReports.length})`],
-              ["METRICS", "Metrik Kualitas"],
-              ["AUDIT", `Log Audit (${overview.auditTrail.length})`],
-            ] as Array<[ModTab, string]>
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setActiveTab(id)}
-              className={`min-h-[44px] rounded-lg border px-3 py-1.5 text-xs font-medium ${
-                activeTab === id
-                  ? "border-primary bg-primary text-white"
-                  : "border-border bg-white text-primary hover:bg-secondary-background"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+              ["PENDING", "Tertunda", overview.pendingQueue.length],
+              ["RESTRICTED", "Terbatas Donasi", overview.restrictedFundraisingQueue.length],
+              ["UNDER_REVIEW", "Ditinjau", overview.underReviewQueue.length],
+              ["NEEDS_INFO", "Perlu Info", overview.needsMoreInfoQueue.length],
+              ["PUBLISHED", "Terbit/Dikoreksi", overview.publishedAndCorrectedQueue.length],
+              ["APPEALS", "Banding", overview.appeals.length],
+              ["ABUSE", "Pelanggaran", overview.abuseReports.length],
+              ["METRICS", "Metrik Kualitas", null],
+              ["AUDIT", "Log Audit", overview.auditTrail.length],
+            ] as Array<[ModTab, string, number | null]>
+          ).map(([id, label, count]) => {
+            const isActive = activeTab === id;
+            const isUrgentRestricted = id === "RESTRICTED" && (count ?? 0) > 0;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveTab(id)}
+                className={`min-h-[40px] flex-shrink-0 inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                  isActive
+                    ? isUrgentRestricted
+                      ? "border-red-700 bg-red-700 text-white"
+                      : "border-[#0f3548] bg-[#0f3548] text-white"
+                    : isUrgentRestricted
+                      ? "border-red-300 bg-red-50 text-red-900 hover:bg-red-100"
+                      : "border-border bg-white text-primary hover:bg-secondary-background"
+                }`}
+              >
+                <span>{label}</span>
+                {count !== null && (
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-none ${
+                      isActive
+                        ? "bg-white/20 text-white"
+                        : isUrgentRestricted
+                          ? "bg-red-700 text-white"
+                          : "bg-secondary-background text-primary"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       )}
 
+      <div ref={tabContentRef} className="space-y-4">
       {overview && currentQueue && currentQueue.length >= 0 && ["PENDING", "RESTRICTED", "UNDER_REVIEW", "NEEDS_INFO", "PUBLISHED"].includes(activeTab) && (
         <div className="space-y-4">
           {currentQueue.length === 0 ? (
@@ -441,18 +510,41 @@ export function CommunityModerationClient() {
                     ))}
                   </div>
 
-                  {/* Private Evidence */}
-                  <div className="text-xs">
-                    <strong>Bukti ({evs.length}): </strong>
-                    {evs.map((ev) => (
-                      <a
-                        key={ev.id}
-                        href={`/api/community/evidence/${ev.id}`}
-                        className="ml-2 underline text-primary"
-                      >
-                        [{ev.originalFilename}]
-                      </a>
-                    ))}
+                  {/* Private Evidence with Privacy-Blur Viewer */}
+                  <div className="text-xs flex flex-wrap items-center gap-2">
+                    <strong>Bukti Privat ({evs.length}):</strong>
+                    {evs.length === 0 ? (
+                      <span className="text-secondary-text">Tidak ada lampiran.</span>
+                    ) : (
+                      evs.map((ev) => (
+                        <button
+                          key={ev.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedEvidence(ev);
+                            setEvidenceRevealed(false);
+                          }}
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-medium transition-colors cursor-pointer ${
+                            ev.hasQrisMarker || ev.privacyRedactionRequired
+                              ? "border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100"
+                              : "border-border bg-secondary-background/60 text-primary hover:bg-secondary-background"
+                          }`}
+                        >
+                          <span>{ev.mimeType.startsWith("image/") ? "🖼" : "📄"}</span>
+                          <span>{ev.originalFilename}</span>
+                          {ev.privacyRedactionRequired && (
+                            <span className="rounded bg-amber-200/80 px-1 font-mono text-[10px]">
+                              UU PDP
+                            </span>
+                          )}
+                          {ev.hasQrisMarker && (
+                            <span className="rounded bg-red-200 px-1 font-mono text-[10px] text-red-950">
+                              QRIS
+                            </span>
+                          )}
+                        </button>
+                      ))
+                    )}
                   </div>
 
                   <div className="grid gap-2 sm:grid-cols-2 text-xs">
@@ -672,6 +764,142 @@ export function CommunityModerationClient() {
               <strong>{ev.action}</strong> ({ev.moderatorRole}: {ev.moderatorId}) — {ev.reason}
             </div>
           ))}
+        </div>
+      )}
+      </div>
+
+      {/* Privacy-Blur Evidence Inspection Modal */}
+      {selectedEvidence && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="evidence-modal-title"
+          className="fixed inset-0 z-50 bg-[#071a26]/75 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => {
+            setSelectedEvidence(null);
+            setEvidenceRevealed(false);
+          }}
+        >
+          <div
+            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto overscroll-contain rounded-3xl border border-border bg-white p-5 sm:p-6 space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-wider text-accent">
+                  Penampil Bukti Privat Moderator · UU PDP 27/2022
+                </p>
+                <h3 id="evidence-modal-title" className="font-display text-lg font-semibold text-primary mt-0.5">
+                  {selectedEvidence.originalFilename}
+                </h3>
+                <p className="text-xs text-secondary-text mt-0.5">
+                  {selectedEvidence.mimeType} · {(selectedEvidence.sizeBytes / 1024).toFixed(1)} KB ·
+                  ID: <code className="font-mono">{selectedEvidence.id}</code>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedEvidence(null);
+                  setEvidenceRevealed(false);
+                }}
+                aria-label="Tutup penampil bukti"
+                className="min-h-[38px] min-w-[38px] rounded-full border border-border text-sm font-medium text-primary hover:bg-secondary-background cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="flex flex-wrap gap-2 text-[11px] font-mono">
+              <span
+                className={`rounded-full border px-2.5 py-0.5 ${
+                  selectedEvidence.hasQrisMarker
+                    ? "border-red-300 bg-red-50 text-red-900"
+                    : "border-emerald-200 bg-emerald-50 text-emerald-900"
+                }`}
+              >
+                QRIS: {selectedEvidence.hasQrisMarker ? "TERDETEKSI" : "Tidak terdeteksi"}
+              </span>
+              <span
+                className={`rounded-full border px-2.5 py-0.5 ${
+                  selectedEvidence.privacyRedactionRequired
+                    ? "border-amber-300 bg-amber-50 text-amber-900"
+                    : "border-emerald-200 bg-emerald-50 text-emerald-900"
+                }`}
+              >
+                Redaksi Privasi: {selectedEvidence.privacyRedactionRequired ? "WAJIB" : "Normal"}
+              </span>
+              <span
+                className={`rounded-full border px-2.5 py-0.5 ${
+                  selectedEvidence.isDuplicateImage
+                    ? "border-orange-300 bg-orange-50 text-orange-900"
+                    : "border-border bg-secondary-background text-primary"
+                }`}
+              >
+                Duplikat Hash: {selectedEvidence.isDuplicateImage ? "YA" : "Tidak"}
+              </span>
+            </div>
+
+            <div className="rounded-xl border border-border bg-[#faf9f5] p-3 text-xs text-primary-text">
+              <strong>Ringkasan Keamanan:</strong> {selectedEvidence.safetySummary}
+            </div>
+
+            {selectedEvidence.mimeType.startsWith("image/") ? (
+              <div className="relative h-72 sm:h-80 w-full rounded-2xl overflow-hidden border border-border bg-[#092230]">
+                <Image
+                  src={`/api/community/evidence/${encodeURIComponent(selectedEvidence.id)}`}
+                  alt={`Bukti privat ${selectedEvidence.originalFilename}`}
+                  fill
+                  unoptimized
+                  className={`object-contain transition-all duration-300 ${
+                    evidenceRevealed ? "blur-0 scale-100" : "blur-xl scale-105 opacity-75"
+                  }`}
+                />
+                {!evidenceRevealed && (
+                  <div className="absolute inset-0 bg-[#092230]/55 flex flex-col items-center justify-center gap-3 p-6 text-center text-white">
+                    <p className="text-xs sm:text-sm max-w-md leading-relaxed">
+                      Gambar disamarkan secara default untuk melindungi privasi korban, wajah anak, atau penanda QRIS sesuai UU PDP.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setEvidenceRevealed(true)}
+                      className="min-h-[42px] rounded-full bg-[#f5b731] px-5 py-2 text-xs font-semibold text-[#092230] hover:bg-[#facc15] cursor-pointer"
+                    >
+                      Tampilkan Bukti (Audit UU PDP)
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-border bg-secondary-background/60 p-6 text-center text-xs text-secondary-text space-y-2">
+                <p>Pratinjau visual hanya aktif untuk gambar. Berkas ini bertipe {selectedEvidence.mimeType}.</p>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border">
+              {selectedEvidence.mimeType.startsWith("image/") && evidenceRevealed ? (
+                <button
+                  type="button"
+                  onClick={() => setEvidenceRevealed(false)}
+                  className="min-h-[40px] rounded-full border border-border px-4 py-1.5 text-xs font-medium text-primary hover:bg-secondary-background cursor-pointer"
+                >
+                  Samarkan Kembali
+                </button>
+              ) : (
+                <span className="text-[11px] text-secondary-text">
+                  Akses bukti tercatat sebagai ruang privat non-publik.
+                </span>
+              )}
+              <a
+                href={`/api/community/evidence/${encodeURIComponent(selectedEvidence.id)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[40px] inline-flex items-center rounded-full bg-[#0f3548] px-4 py-2 text-xs font-medium text-white hover:bg-[#16697a]"
+              >
+                Unduh / Buka di Tab Baru ↗
+              </a>
+            </div>
+          </div>
         </div>
       )}
     </div>

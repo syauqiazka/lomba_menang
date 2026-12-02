@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/donation-auth';
-import { storePrivateEvidence } from '@/lib/donation-store';
+import {
+  hydrateDonationStoreFromDb,
+  persistDonationStateToDb,
+  storePrivateEvidence,
+} from '@/lib/donation-store';
 import type { PrivateEvidenceRecord } from '@/types/donation';
 
 const VALID_DOC_TYPES = new Set<PrivateEvidenceRecord['documentType']>([
@@ -46,6 +50,8 @@ export async function POST(request: Request) {
     );
   }
 
+  await hydrateDonationStoreFromDb();
+
   const arrayBuffer = await fileEntry.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
 
@@ -64,6 +70,8 @@ export async function POST(request: Request) {
       { status: stored.status, headers: { 'Cache-Control': 'no-store' } }
     );
   }
+
+  await persistDonationStateToDb();
 
   return NextResponse.json(
     {

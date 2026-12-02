@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/donation-auth';
-import { submitCommunityAbuseReport } from '@/lib/community-store';
+import {
+  hydrateCommunityStoreFromDb,
+  persistCommunityStateToDb,
+  submitCommunityAbuseReport,
+} from '@/lib/community-store';
 
 const AbuseSchema = z.object({
   reportId: z.string().min(3).max(64),
@@ -45,6 +49,8 @@ export async function POST(request: Request) {
     );
   }
 
+  await hydrateCommunityStoreFromDb();
+
   const res = submitCommunityAbuseReport({
     reportId: parsed.data.reportId,
     reporterUserId: auth.session.userId,
@@ -58,6 +64,8 @@ export async function POST(request: Request) {
       { status: res.status, headers: { 'Cache-Control': 'no-store' } }
     );
   }
+
+  await persistCommunityStateToDb();
 
   return NextResponse.json(
     { abuseReport: res.abuseReport },

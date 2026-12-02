@@ -1,11 +1,16 @@
 import { NextResponse } from 'next/server';
 import { assertEvidenceAccess, getSessionFromRequest } from '@/lib/donation-auth';
-import { getPrivateEvidenceRecord, readPrivateEvidenceBytes } from '@/lib/donation-store';
+import {
+  getPrivateEvidenceRecord,
+  hydrateDonationStoreFromDb,
+  readPrivateEvidenceBytesWithDb,
+} from '@/lib/donation-store';
 
 export async function GET(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  await hydrateDonationStoreFromDb();
   const { id } = await context.params;
   const session = getSessionFromRequest(request);
   const record = getPrivateEvidenceRecord(id);
@@ -32,7 +37,7 @@ export async function GET(
     );
   }
 
-  const bytes = readPrivateEvidenceBytes(record);
+  const bytes = await readPrivateEvidenceBytesWithDb(record);
   if (!bytes) {
     return NextResponse.json(
       { error: { code: 'EVIDENCE_BYTES_MISSING', message: 'Berkas fisik tidak tersedia.' } },
@@ -47,6 +52,8 @@ export async function GET(
       'Content-Disposition': `attachment; filename="${record.originalFilename}"`,
       'Cache-Control': 'private, no-store',
       'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'; sandbox",
+      'Referrer-Policy': 'no-referrer',
     },
   });
 }

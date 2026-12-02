@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/donation-auth';
+import { hydrateDonationStoreFromDb, persistDonationStateToDb } from '@/lib/donation-store';
 import { syncCampaignWithProvider } from '@/lib/fundraising-providers/sync-service';
 
 const SyncSchema = z.object({
@@ -35,6 +36,8 @@ export async function POST(request: Request) {
     );
   }
 
+  await hydrateDonationStoreFromDb();
+
   const res = await syncCampaignWithProvider({
     campaignId: parsed.data.campaignId,
     actorId: auth.session.userId,
@@ -47,6 +50,8 @@ export async function POST(request: Request) {
       { status: res.status, headers: { 'Cache-Control': 'no-store' } }
     );
   }
+
+  await persistDonationStateToDb();
 
   return NextResponse.json(
     { result: res.result, log: res.log },

@@ -2,7 +2,9 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/donation-auth';
 import {
+  hydrateCommunityStoreFromDb,
   listCommunityAppealsForUser,
+  persistCommunityStateToDb,
   submitCommunityAppeal,
 } from '@/lib/community-store';
 
@@ -21,6 +23,7 @@ export async function GET(request: Request) {
     );
   }
 
+  await hydrateCommunityStoreFromDb();
   const appeals = listCommunityAppealsForUser(auth.session.userId);
   return NextResponse.json(
     { appeals },
@@ -56,6 +59,8 @@ export async function POST(request: Request) {
     );
   }
 
+  await hydrateCommunityStoreFromDb();
+
   const res = submitCommunityAppeal({
     reportId: parsed.data.reportId,
     appellantUserId: auth.session.userId,
@@ -68,6 +73,8 @@ export async function POST(request: Request) {
       { status: res.status, headers: { 'Cache-Control': 'no-store' } }
     );
   }
+
+  await persistCommunityStateToDb();
 
   return NextResponse.json(
     { appeal: res.appeal },

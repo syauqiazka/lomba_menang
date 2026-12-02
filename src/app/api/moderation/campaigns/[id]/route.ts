@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/donation-auth';
-import { updateCampaignStateFromModeration } from '@/lib/donation-store';
+import {
+  hydrateDonationStoreFromDb,
+  persistDonationStateToDb,
+  updateCampaignStateFromModeration,
+} from '@/lib/donation-store';
 
 const CampaignPatchSchema = z.object({
   publicStatus: z.enum(['ACTIVE', 'PAUSED', 'SUSPENDED', 'EXPIRED', 'ARCHIVED']).optional(),
@@ -41,6 +45,8 @@ export async function PATCH(
     );
   }
 
+  await hydrateDonationStoreFromDb();
+
   const res = updateCampaignStateFromModeration({
     campaignId: id,
     actorId: auth.session.userId,
@@ -56,6 +62,8 @@ export async function PATCH(
       { status: res.status, headers: { 'Cache-Control': 'no-store' } }
     );
   }
+
+  await persistDonationStateToDb();
 
   return NextResponse.json(
     { campaign: res.campaign },

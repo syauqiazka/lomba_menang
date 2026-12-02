@@ -8,9 +8,11 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 export const Card = forwardRef<HTMLDivElement, CardProps>(
   ({ variant = "default", padding = "md", className = "", children, ...props }, ref) => {
     const variantStyles = {
-      default: "bg-white border border-border shadow-[0_1px_3px_rgba(15,53,72,0.06)]",
-      bordered: "bg-white border-2 border-border shadow-[0_2px_6px_rgba(15,53,72,0.07)]",
-      dark: "bg-gradient-to-br from-[#092230] to-[#0f3548] text-white border border-sky-200/15 shadow-[0_12px_32px_rgba(9,34,48,0.22)]",
+      default:
+        "bg-surface-elevated border border-border shadow-[0_1px_2px_rgba(15,53,72,0.05),0_8px_20px_-6px_rgba(15,53,72,0.06)]",
+      bordered:
+        "bg-surface-elevated border-2 border-border shadow-[0_2px_6px_rgba(15,53,72,0.07)]",
+      dark: "bg-gradient-to-br from-surface-dark to-primary text-white border border-sky-200/15 shadow-[0_12px_32px_rgba(9,34,48,0.22)]",
     };
 
     const paddingStyles = {
@@ -23,7 +25,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
     return (
       <div
         ref={ref}
-        className={`${variantStyles[variant]} rounded-2xl transition-colors ${paddingStyles[padding]} ${className}`}
+        className={`${variantStyles[variant]} rounded-[20px] transition-colors ${paddingStyles[padding]} ${className}`}
         {...props}
       >
         {children}

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/donation-auth';
-import { getCommunityModerationOverview } from '@/lib/community-store';
+import { getCommunityModerationOverview, hydrateCommunityStoreFromDb } from '@/lib/community-store';
 import type { CommunityReportCategory, SafetyRiskLevel } from '@/types/community';
 
 const VALID_CATS = new Set<CommunityReportCategory>([
@@ -29,6 +29,7 @@ export async function GET(request: Request) {
   const provinceCode = searchParams.get('province')?.trim() || undefined;
   const rawRisk = searchParams.get('riskLevel')?.trim() as SafetyRiskLevel | undefined;
 
+  await hydrateCommunityStoreFromDb();
   const overview = getCommunityModerationOverview({
     category: rawCat && VALID_CATS.has(rawCat) ? rawCat : undefined,
     provinceCode,

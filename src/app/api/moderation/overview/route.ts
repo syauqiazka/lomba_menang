@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/donation-auth';
-import { getModerationOverview } from '@/lib/donation-store';
+import { getModerationOverview, hydrateDonationStoreFromDb } from '@/lib/donation-store';
 
 export async function GET(request: Request) {
   const session = getSessionFromRequest(request);
@@ -12,6 +12,7 @@ export async function GET(request: Request) {
     );
   }
 
+  await hydrateDonationStoreFromDb();
   const overview = getModerationOverview();
   return NextResponse.json(overview, {
     status: 200,

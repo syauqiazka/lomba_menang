@@ -4,6 +4,8 @@ import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/donation-auth
 import {
   applyAccountEnforcement,
   getUserViolationHistory,
+  hydrateCommunityStoreFromDb,
+  persistCommunityStateToDb,
 } from '@/lib/community-store';
 
 const EnforcementSchema = z.object({
@@ -32,6 +34,7 @@ export async function GET(request: Request) {
       { status: 400, headers: { 'Cache-Control': 'no-store' } }
     );
   }
+  await hydrateCommunityStoreFromDb();
   const res = getUserViolationHistory(session, targetUserId);
   if (!res.ok) {
     return NextResponse.json(
@@ -70,6 +73,8 @@ export async function POST(request: Request) {
     );
   }
 
+  await hydrateCommunityStoreFromDb();
+
   const res = applyAccountEnforcement({
     ...parsed.data,
     moderatorId: auth.session.userId,
@@ -82,6 +87,8 @@ export async function POST(request: Request) {
       { status: res.status, headers: { 'Cache-Control': 'no-store' } }
     );
   }
+
+  await persistCommunityStateToDb();
 
   return NextResponse.json(
     { enforcement: res.enforcement },

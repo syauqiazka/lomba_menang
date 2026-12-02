@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
-import { listPlatformsPublic } from '@/lib/donation-store';
+import { hydrateDonationStoreFromDb, listPlatformsPublic } from '@/lib/donation-store';
 
 export async function GET() {
+  await hydrateDonationStoreFromDb();
   const platforms = listPlatformsPublic();
   return NextResponse.json(
     {

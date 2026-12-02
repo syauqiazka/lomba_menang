@@ -26,6 +26,20 @@ function signSessionPayload(encoded: string, secret: string): string {
   return crypto.createHmac('sha256', secret).update(encoded).digest('base64url');
 }
 
+export function deriveServerSaltedUserId(
+  prefix: string,
+  rawKey: string,
+  length = 12
+): string {
+  const normalized = rawKey.trim().toLowerCase();
+  const digest = crypto
+    .createHmac('sha256', getSessionSigningSecret())
+    .update(normalized)
+    .digest('hex')
+    .slice(0, length);
+  return `${prefix}_${digest}`;
+}
+
 export function createSignedSessionToken(input: {
   userId: string;
   displayName: string;

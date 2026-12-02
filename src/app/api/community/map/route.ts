@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
-import { getApprovedCommunityMapGeoJson } from '@/lib/community-store';
+import { getApprovedCommunityMapGeoJson, hydrateCommunityStoreFromDb } from '@/lib/community-store';
 
 export async function GET() {
+  await hydrateCommunityStoreFromDb();
   const geojson = getApprovedCommunityMapGeoJson();
   return NextResponse.json(
     {

@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getSessionFromRequest } from '@/lib/donation-auth';
-import { getPublicCommunityReportDetail } from '@/lib/community-store';
+import { getPublicCommunityReportDetail, hydrateCommunityStoreFromDb } from '@/lib/community-store';
 
 export async function GET(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  await hydrateCommunityStoreFromDb();
   const { id } = await context.params;
   const session = getSessionFromRequest(request);
   const res = getPublicCommunityReportDetail(id, session);

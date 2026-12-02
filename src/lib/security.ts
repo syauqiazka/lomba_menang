@@ -295,6 +295,38 @@ export function evaluateApiRequestSecurity(
     };
   }
 
+  const isStateChanging = method === 'POST' || method === 'PATCH' || method === 'DELETE';
+  const trimmedOrigin = input.origin?.trim();
+  const trimmedHost = input.host?.trim();
+  if (
+    isStateChanging &&
+    !input.pathname.startsWith('/api/mcp/') &&
+    trimmedOrigin &&
+    trimmedHost
+  ) {
+    let originHostMatches = false;
+    try {
+      const originHost = new URL(trimmedOrigin).host.toLowerCase();
+      originHostMatches = originHost === trimmedHost.toLowerCase();
+    } catch {
+      originHostMatches = false;
+    }
+
+    if (!originHostMatches) {
+      signals.push('csrf_origin_mismatch');
+      return {
+        action: 'RESTRICT',
+        status: 403,
+        code: 'CSRF_ORIGIN_MISMATCH',
+        reason: 'Origin permintaan tidak cocok dengan host aplikasi.',
+        limit,
+        remaining: 0,
+        resetAtMs,
+        signals,
+      };
+    }
+  }
+
   const combined = `${input.pathname}${input.search}`;
   let decodedCombined = combined;
   try {

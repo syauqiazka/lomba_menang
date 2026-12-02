@@ -1,18 +1,24 @@
-import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import {
   createSignedSessionToken,
+  deriveServerSaltedUserId,
   getSessionFromRequest,
   SESSION_COOKIE_NAME,
   verifyPrivilegedAccessKey,
 } from '@/lib/donation-auth';
+import {
+  authenticateApplicantAccount,
+  registerApplicantAccount,
+} from '@/lib/user-auth-store';
 
 const SessionCreateSchema = z.object({
-  displayName: z.string().min(2).max(80),
+  mode: z.enum(['login', 'register']).default('login'),
+  displayName: z.string().min(2).max(80).optional(),
+  email: z.string().email().max(120).optional(),
+  password: z.string().min(8).max(128).optional(),
   role: z.enum(['APPLICANT', 'MODERATOR', 'ADMIN']).default('APPLICANT'),
   accessKey: z.string().max(128).optional(),
-  applicantEmailHint: z.string().email().max(120).optional(),
 });
 
 export async function GET(request: Request) {
@@ -51,9 +57,72 @@ export async function POST(request: Request) {
     );
   }
 
-  const { displayName, role, accessKey, applicantEmailHint } = parsed.data;
+  const { mode, displayName, email, password, role, accessKey } = parsed.data;
 
-  if (role === 'MODERATOR' || role === 'ADMIN') {
+  let userId = '';
+  let resolvedDisplayName = displayName?.trim() ?? '';
+
+  if (role === 'APPLICANT') {
+    if (!email || !password) {
+      return NextResponse.json(
+        {
+          error: {
+            code: 'PASSWORD_AND_EMAIL_REQUIRED',
+            message: 'Email valid dan kata sandi (minimal 8 karakter) wajib diisi.',
+          },
+        },
+        { status: 400, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
+    if (mode === 'register') {
+      if (!resolvedDisplayName || resolvedDisplayName.length < 2) {
+        return NextResponse.json(
+          {
+            error: {
+              code: 'VALIDATION_ERROR',
+              message: 'Nama lengkap/organisasi (minimal 2 karakter) wajib diisi saat mendaftar.',
+            },
+          },
+          { status: 400, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+      const reg = await registerApplicantAccount({
+        displayName: resolvedDisplayName,
+        email,
+        password,
+      });
+      if (!reg.ok) {
+        return NextResponse.json(
+          { error: { code: reg.code, message: reg.message } },
+          { status: reg.status, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+      userId = reg.user.id;
+      resolvedDisplayName = reg.user.displayName;
+    } else {
+      const auth = await authenticateApplicantAccount({ email, password });
+      if (!auth.ok) {
+        return NextResponse.json(
+          { error: { code: auth.code, message: auth.message } },
+          { status: auth.status, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+      userId = auth.user.id;
+      resolvedDisplayName = auth.user.displayName;
+    }
+  } else {
+    if (!resolvedDisplayName || resolvedDisplayName.length < 2) {
+      return NextResponse.json(
+        {
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Nama petugas (minimal 2 karakter) wajib diisi.',
+          },
+        },
+        { status: 400, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
     const ok = verifyPrivilegedAccessKey(role, accessKey);
     if (!ok) {
       return NextResponse.json(
@@ -66,18 +135,12 @@ export async function POST(request: Request) {
         { status: 401, headers: { 'Cache-Control': 'no-store' } }
       );
     }
+    userId = deriveServerSaltedUserId(role.toLowerCase(), resolvedDisplayName, 10);
   }
-
-  const userId =
-    role === 'APPLICANT'
-      ? applicantEmailHint
-        ? `app_usr_${crypto.createHash('sha256').update(applicantEmailHint.toLowerCase()).digest('hex').slice(0, 12)}`
-        : `app_usr_${crypto.randomUUID().slice(0, 12)}`
-      : `${role.toLowerCase()}_${crypto.createHash('sha256').update(displayName.trim().toLowerCase()).digest('hex').slice(0, 10)}`;
 
   const token = createSignedSessionToken({
     userId,
-    displayName: displayName.trim(),
+    displayName: resolvedDisplayName,
     role,
   });
 
@@ -86,7 +149,7 @@ export async function POST(request: Request) {
       authenticated: true,
       user: {
         userId,
-        displayName: displayName.trim(),
+        displayName: resolvedDisplayName,
         role,
       },
     },

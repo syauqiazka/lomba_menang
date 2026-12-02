@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSessionFromRequest } from '@/lib/donation-auth';
-import { getCommunityEvidenceForDownload } from '@/lib/community-store';
+import { getCommunityEvidenceForDownloadWithDb } from '@/lib/community-store';
 
 export async function GET(
   request: Request,
@@ -8,7 +8,7 @@ export async function GET(
 ) {
   const { id } = await context.params;
   const session = getSessionFromRequest(request);
-  const res = getCommunityEvidenceForDownload(session, id);
+  const res = await getCommunityEvidenceForDownloadWithDb(session, id);
 
   if (!res.ok) {
     return NextResponse.json(
@@ -24,6 +24,8 @@ export async function GET(
       'Content-Disposition': `inline; filename="${res.record.originalFilename}"`,
       'Cache-Control': res.record.isPublicApproved ? 'public, max-age=300' : 'private, no-store',
       'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'; sandbox",
+      'Referrer-Policy': 'no-referrer',
     },
   });
 }

@@ -1,25 +1,67 @@
 @import "tailwindcss";
 
-@theme inline {
-  --color-primary: #0f3548;
-  --color-accent: #16697a;
-  --color-highlight: #f5b731;
-  --color-primary-text: #0f2533;
-  --color-secondary-text: #4a6372;
-  --color-background: #f3f7f9;
-  --color-secondary-background: #e6eff4;
-  --color-surface-dark: #092230;
-  --color-border: #cfdde6;
-  --color-border-inner: #e2ecf2;
+:root {
+  /* Tier 1: Reference Palette (OKLCH — Nusantara Ocean-Teal & Sunlit Ivory) */
+  --ref-ocean-950: oklch(0.24 0.055 232);
+  --ref-ocean-900: oklch(0.32 0.068 228);
+  --ref-teal-700: oklch(0.49 0.088 212);
+  --ref-amber-400: oklch(0.81 0.145 80);
+  --ref-neutral-0: oklch(0.996 0.002 225);
+  --ref-neutral-50: oklch(0.972 0.008 225);
+  --ref-neutral-100: oklch(0.946 0.015 225);
+  --ref-ink-900: oklch(0.25 0.042 230);
+  --ref-ink-600: oklch(0.48 0.036 226);
 
-  --color-status-safe-bg: #e6f4ea;
-  --color-status-safe-text: #1e6b3a;
-  --color-status-warning-bg: #fef3e2;
-  --color-status-warning-text: #b45309;
-  --color-status-danger-bg: #fdecea;
-  --color-status-danger-text: #b91c1c;
-  --color-status-neutral-bg: #eeece4;
-  --color-status-neutral-text: #4b5563;
+  --ref-safe-bg: oklch(0.955 0.024 148);
+  --ref-safe-fg: oklch(0.45 0.11 148);
+  --ref-warn-bg: oklch(0.96 0.034 80);
+  --ref-warn-fg: oklch(0.52 0.135 60);
+  --ref-danger-bg: oklch(0.945 0.028 24);
+  --ref-danger-fg: oklch(0.49 0.175 26);
+  --ref-neutral-badge-bg: oklch(0.938 0.008 90);
+  --ref-neutral-badge-fg: oklch(0.43 0.02 250);
+
+  /* Tier 2: Semantic Tokens */
+  --sys-surface: var(--ref-neutral-50);
+  --sys-surface-elevated: var(--ref-neutral-0);
+  --sys-surface-subtle: var(--ref-neutral-100);
+  --sys-surface-dark: var(--ref-ocean-950);
+  --sys-ink-primary: var(--ref-ink-900);
+  --sys-ink-secondary: var(--ref-ink-600);
+  --sys-brand-primary: var(--ref-ocean-900);
+  --sys-brand-accent: var(--ref-teal-700);
+  --sys-brand-highlight: var(--ref-amber-400);
+  --sys-border-hairline: color-mix(in oklch, var(--sys-ink-primary) 14%, transparent);
+  --sys-border-inner: color-mix(in oklch, var(--sys-ink-primary) 8%, transparent);
+  --sys-ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --container-max: 1240px;
+  --container-padding-mobile: 16px;
+  --container-padding-tablet: 24px;
+  --container-padding-desktop: 32px;
+}
+
+@theme inline {
+  --color-primary: var(--sys-brand-primary);
+  --color-accent: var(--sys-brand-accent);
+  --color-highlight: var(--sys-brand-highlight);
+  --color-primary-text: var(--sys-ink-primary);
+  --color-secondary-text: var(--sys-ink-secondary);
+  --color-background: var(--sys-surface);
+  --color-surface-elevated: var(--sys-surface-elevated);
+  --color-secondary-background: var(--sys-surface-subtle);
+  --color-surface-dark: var(--sys-surface-dark);
+  --color-border: var(--sys-border-hairline);
+  --color-border-inner: var(--sys-border-inner);
+
+  --color-status-safe-bg: var(--ref-safe-bg);
+  --color-status-safe-text: var(--ref-safe-fg);
+  --color-status-warning-bg: var(--ref-warn-bg);
+  --color-status-warning-text: var(--ref-warn-fg);
+  --color-status-danger-bg: var(--ref-danger-bg);
+  --color-status-danger-text: var(--ref-danger-fg);
+  --color-status-neutral-bg: var(--ref-neutral-badge-bg);
+  --color-status-neutral-text: var(--ref-neutral-badge-fg);
 
   --color-map-province-fill: #e0e0e0;
   --color-map-regency-fill: #ffffff;
@@ -35,21 +77,21 @@
   --radius-md: 10px;
   --radius-lg: 16px;
   --radius-full: 9999px;
-}
 
-:root {
-  --container-max: 1240px;
-  --container-padding-mobile: 16px;
-  --container-padding-tablet: 24px;
-  --container-padding-desktop: 32px;
+  --ease-out-expo: var(--sys-ease-out-expo);
 }
 
 @layer base {
+  html {
+    scrollbar-gutter: stable;
+    overflow-x: clip;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-primary-text);
     font-family: var(--font-body);
-    font-size: clamp(0.875rem, 2vw, 1rem);
+    font-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
     line-height: 1.55;
   }
 
@@ -57,7 +99,15 @@
     font-family: var(--font-display);
     color: var(--color-primary-text);
     line-height: 1.1;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   h1 {
@@ -82,9 +132,22 @@
     letter-spacing: 0.03em;
   }
 
+  a, button, input, select, textarea, summary, [tabindex], [id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  /* Prevent Safari iOS auto-zoom on mobile form controls (<16px) */
+  @media (max-width: 639px) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+      font-size: 1rem;
+    }
+  }
+
   ::selection {
     background-color: var(--color-primary);
-    color: #ffffff;
+    color: var(--color-surface-elevated);
   }
 
   :focus-visible {
@@ -127,20 +190,25 @@
   }
 
   .btn-primary {
-    background-color: #0f3548;
-    color: #ffffff;
+    background-color: var(--color-primary);
+    color: var(--color-surface-elevated);
+    min-height: 44px;
     padding: 12px 24px;
     border-radius: var(--radius-full);
     font-weight: 500;
     font-family: var(--font-body);
     font-size: 0.875rem;
-    transition: background-color 0.2s ease, transform 0.2s ease;
+    transition: background-color 150ms var(--sys-ease-out-expo), transform 150ms var(--sys-ease-out-expo);
     border: none;
     cursor: pointer;
   }
 
   .btn-primary:hover {
-    background-color: #16697a;
+    background-color: var(--color-accent);
+  }
+
+  .btn-primary:active {
+    transform: scale(0.98);
   }
 
   .btn-primary:focus-visible {
@@ -149,15 +217,16 @@
   }
 
   .btn-secondary {
-    background-color: #ffffff;
+    background-color: var(--color-surface-elevated);
     color: var(--color-primary);
+    min-height: 44px;
     padding: 12px 24px;
     border-radius: var(--radius-full);
     font-weight: 500;
     font-family: var(--font-body);
     font-size: 0.875rem;
     border: 1px solid var(--color-border);
-    transition: background-color 0.2s ease, border-color 0.2s ease;
+    transition: background-color 150ms var(--sys-ease-out-expo), border-color 150ms var(--sys-ease-out-expo);
     cursor: pointer;
   }
 
@@ -171,11 +240,13 @@
   }
 
   .card {
-    background-color: #ffffff;
+    background-color: var(--color-surface-elevated);
     border: 1px solid var(--color-border);
     border-radius: 20px;
     padding: 24px;
-    box-shadow: 0 1px 3px rgba(15, 53, 72, 0.06);
+    box-shadow:
+      0 1px 2px color-mix(in oklch, var(--sys-ink-primary) 5%, transparent),
+      0 8px 20px -6px color-mix(in oklch, var(--sys-ink-primary) 6%, transparent);
   }
 
   .badge {
@@ -235,6 +306,7 @@
     color: var(--color-primary-text);
     padding: 12px 16px;
     border-bottom: 1px solid var(--color-border-inner);
+    font-variant-numeric: tabular-nums;
   }
 
   .table-container tbody tr:last-child td {
@@ -242,19 +314,20 @@
   }
 
   .table-container tbody tr:hover td {
-    background-color: #f9f9f9;
+    background-color: var(--color-secondary-background);
   }
 
   .input-field {
-    background-color: var(--color-background);
+    background-color: var(--color-surface-elevated);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
+    min-height: 44px;
     padding: 12px 16px;
-    font-size: 0.875rem;
+    font-size: 1rem;
     font-family: var(--font-body);
     color: var(--color-primary-text);
     width: 100%;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: border-color 150ms var(--sys-ease-out-expo), box-shadow 150ms var(--sys-ease-out-expo);
   }
 
   .input-field:focus {
@@ -272,7 +345,7 @@
     font-family: var(--font-body);
     color: var(--color-primary-text);
     cursor: pointer;
-    transition: background-color 0.2s ease;
+    transition: background-color 150ms var(--sys-ease-out-expo);
   }
 
   .map-control:hover {
@@ -280,7 +353,7 @@
   }
 
   .modal-overlay {
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: color-mix(in oklch, var(--sys-surface-dark) 62%, transparent);
     position: fixed;
     inset: 0;
     z-index: 50;
@@ -296,8 +369,9 @@
     border-radius: var(--radius-lg);
     padding: 32px;
     max-width: 90vw;
-    max-height: 90vh;
+    max-height: 90dvh;
     overflow-y: auto;
+    overscroll-behavior: contain;
     position: relative;
   }
 

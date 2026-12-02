@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/donation-auth';
-import { decideCommunityAppeal } from '@/lib/community-store';
+import {
+  decideCommunityAppeal,
+  hydrateCommunityStoreFromDb,
+  persistCommunityStateToDb,
+} from '@/lib/community-store';
 
 const AppealDecisionSchema = z.object({
   status: z.enum(['UNDER_REVIEW', 'ACCEPTED', 'REJECTED']),
@@ -40,6 +44,8 @@ export async function PATCH(
     );
   }
 
+  await hydrateCommunityStoreFromDb();
+
   const res = decideCommunityAppeal({
     appealId: id,
     moderatorId: auth.session.userId,
@@ -54,6 +60,8 @@ export async function PATCH(
       { status: res.status, headers: { 'Cache-Control': 'no-store' } }
     );
   }
+
+  await persistCommunityStateToDb();
 
   return NextResponse.json(
     { appeal: res.appeal },
