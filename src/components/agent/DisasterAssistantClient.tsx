@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, FormEvent } from "react";
 import Link from "next/link";
+import gsap from "gsap";
 import { SafeMarkdown } from "@/components/agent/SafeMarkdown";
 
 interface AgentHealth {
@@ -41,6 +42,33 @@ export function DisasterAssistantClient() {
   const [isLoading, setIsLoading] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const msgCounterRef = useRef(0);
+  const chatThreadRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (messages.length === 0) return;
+    const thread = chatThreadRef.current;
+    if (!thread) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const bubbles = thread.querySelectorAll(".chat-bubble");
+    const lastBubble = bubbles[bubbles.length - 1];
+    if (!lastBubble) return;
+
+    const tween = gsap.fromTo(
+      lastBubble,
+      { autoAlpha: 0, y: 12 },
+      { autoAlpha: 1, y: 0, duration: 0.32, ease: "power2.out", clearProps: "transform,opacity,visibility" },
+    );
+
+    return () => {
+      tween.kill();
+    };
+  }, [messages.length]);
 
   function nextMsgId(prefix: string): string {
     msgCounterRef.current += 1;
@@ -283,7 +311,7 @@ export function DisasterAssistantClient() {
             )}
           </div>
 
-          <div className="space-y-4">
+          <div ref={chatThreadRef} className="space-y-4">
             {messages.length === 0 ? (
               <div className="py-10 text-center text-sm text-secondary-text">
                 <p className="font-medium text-primary">
@@ -297,7 +325,7 @@ export function DisasterAssistantClient() {
               messages.map((msg) => (
                 <div
                   key={msg.id}
-                  className={`rounded-xl p-4 text-sm leading-relaxed ${
+                  className={`chat-bubble rounded-xl p-4 text-sm leading-relaxed ${
                     msg.role === "user"
                       ? "ml-auto max-w-[85%] bg-primary text-white"
                       : msg.role === "error"

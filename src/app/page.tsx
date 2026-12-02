@@ -201,11 +201,11 @@ async function NationalStatsFromDb() {
 
     return (
       <>
-        <div className="grid gap-6 md:grid-cols-3">
+        <ScrollReveal className="grid gap-6 md:grid-cols-3" staggerSelector="article">
           {formatted.map((stat) => (
             <StatisticDisplay key={stat.key} data={stat} variant="featured" />
           ))}
-        </div>
+        </ScrollReveal>
         <p className="text-secondary-text text-sm mt-6 text-center">
           Cakupan basis data aktif: <strong className="text-primary">{provinceCount} provinsi</strong> dan{" "}
           <strong className="text-primary">{regencyCount} kabupaten/kota</strong> dengan{" "}
@@ -269,11 +269,11 @@ async function NationalStatsFromDb() {
   ];
 
   return (
-    <div className="grid gap-6 md:grid-cols-3">
+    <ScrollReveal className="grid gap-6 md:grid-cols-3" staggerSelector="article">
       {readinessStats.map((stat) => (
         <StatisticDisplay key={stat.key} data={stat} variant="featured" />
       ))}
-    </div>
+    </ScrollReveal>
   );
 }
 
@@ -304,7 +304,7 @@ async function FeaturedCaseStudiesFromDb() {
   const summaries = await getAllCaseStudySummaries();
 
   return (
-    <div className="grid gap-8 md:grid-cols-2">
+    <ScrollReveal className="grid gap-8 md:grid-cols-2" staggerSelector="article">
       {summaries.map((cs) => {
         const cover = getCaseStudyCover(cs.slug);
         return (
@@ -382,7 +382,7 @@ async function FeaturedCaseStudiesFromDb() {
           </article>
         );
       })}
-    </div>
+    </ScrollReveal>
   );
 }
 
@@ -877,7 +877,7 @@ export default function HomePage() {
       <section className="py-16 md:py-24 bg-[#faf8f2] border-b border-[#e8dec7]" aria-labelledby="about-heading">
         <div className="container-main">
           <div className="grid gap-10 lg:grid-cols-12 items-start">
-            <div className="lg:col-span-5 space-y-6">
+            <ScrollReveal className="lg:col-span-5 space-y-6" y={20}>
               <div>
                 <p className="text-lg sm:text-xl text-secondary-text">Tentang</p>
                 <h2 id="about-heading" className="font-display font-bold text-3xl sm:text-4xl text-primary mt-1">
@@ -888,9 +888,9 @@ export default function HomePage() {
               <Suspense fallback={<HeroBriefSkeleton />}>
                 <LiveSituationBrief />
               </Suspense>
-            </div>
+            </ScrollReveal>
 
-            <div className="lg:col-span-7 space-y-7">
+            <ScrollReveal className="lg:col-span-7 space-y-7" delay={0.08} y={24}>
               <div className="space-y-4 max-w-2xl">
                 <p className="text-base sm:text-lg text-primary-text leading-relaxed">
                   Di Bismillah Menang, setiap data bencana disajikan dengan prinsip{" "}
@@ -931,7 +931,7 @@ export default function HomePage() {
                   </span>
                 </div>
               </div>
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
@@ -999,8 +999,8 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-3xl border border-sky-200/20 bg-[#0d2a3a] overflow-hidden flex flex-col shadow-lg">
+          <ScrollReveal className="grid gap-6 md:grid-cols-2" staggerSelector=".band6-card">
+            <div className="band6-card rounded-3xl border border-sky-200/20 bg-[#0d2a3a] overflow-hidden flex flex-col shadow-lg">
               <div className="relative h-72 w-full overflow-hidden">
                 <Image
                   src="/images/detail-globe-glow.jpg"
@@ -1035,7 +1035,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-sky-200/20 bg-[#0d2a3a] overflow-hidden flex flex-col shadow-lg">
+            <div className="band6-card rounded-3xl border border-sky-200/20 bg-[#0d2a3a] overflow-hidden flex flex-col shadow-lg">
               <div className="relative h-72 w-full overflow-hidden">
                 <Image
                   src="/images/detail-glass-contours.jpg"
@@ -1075,7 +1075,7 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -1083,7 +1083,7 @@ export default function HomePage() {
       <section className="py-16 md:py-24 bg-background" aria-labelledby="hazard-scope-heading">
         <div className="container-main space-y-16">
           <div className="grid gap-10 lg:grid-cols-12 items-start">
-            <div className="lg:col-span-4 space-y-3">
+            <ScrollReveal className="lg:col-span-4 space-y-3" y={18}>
               <p className="font-mono text-xs uppercase tracking-widest text-secondary-text">
                 Cakupan Pemantauan
               </p>
@@ -1094,9 +1094,9 @@ export default function HomePage() {
                 Dari seismik bawah laut hingga akses jembatan putus di kabupaten terdampak, data
                 diklasifikasikan jelas menurut sumber resmi masing-masing.
               </p>
-            </div>
+            </ScrollReveal>
 
-            <div className="lg:col-span-8 grid gap-4 sm:grid-cols-3">
+            <ScrollReveal className="lg:col-span-8 grid gap-4 sm:grid-cols-3" staggerSelector="article">
               {disasterContext.map((item) => (
                 <article
                   key={item.title}
@@ -1124,7 +1124,7 @@ export default function HomePage() {
                   </div>
                 </article>
               ))}
-            </div>
+            </ScrollReveal>
           </div>
 
           {/* Luminous Impact Counter Banner (Al-Ihsan Reference Inspired) */}

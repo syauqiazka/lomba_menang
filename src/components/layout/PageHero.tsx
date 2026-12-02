@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { PageHeroMotion } from "@/components/motion/PageHeroMotion";
 
 interface PageHeroProps {
   eyebrow: string;
@@ -48,28 +49,28 @@ export function PageHero({
         aria-hidden="true"
       />
 
-      <div className="container-main relative z-10">
+      <PageHeroMotion className="container-main relative z-10">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-3xl space-y-3">
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="hero-stagger flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-white/90">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80]" aria-hidden="true" />
                 {eyebrow}
               </span>
               {badges}
             </div>
-            <h1 className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl tracking-tight text-white">
+            <h1 className="hero-stagger font-display font-bold text-3xl sm:text-4xl lg:text-5xl tracking-tight text-white">
               {title}
             </h1>
             {description && (
-              <p className="text-sm sm:text-base text-white/80 leading-relaxed max-w-2xl">
+              <p className="hero-stagger text-sm sm:text-base text-white/80 leading-relaxed max-w-2xl">
                 {description}
               </p>
             )}
           </div>
-          {actions && <div className="flex flex-wrap items-center gap-3 flex-shrink-0">{actions}</div>}
+          {actions && <div className="hero-stagger flex flex-wrap items-center gap-3 flex-shrink-0">{actions}</div>}
         </div>
-      </div>
+      </PageHeroMotion>
     </section>
   );
 }

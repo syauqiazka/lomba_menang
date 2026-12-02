@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState, FormEvent } from "react";
+import { useEffect, useRef, useState, FormEvent } from "react";
 import Link from "next/link";
+import gsap from "gsap";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import type {
   ApplicantType,
@@ -53,6 +54,39 @@ export function DonationDirectoryClient() {
   const [reportDescription, setReportDescription] = useState("");
   const [reportNotice, setReportNotice] = useState<string | null>(null);
   const [submittingReport, setSubmittingReport] = useState(false);
+  const campaignGridRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (loading || campaigns.length === 0) return;
+    const grid = campaignGridRef.current;
+    if (!grid) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const cards = grid.querySelectorAll(".campaign-card");
+    if (cards.length === 0) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        cards,
+        { autoAlpha: 0, y: 16 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.42,
+          stagger: 0.06,
+          ease: "power2.out",
+          clearProps: "transform,opacity,visibility",
+        },
+      );
+    }, campaignGridRef);
+
+    return () => ctx.revert();
+  }, [loading, campaigns.length, filterApplicantType, filterStatus, filterPlatformId]);
 
   async function fetchDirectory() {
     setLoading(true);
@@ -341,11 +375,11 @@ export function DonationDirectoryClient() {
             </div>
           </div>
         ) : (
-          <div className="grid gap-5 md:grid-cols-2">
+          <div ref={campaignGridRef} className="grid gap-5 md:grid-cols-2">
             {campaigns.map((camp) => (
               <article
                 key={camp.id}
-                className="rounded-3xl border border-border bg-white overflow-hidden flex flex-col justify-between shadow-[0_2px_10px_rgba(11,13,15,0.04)] hover:border-primary/35 transition-colors"
+                className="campaign-card rounded-3xl border border-border bg-white overflow-hidden flex flex-col justify-between shadow-[0_2px_10px_rgba(11,13,15,0.04)] hover:border-primary/35 transition-colors"
               >
                 <div>
                   <div className="px-5 py-3 bg-[#ebf3f7] border-b border-border-inner flex flex-wrap items-center justify-between gap-2 text-xs">

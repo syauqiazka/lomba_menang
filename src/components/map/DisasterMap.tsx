@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import gsap from 'gsap';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { AnimatedCounter } from '@/components/motion/AnimatedCounter';
 import type {
   RegionMapDTO,
   RegionDetailDTO,
@@ -209,8 +211,8 @@ export function DisasterMap({
   const [clockNowMs, setClockNowMs] = useState(() => Date.now());
   const [showIncidents, setShowIncidents] = useState(true);
   const [incidentCategory, setIncidentCategory] = useState<IncidentCategory | 'ALL'>('ALL');
-  const [confidenceFilter, setConfidenceFilter] = useState<'ALL' | 'Tinggi' | 'Sedang'>('ALL');
-  const [dateFilter, setDateFilter] = useState<string>('ALL');
+  const [dateFilter, setDateFilter] = useState<string>('24H');
+  const [showAdvancedLayers, setShowAdvancedLayers] = useState<boolean>(false);
   const [clusterPoints, setClusterPoints] = useState<boolean>(true);
   const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);
   const [activeHazardLayer, setActiveHazardLayer] = useState<IncidentCategory | null>(null);
@@ -369,6 +371,10 @@ export function DisasterMap({
     }
   }, [applyIncidentsPayload]);
 
+  const handleUnifiedRefresh = useCallback(async () => {
+    await Promise.all([handleManualRefreshIncidents(), pullRealtimeEarthquakes(true)]);
+  }, [handleManualRefreshIncidents, pullRealtimeEarthquakes]);
+
   useEffect(() => {
     let cancelled = false;
     const pullLatest = async () => {
@@ -420,15 +426,11 @@ export function DisasterMap({
     return () => window.clearInterval(clockTimer);
   }, []);
 
-  const visibleIncidents = useMemo(() => {
-    if (!showIncidents || !incidentsData) return [];
+  const incidentsByProvinceAndDate = useMemo(() => {
+    if (!incidentsData) return [];
     const refMs = new Date(incidentsData.updatedAt).getTime();
     return incidentsData.incidents.filter((inc) => {
-      if (incidentCategory !== 'ALL' && inc.category !== incidentCategory) return false;
       if (activeProvinceCode && inc.provinceCode !== activeProvinceCode) return false;
-      if (confidenceFilter !== 'ALL' && inc.metrics?.confidence !== confidenceFilter) {
-        return false;
-      }
       if (dateFilter !== 'ALL') {
         const incMs = new Date(inc.occurredAt).getTime();
         if (dateFilter === '24H') {
@@ -443,7 +445,29 @@ export function DisasterMap({
       }
       return true;
     });
-  }, [showIncidents, incidentsData, incidentCategory, activeProvinceCode, confidenceFilter, dateFilter]);
+  }, [incidentsData, activeProvinceCode, dateFilter]);
+
+  const filteredCategoryCounts = useMemo(() => {
+    const counts: Record<IncidentCategory | 'ALL', number> = {
+      ALL: incidentsByProvinceAndDate.length,
+      FLOOD: 0,
+      LANDSLIDE: 0,
+      EARTHQUAKE: 0,
+      EXTREME_WEATHER: 0,
+      VOLCANO: 0,
+      OTHER: 0,
+    };
+    for (const inc of incidentsByProvinceAndDate) {
+      counts[inc.category] += 1;
+    }
+    return counts;
+  }, [incidentsByProvinceAndDate]);
+
+  const visibleIncidents = useMemo(() => {
+    if (!showIncidents) return [];
+    if (incidentCategory === 'ALL') return incidentsByProvinceAndDate;
+    return incidentsByProvinceAndDate.filter((inc) => inc.category === incidentCategory);
+  }, [showIncidents, incidentsByProvinceAndDate, incidentCategory]);
 
   const handleDownloadIncidentsCsv = useCallback(() => {
     const header = [
@@ -835,8 +859,7 @@ export function DisasterMap({
     setActiveProvinceCode('');
     setStatusFilter('');
     setIncidentCategory('ALL');
-    setConfidenceFilter('ALL');
-    setDateFilter('ALL');
+    setDateFilter('24H');
     setSidebarQuery('');
     setMapWarning(null);
 
@@ -1985,43 +2008,69 @@ export function DisasterMap({
     ? regions.find((r) => r.code === activeProvinceCode)?.name ?? activeProvinceCode
     : null;
 
+  const activeAdvancedOptionsCount =
+    Number(activeHazardLayer !== null) +
+    Number(showWeatherRadar) +
+    Number(showGrid) +
+    Number(showLabels) +
+    Number(basemapMode === 'minimal') +
+    Number(!showIncidents) +
+    Number(showFallback);
+
+  const advancedPanelRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!showAdvancedLayers) return;
+    const panel = advancedPanelRef.current;
+    if (!panel || reducedMotion) return;
+
+    const tween = gsap.fromTo(
+      panel,
+      { autoAlpha: 0, y: -8 },
+      { autoAlpha: 1, y: 0, duration: 0.25, ease: 'power2.out', clearProps: 'transform,opacity,visibility' }
+    );
+
+    return () => {
+      tween.kill();
+    };
+  }, [showAdvancedLayers, reducedMotion]);
+
   return (
     <div className="space-y-4 p-4">
       {/* Live Neon DB KPI Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Ringkasan cakupan peta">
-        <div className="border border-border rounded-lg p-3 bg-secondary-background/60">
+        <div className="border border-border rounded-xl p-3 bg-secondary-background/60">
           <p className="text-xs text-secondary-text">Provinsi Terpetakan</p>
           <p className="font-display font-bold text-2xl text-primary mt-0.5">
-            {summaryCounts.provinceCount}
+            <AnimatedCounter value={summaryCounts.provinceCount} />
           </p>
         </div>
-        <div className="border border-border rounded-lg p-3 bg-secondary-background/60">
+        <div className="border border-border rounded-xl p-3 bg-secondary-background/60">
           <p className="text-xs text-secondary-text">Kab/Kota Terpetakan</p>
           <p className="font-display font-bold text-2xl text-primary mt-0.5">
-            {summaryCounts.regencyCount}
+            <AnimatedCounter value={summaryCounts.regencyCount} />
           </p>
         </div>
-        <div className="border border-border rounded-lg p-3 bg-secondary-background/60">
+        <div className="border border-border rounded-xl p-3 bg-secondary-background/60">
           <p className="text-xs text-secondary-text">Laporan Status Aktif</p>
           <p className="font-display font-bold text-2xl text-primary mt-0.5">
-            {summaryCounts.activeStatusCount}
+            <AnimatedCounter value={summaryCounts.activeStatusCount} />
           </p>
         </div>
-        <div className="border border-border rounded-lg p-3 bg-secondary-background/60">
+        <div className="border border-border rounded-xl p-3 bg-secondary-background/60">
           <p className="text-xs text-secondary-text">Sumber Terdaftar</p>
           <p className="font-display font-bold text-2xl text-primary mt-0.5">
-            {summaryCounts.sourceCount}
+            <AnimatedCounter value={summaryCounts.sourceCount} />
           </p>
         </div>
       </div>
 
-      {/* Filters & Tracker Toolbar */}
+      {/* Filters & Streamlined Map Toolbar */}
       <div className="space-y-3">
         <MapFilters
           provinces={provinceOptions}
           status={statusFilter}
           provinceCode={activeProvinceCode}
-          confidenceFilter={confidenceFilter}
           dateFilter={dateFilter}
           datesAvailable={incidentsData?.datesAvailable ?? []}
           visibleIncidentCount={visibleIncidents.length}
@@ -2029,225 +2078,254 @@ export function DisasterMap({
             statusFilter ||
               activeProvinceCode ||
               incidentCategory !== 'ALL' ||
-              confidenceFilter !== 'ALL' ||
-              dateFilter !== 'ALL'
+              dateFilter !== '24H'
           )}
           onStatusChange={setStatusFilter}
           onProvinceChange={handleProvinceFilterChange}
-          onConfidenceChange={setConfidenceFilter}
           onDateChange={setDateFilter}
           onDownloadCsv={handleDownloadIncidentsCsv}
           onReset={resetNationalView}
         />
 
+        {/* Row 2: Unified Category Pills + Community Layer + Collapsible Advanced Options */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-secondary-text">Fokus Cepat:</span>
-            <button
-              type="button"
-              onClick={() => handleProvinceFilterChange('11')}
-              className={`min-h-[36px] px-3 py-1 rounded-lg border text-xs font-medium transition-colors ${
-                activeProvinceCode === '11'
-                  ? 'bg-primary text-white border-primary'
-                  : 'bg-background border-border text-primary hover:bg-secondary-background'
-              }`}
-            >
-              Aceh (11)
-            </button>
-            <button
-              type="button"
-              onClick={() => handleProvinceFilterChange('53')}
-              className={`min-h-[36px] px-3 py-1 rounded-lg border text-xs font-medium transition-colors ${
-                activeProvinceCode === '53'
-                  ? 'bg-primary text-white border-primary'
-                  : 'bg-background border-border text-primary hover:bg-secondary-background'
-              }`}
-            >
-              NTT / Flores (53)
-            </button>
-
-            <span className="text-xs font-medium text-secondary-text ml-2">Peta Dasar:</span>
-            <button
-              type="button"
-              onClick={() => handleBasemapSwitch('liberty')}
-              aria-pressed={basemapMode === 'liberty'}
-              className={`min-h-[36px] px-3 py-1 rounded-lg border text-xs font-medium transition-colors ${
-                basemapMode === 'liberty'
-                  ? 'bg-primary text-white border-primary'
-                  : 'bg-background border-border text-primary hover:bg-secondary-background'
-              }`}
-            >
-              Peta Lengkap
-            </button>
-            <button
-              type="button"
-              onClick={() => handleBasemapSwitch('minimal')}
-              aria-pressed={basemapMode === 'minimal'}
-              className={`min-h-[36px] px-3 py-1 rounded-lg border text-xs font-medium transition-colors ${
-                basemapMode === 'minimal'
-                  ? 'bg-primary text-white border-primary'
-                  : 'bg-background border-border text-primary hover:bg-secondary-background'
-              }`}
-            >
-              Minimalis (Offline)
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {webglAvailable && !showFallback && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setShowGrid((prev) => !prev)}
-                  aria-pressed={showGrid}
-                  className={`min-h-[36px] px-3 py-1 rounded-lg border text-xs font-medium transition-colors ${
-                    showGrid
-                      ? 'bg-primary text-white border-primary'
-                      : 'bg-background border-border text-primary hover:bg-secondary-background'
-                  }`}
-                >
-                  Grid Koordinat
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowLabels((prev) => !prev)}
-                  aria-pressed={showLabels}
-                  className={`min-h-[36px] px-3 py-1 rounded-lg border text-xs font-medium transition-colors ${
-                    showLabels
-                      ? 'bg-primary text-white border-primary'
-                      : 'bg-background border-border text-primary hover:bg-secondary-background'
-                  }`}
-                >
-                  Label BPS
-                </button>
-                <button
-                  type="button"
-                  onClick={resetNationalView}
-                  className="min-h-[36px] px-3 py-1 rounded-lg border border-border bg-background text-xs font-medium text-primary hover:bg-secondary-background transition-colors"
-                >
-                  Reset Nusantara
-                </button>
-              </>
-            )}
-            <button
-              type="button"
-              className="min-h-[36px] px-3 py-1 bg-background border border-border rounded-lg text-xs font-medium text-primary hover:bg-secondary-background transition-colors"
-              onClick={() => setShowFallback((prev) => !prev)}
-              aria-pressed={showFallback}
-            >
-              {showFallback || !webglAvailable ? 'Lihat Peta WebGL' : 'Mode Teks (Aksesibilitas)'}
-            </button>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border">
           <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setShowIncidents((prev) => !prev)}
-              aria-pressed={showIncidents}
-              className={`min-h-[36px] px-3 py-1 rounded-lg border text-xs font-medium transition-colors ${
-                showIncidents
-                  ? 'bg-primary text-white border-primary'
-                  : 'bg-background border-border text-primary hover:bg-secondary-background'
-              }`}
-            >
-              Titik Bencana ({incidentsData ? incidentsData.incidents.length : '…'})
-            </button>
+            {INCIDENT_CATEGORY_META.map((cat) => {
+              const count = incidentsData ? filteredCategoryCounts[cat.key] : undefined;
+              const active = showIncidents && incidentCategory === cat.key;
+              return (
+                <button
+                  key={cat.key}
+                  type="button"
+                  onClick={() => {
+                    if (!showIncidents) setShowIncidents(true);
+                    setIncidentCategory(cat.key);
+                  }}
+                  aria-pressed={active}
+                  className={`min-h-[36px] px-3 py-1 rounded-full border text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
+                    active
+                      ? 'bg-[#0f3548] text-white border-[#0f3548]'
+                      : 'bg-white border-border text-primary hover:bg-secondary-background'
+                  }`}
+                >
+                  <span
+                    className="w-2.5 h-2.5 rounded-full flex-shrink-0 border border-white/80"
+                    style={{ backgroundColor: cat.color }}
+                    aria-hidden="true"
+                  />
+                  <span>{cat.label}</span>
+                  {typeof count === 'number' && (
+                    <span className={`font-mono text-[11px] ${active ? 'text-white/85' : 'text-secondary-text'}`}>
+                      {count.toLocaleString('id-ID')}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+
             <button
               type="button"
               onClick={() => setShowCommunityLayer((prev) => !prev)}
               aria-pressed={showCommunityLayer}
-              className={`min-h-[36px] px-3 py-1 rounded-lg border text-xs font-medium transition-colors inline-flex items-center gap-1.5 ${
+              className={`min-h-[36px] px-3 py-1 rounded-full border text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
                 showCommunityLayer
                   ? 'bg-indigo-700 text-white border-indigo-700'
-                  : 'bg-background border-border text-primary hover:bg-secondary-background'
+                  : 'bg-white border-border text-primary hover:bg-secondary-background'
               }`}
               title="Lapisan terpisah laporan komunitas terverifikasi (tidak digabung ke statistik resmi)"
             >
               <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 border border-white" aria-hidden="true" />
               <span>Laporan Komunitas</span>
             </button>
-            {showIncidents &&
-              INCIDENT_CATEGORY_META.map((cat) => {
-                const count =
-                  cat.key === 'ALL'
-                    ? incidentsData?.incidents.length
-                    : incidentsData?.countsByCategory[cat.key];
-                const active = incidentCategory === cat.key;
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowAdvancedLayers((prev) => !prev)}
+            aria-expanded={showAdvancedLayers}
+            className={`min-h-[36px] px-3.5 py-1 rounded-full border text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
+              showAdvancedLayers || activeAdvancedOptionsCount > 0
+                ? 'bg-secondary-background border-[#16697a]/40 text-primary'
+                : 'bg-white border-border text-secondary-text hover:text-primary hover:bg-secondary-background'
+            }`}
+          >
+            <span>Opsi Lapisan &amp; Peta</span>
+            {activeAdvancedOptionsCount > 0 && (
+              <span className="rounded-full bg-[#0f3548] px-1.5 py-0.5 text-[10px] font-mono text-white leading-none">
+                {activeAdvancedOptionsCount}
+              </span>
+            )}
+            <span aria-hidden="true" className="text-[10px]">
+              {showAdvancedLayers ? '▴' : '▾'}
+            </span>
+          </button>
+        </div>
+
+        {/* Collapsible Secondary Overlays & Map Display Panel */}
+        {showAdvancedLayers && (
+          <div
+            ref={advancedPanelRef}
+            className="rounded-2xl border border-border bg-white p-4 space-y-3 shadow-xs"
+          >
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs font-medium text-secondary-text mr-1">Zona Rawan (inaRISK BNPB):</span>
+              <button
+                type="button"
+                onClick={() => setActiveHazardLayer(null)}
+                aria-pressed={activeHazardLayer === null}
+                className={`min-h-[34px] px-3 py-1 rounded-full border text-xs font-medium transition-colors cursor-pointer ${
+                  activeHazardLayer === null
+                    ? 'bg-[#0f3548] text-white border-[#0f3548]'
+                    : 'bg-background border-border text-primary hover:bg-secondary-background'
+                }`}
+              >
+                Nonaktif
+              </button>
+              {INCIDENT_CATEGORY_META.filter((c) => c.key !== 'ALL').map((cat) => {
+                const catKey = cat.key as IncidentCategory;
+                const active = activeHazardLayer === catKey;
                 return (
                   <button
-                    key={cat.key}
+                    key={`hazard-${cat.key}`}
                     type="button"
-                    onClick={() => setIncidentCategory(cat.key)}
+                    onClick={() => setActiveHazardLayer(active ? null : catKey)}
                     aria-pressed={active}
-                    className={`min-h-[36px] px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors inline-flex items-center gap-1.5 ${
+                    className={`min-h-[34px] px-3 py-1 rounded-full border text-xs font-medium transition-colors cursor-pointer ${
                       active
-                        ? 'bg-primary text-white border-primary'
+                        ? 'bg-[#0f3548] text-white border-[#0f3548]'
                         : 'bg-background border-border text-primary hover:bg-secondary-background'
                     }`}
                   >
-                    <span
-                      className="w-2.5 h-2.5 rounded-full flex-shrink-0 border border-white/80"
-                      style={{ backgroundColor: cat.color }}
-                      aria-hidden="true"
-                    />
-                    <span>{cat.label}</span>
-                    {typeof count === 'number' && (
-                      <span className={`font-mono text-[11px] ${active ? 'text-white/80' : 'text-secondary-text'}`}>
-                        {count}
-                      </span>
-                    )}
+                    {cat.label}
                   </button>
                 );
               })}
-          </div>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs text-secondary-text">
-            {incidentsData && (
-              <span>
-                BMKG InaTEWS:{' '}
-                <strong className="text-primary">
-                  {(incidentsData.liveStatus.bmkgInatews ?? incidentsData.liveStatus.bmkg) === 'live'
-                    ? 'Live'
-                    : 'Snapshot'}
-                </strong>{' '}
-                · Cuaca CAP:{' '}
-                <strong className="text-primary">
-                  {incidentsData.liveStatus.bmkgNowcast === 'live' ? 'Live' : 'Snapshot'}
-                </strong>{' '}
-                · MAGMA:{' '}
-                <strong className="text-primary">
-                  {incidentsData.liveStatus.magmaVolcano === 'live' ? 'Live' : 'Snapshot'}
-                </strong>{' '}
-                · NASA FIRMS:{' '}
-                <strong className="text-primary">
-                  {incidentsData.liveStatus.nasaFirms === 'live' ? 'Live' : 'Snapshot'}
-                </strong>{' '}
-                · USGS:{' '}
-                <strong className="text-primary">
-                  {incidentsData.liveStatus.usgs === 'live' ? 'Live' : 'Snapshot'}
-                </strong>{' '}
-                · BNPB:{' '}
-                <strong className="text-primary">
-                  {incidentsData.liveStatus.bnpbWeekly === 'live' ? 'Live' : 'Snapshot'}
-                </strong>{' '}
-                · Diperbarui: <strong className="text-primary">{formatDateTimeWIB(incidentsData.updatedAt)}</strong>
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={handleManualRefreshIncidents}
-              disabled={incidentsLoading}
-              className="min-h-[36px] px-3 py-1 rounded-lg border border-border bg-background text-xs font-medium text-primary hover:bg-secondary-background transition-colors disabled:opacity-50"
-            >
-              {incidentsLoading ? 'Memperbarui…' : 'Perbarui Data'}
-            </button>
-          </div>
-        </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border-inner">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setClusterPoints((prev) => !prev)}
+                  aria-pressed={clusterPoints}
+                  className={`min-h-[34px] px-3 py-1 rounded-full border text-xs font-medium transition-colors cursor-pointer ${
+                    clusterPoints
+                      ? 'bg-[#0f3548] text-white border-[#0f3548]'
+                      : 'bg-background border-border text-primary hover:bg-secondary-background'
+                  }`}
+                >
+                  Klaster Titik
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowNowcastPolygons((prev) => !prev)}
+                  aria-pressed={showNowcastPolygons}
+                  className={`min-h-[34px] px-3 py-1 rounded-full border text-xs font-medium transition-colors cursor-pointer ${
+                    showNowcastPolygons
+                      ? 'bg-[#6d28d9] text-white border-[#6d28d9]'
+                      : 'bg-background border-border text-primary hover:bg-secondary-background'
+                  }`}
+                >
+                  Poligon Cuaca BMKG
+                </button>
+                {incidentsData?.weatherRadar?.tileUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setShowWeatherRadar((prev) => !prev)}
+                    aria-pressed={showWeatherRadar}
+                    className={`min-h-[34px] px-3 py-1 rounded-full border text-xs font-medium transition-colors cursor-pointer ${
+                      showWeatherRadar
+                        ? 'bg-[#0284c7] text-white border-[#0284c7]'
+                        : 'bg-background border-border text-primary hover:bg-secondary-background'
+                    }`}
+                  >
+                    Radar Hujan (Live)
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowIncidents((prev) => !prev)}
+                  aria-pressed={showIncidents}
+                  className={`min-h-[34px] px-3 py-1 rounded-full border text-xs font-medium transition-colors cursor-pointer ${
+                    showIncidents
+                      ? 'bg-[#0f3548] text-white border-[#0f3548]'
+                      : 'bg-background border-border text-primary hover:bg-secondary-background'
+                  }`}
+                >
+                  {showIncidents ? 'Titik Bencana: Tampil' : 'Titik Bencana: Tersembunyi'}
+                </button>
+              </div>
 
-        {/* BMKG InaTEWS Live Earthquake Stream Strip (15s Auto-Poll) */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-xs font-medium text-secondary-text mr-1">Peta Dasar:</span>
+                <button
+                  type="button"
+                  onClick={() => handleBasemapSwitch('liberty')}
+                  aria-pressed={basemapMode === 'liberty'}
+                  className={`min-h-[34px] px-3 py-1 rounded-full border text-xs font-medium transition-colors cursor-pointer ${
+                    basemapMode === 'liberty'
+                      ? 'bg-[#0f3548] text-white border-[#0f3548]'
+                      : 'bg-background border-border text-primary hover:bg-secondary-background'
+                  }`}
+                >
+                  Lengkap
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleBasemapSwitch('minimal')}
+                  aria-pressed={basemapMode === 'minimal'}
+                  className={`min-h-[34px] px-3 py-1 rounded-full border text-xs font-medium transition-colors cursor-pointer ${
+                    basemapMode === 'minimal'
+                      ? 'bg-[#0f3548] text-white border-[#0f3548]'
+                      : 'bg-background border-border text-primary hover:bg-secondary-background'
+                  }`}
+                >
+                  Minimalis
+                </button>
+                {webglAvailable && !showFallback && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setShowGrid((prev) => !prev)}
+                      aria-pressed={showGrid}
+                      className={`min-h-[34px] px-3 py-1 rounded-full border text-xs font-medium transition-colors cursor-pointer ${
+                        showGrid
+                          ? 'bg-[#0f3548] text-white border-[#0f3548]'
+                          : 'bg-background border-border text-primary hover:bg-secondary-background'
+                      }`}
+                    >
+                      Grid Koordinat
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowLabels((prev) => !prev)}
+                      aria-pressed={showLabels}
+                      className={`min-h-[34px] px-3 py-1 rounded-full border text-xs font-medium transition-colors cursor-pointer ${
+                        showLabels
+                          ? 'bg-[#0f3548] text-white border-[#0f3548]'
+                          : 'bg-background border-border text-primary hover:bg-secondary-background'
+                      }`}
+                    >
+                      Label BPS
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  className="min-h-[34px] px-3 py-1 rounded-full bg-background border border-border text-xs font-medium text-primary hover:bg-secondary-background transition-colors cursor-pointer"
+                  onClick={() => setShowFallback((prev) => !prev)}
+                  aria-pressed={showFallback}
+                >
+                  {showFallback || !webglAvailable ? 'Lihat Peta WebGL' : 'Mode Teks'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Row 3: Unified BMKG InaTEWS Live Stream & Source Sync Bar */}
         <div
-          className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg border border-border bg-secondary-background/50 text-xs"
+          className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-border bg-secondary-background/55 text-xs"
           aria-label="Stream gempabumi realtime BMKG InaTEWS"
         >
           <div className="flex flex-wrap items-center gap-2 min-w-0">
@@ -2268,9 +2346,10 @@ export function DisasterMap({
                 onClick={() => {
                   setShowIncidents(true);
                   setIncidentCategory('ALL');
+                  if (dateFilter !== 'ALL') setDateFilter('ALL');
                   void handleSelectIncident(latestRealtimeEq.id);
                 }}
-                className="text-left text-primary hover:underline truncate max-w-[680px]"
+                className="text-left text-primary hover:underline truncate max-w-[600px] cursor-pointer"
                 title="Klik untuk memusatkan peta ke gempabumi terbaru"
               >
                 <span className="font-mono font-bold text-[#dc2626]">
@@ -2291,6 +2370,14 @@ export function DisasterMap({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+            {incidentsData && (
+              <span
+                className="hidden xl:inline text-[11px] text-secondary-text"
+                title={`BMKG ${incidentsData.liveStatus.bmkgInatews ?? incidentsData.liveStatus.bmkg} · CAP ${incidentsData.liveStatus.bmkgNowcast} · MAGMA ${incidentsData.liveStatus.magmaVolcano} · FIRMS ${incidentsData.liveStatus.nasaFirms} · USGS ${incidentsData.liveStatus.usgs} · BNPB ${incidentsData.liveStatus.bnpbWeekly}`}
+              >
+                Update {formatDateTimeWIB(incidentsData.updatedAt)}
+              </span>
+            )}
             {realtimeEqUpdatedAt && (
               <span className="font-mono text-[11px] text-secondary-text">
                 Sync: {formatTimeWIBWithSeconds(realtimeEqUpdatedAt)}
@@ -2300,101 +2387,22 @@ export function DisasterMap({
               type="button"
               onClick={() => setRealtimeEqAutoPoll((prev) => !prev)}
               aria-pressed={realtimeEqAutoPoll}
-              className={`min-h-[32px] px-2.5 py-1 rounded border text-[11px] font-medium transition-colors ${
+              className={`min-h-[32px] px-3 py-1 rounded-full border text-[11px] font-medium transition-colors cursor-pointer ${
                 realtimeEqAutoPoll
-                  ? 'bg-primary text-white border-primary'
-                  : 'bg-background border-border text-primary hover:bg-secondary-background'
+                  ? 'bg-[#0f3548] text-white border-[#0f3548]'
+                  : 'bg-white border-border text-primary hover:bg-secondary-background'
               }`}
             >
               Auto 15 dtk: {realtimeEqAutoPoll ? 'On' : 'Off'}
             </button>
             <button
               type="button"
-              onClick={() => void pullRealtimeEarthquakes(true)}
-              disabled={realtimeEqSyncing}
-              className="min-h-[32px] px-2.5 py-1 rounded border border-border bg-background text-[11px] font-medium text-primary hover:bg-secondary-background transition-colors disabled:opacity-50"
+              onClick={() => void handleUnifiedRefresh()}
+              disabled={incidentsLoading || realtimeEqSyncing}
+              className="min-h-[32px] px-3.5 py-1 rounded-full border border-border bg-white text-[11px] font-medium text-primary hover:bg-secondary-background transition-colors disabled:opacity-50 cursor-pointer"
             >
-              {realtimeEqSyncing ? 'Sinkron…' : 'Sync Gempa'}
+              {incidentsLoading || realtimeEqSyncing ? 'Memperbarui…' : 'Perbarui'}
             </button>
-          </div>
-        </div>
-
-        {/* Official BNPB inaRISK Merah-Kuning-Hijau Hazard Layer Toggle + Live Cuaca & Radar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-medium text-secondary-text mr-1">Zona Rawan (inaRISK BNPB):</span>
-            <button
-              type="button"
-              onClick={() => setActiveHazardLayer(null)}
-              aria-pressed={activeHazardLayer === null}
-              className={`min-h-[34px] px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors ${
-                activeHazardLayer === null
-                  ? 'bg-primary text-white border-primary'
-                  : 'bg-background border-border text-primary hover:bg-secondary-background'
-              }`}
-            >
-              Nonaktif
-            </button>
-            {INCIDENT_CATEGORY_META.filter((c) => c.key !== 'ALL').map((cat) => {
-              const catKey = cat.key as IncidentCategory;
-              const active = activeHazardLayer === catKey;
-              return (
-                <button
-                  key={`hazard-${cat.key}`}
-                  type="button"
-                  onClick={() => setActiveHazardLayer(active ? null : catKey)}
-                  aria-pressed={active}
-                  className={`min-h-[34px] px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors ${
-                    active
-                      ? 'bg-primary text-white border-primary'
-                      : 'bg-background border-border text-primary hover:bg-secondary-background'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setClusterPoints((prev) => !prev)}
-              aria-pressed={clusterPoints}
-              className={`min-h-[34px] px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors ${
-                clusterPoints
-                  ? 'bg-primary text-white border-primary'
-                  : 'bg-background border-border text-primary hover:bg-secondary-background'
-              }`}
-            >
-              Klaster Titik
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowNowcastPolygons((prev) => !prev)}
-              aria-pressed={showNowcastPolygons}
-              className={`min-h-[34px] px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors ${
-                showNowcastPolygons
-                  ? 'bg-[#6d28d9] text-white border-[#6d28d9]'
-                  : 'bg-background border-border text-primary hover:bg-secondary-background'
-              }`}
-            >
-              Poligon Cuaca BMKG
-            </button>
-            {incidentsData?.weatherRadar?.tileUrl && (
-              <button
-                type="button"
-                onClick={() => setShowWeatherRadar((prev) => !prev)}
-                aria-pressed={showWeatherRadar}
-                className={`min-h-[34px] px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors ${
-                  showWeatherRadar
-                    ? 'bg-[#0284c7] text-white border-[#0284c7]'
-                    : 'bg-background border-border text-primary hover:bg-secondary-background'
-                }`}
-              >
-                Radar Hujan (Live)
-              </button>
-            )}
           </div>
         </div>
       </div>

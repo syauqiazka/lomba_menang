@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useEffect, useRef, useState, FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import gsap from "gsap";
 import { notifyAuthChanged, useAuthSession } from "@/hooks/useAuthSession";
 import { sanitizeNextPath } from "@/lib/auth-redirect";
 
@@ -29,6 +30,34 @@ export function LoginPageClient() {
   const [accessKey, setAccessKey] = useState("");
   const [staffError, setStaffError] = useState<string | null>(null);
   const [staffSubmitting, setStaffSubmitting] = useState(false);
+  const tabPanelRef = useRef<HTMLElement | null>(null);
+  const isInitialTabRender = useRef(true);
+
+  useEffect(() => {
+    if (loading || authenticated) return;
+    if (isInitialTabRender.current) {
+      isInitialTabRender.current = false;
+      return;
+    }
+    const panel = tabPanelRef.current;
+    if (!panel) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const tween = gsap.fromTo(
+      panel,
+      { autoAlpha: 0, y: 10 },
+      { autoAlpha: 1, y: 0, duration: 0.3, ease: "power2.out", clearProps: "transform,opacity,visibility" },
+    );
+
+    return () => {
+      tween.kill();
+    };
+  }, [activeTab, authenticated, loading]);
 
   async function handleUserLogin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -217,7 +246,7 @@ export function LoginPageClient() {
       </div>
 
       {activeTab === "USER" ? (
-        <section className="rounded-xl border border-border bg-white p-6 space-y-4" role="tabpanel">
+        <section ref={tabPanelRef} className="rounded-xl border border-border bg-white p-6 space-y-4" role="tabpanel">
           <div className="space-y-1">
             <h2 className="font-display text-xl font-semibold text-primary">
               Akun Pengguna Biasa / Pelapor Lapangan
@@ -276,7 +305,7 @@ export function LoginPageClient() {
           </form>
         </section>
       ) : (
-        <section className="rounded-xl border border-border bg-white p-6 space-y-4" role="tabpanel">
+        <section ref={tabPanelRef} className="rounded-xl border border-border bg-white p-6 space-y-4" role="tabpanel">
           <div className="space-y-1">
             <h2 className="font-display text-xl font-semibold text-primary">
               Portal Autentikasi Moderator &amp; Administrator

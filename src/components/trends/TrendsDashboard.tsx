@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import gsap from 'gsap';
 import type {
   ProvinceTrendRow,
   TrendCategory,
@@ -62,6 +63,38 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
   const clientCacheRef = useRef<Map<string, TrendsResponse>>(
     new Map([[`${initialData.category}|${initialData.rangeDays}`, initialData]])
   );
+  const kpiContainerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const container = kpiContainerRef.current;
+    if (!container) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    const cards = container.querySelectorAll('.kpi-card');
+    if (cards.length === 0) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        cards,
+        { autoAlpha: 0, y: 12 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.4,
+          stagger: 0.06,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity,visibility',
+        }
+      );
+    }, kpiContainerRef);
+
+    return () => ctx.revert();
+  }, [data.category, data.rangeDays]);
 
   const fetchTrends = async (category: TrendCategory, rangeDays: TrendRange) => {
     const cacheKey = `${category}|${rangeDays}`;
@@ -234,8 +267,8 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
       </div>
 
       {/* Top 3 KPI Summary Cards */}
-      <section aria-label="Ringkasan 7 hari terakhir" className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-xl border border-border bg-background p-5">
+      <section ref={kpiContainerRef} aria-label="Ringkasan 7 hari terakhir" className="grid gap-4 md:grid-cols-3">
+        <div className="kpi-card rounded-xl border border-border bg-background p-5">
           <p className="text-xs font-medium text-secondary-text">7 hari terakhir</p>
           <p className="mt-2 flex items-baseline gap-2">
             <span className="font-display font-bold text-3xl text-primary">
@@ -246,7 +279,7 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
           <p className="mt-2 text-xs text-secondary-text">{data.periodLabels.current7d}</p>
         </div>
 
-        <div className="rounded-xl border border-border bg-background p-5">
+        <div className="kpi-card rounded-xl border border-border bg-background p-5">
           <p className="text-xs font-medium text-secondary-text">Dibanding minggu lalu</p>
           {data.hasPrevYearComparison ? (
             <>
@@ -282,7 +315,7 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
           )}
         </div>
 
-        <div className="rounded-xl border border-border bg-background p-5">
+        <div className="kpi-card rounded-xl border border-border bg-background p-5">
           <p className="text-xs font-medium text-secondary-text">Dibanding tahun lalu</p>
           {data.hasPrevYearComparison ? (
             <>

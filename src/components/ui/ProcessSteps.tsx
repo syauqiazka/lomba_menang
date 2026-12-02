@@ -1,3 +1,5 @@
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
+
 export interface ProcessStepItem {
   number: string;
   title: string;
@@ -37,11 +39,11 @@ export function ProcessSteps({
           </h2>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-3">
+        <ScrollReveal className="grid gap-5 md:grid-cols-3" staggerSelector=".process-step-item">
           {steps.map((step, idx) => (
             <article
               key={step.number}
-              className={`rounded-3xl border p-6 sm:p-7 space-y-3 shadow-[0_2px_10px_rgba(15,53,72,0.05)] ${
+              className={`process-step-item rounded-3xl border p-6 sm:p-7 space-y-3 shadow-[0_2px_10px_rgba(15,53,72,0.05)] ${
                 PASTEL_STYLES[idx % PASTEL_STYLES.length]
               }`}
             >
@@ -52,7 +54,7 @@ export function ProcessSteps({
               <p className="text-sm text-secondary-text leading-relaxed">{step.description}</p>
             </article>
           ))}
-        </div>
+        </ScrollReveal>
       </section>
     );
   }
@@ -71,13 +73,13 @@ export function ProcessSteps({
         <h2 className="font-display font-semibold text-2xl sm:text-3xl text-primary">{heading}</h2>
       </div>
 
-      <div className="relative grid gap-6 md:grid-cols-4">
+      <ScrollReveal className="relative grid gap-6 md:grid-cols-4" staggerSelector=".process-step-item">
         <div
           className="hidden md:block absolute top-5 left-[10%] right-[10%] border-t border-dashed border-[#b6cedb]"
           aria-hidden="true"
         />
         {steps.map((step) => (
-          <div key={step.number} className="relative z-10 space-y-2.5">
+          <div key={step.number} className="process-step-item relative z-10 space-y-2.5">
             <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0f3548] to-[#16697a] text-white font-mono text-xs font-bold shadow-xs">
               {step.number}
             </span>
@@ -87,7 +89,7 @@ export function ProcessSteps({
             </p>
           </div>
         ))}
-      </div>
+      </ScrollReveal>
     </section>
   );
 }

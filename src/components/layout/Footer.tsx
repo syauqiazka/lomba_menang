@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -8,9 +9,9 @@ export function Footer() {
   return (
     <footer className="bg-gradient-to-b from-[#0a2332] to-[#071924] text-white border-t border-sky-200/15 mt-auto overflow-hidden" role="contentinfo">
       <div className="container-main pt-12 md:pt-16 pb-8">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
+        <ScrollReveal className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12" y={18} staggerSelector=".footer-col">
           {/* Brand Column */}
-          <div className="lg:col-span-4 space-y-4">
+          <div className="footer-col lg:col-span-4 space-y-4">
             <Link href="/" className="inline-flex items-center gap-2.5 font-display font-bold text-2xl text-white">
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#f5b731] text-[#092230]">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -31,7 +32,7 @@ export function Footer() {
           </div>
 
           {/* Fitur Utama */}
-          <nav aria-label="Fitur utama" className="lg:col-span-3">
+          <nav aria-label="Fitur utama" className="footer-col lg:col-span-3">
             <h4 className="font-mono text-xs uppercase tracking-widest text-[#f5b731] mb-4">
               Fitur Utama
             </h4>
@@ -45,7 +46,7 @@ export function Footer() {
           </nav>
 
           {/* Komunitas & Bantuan */}
-          <nav aria-label="Komunitas dan bantuan" className="lg:col-span-3">
+          <nav aria-label="Komunitas dan bantuan" className="footer-col lg:col-span-3">
             <h4 className="font-mono text-xs uppercase tracking-widest text-[#f5b731] mb-4">
               Komunitas &amp; Bantuan
             </h4>
@@ -59,7 +60,7 @@ export function Footer() {
           </nav>
 
           {/* Transparansi & Akses */}
-          <nav aria-label="Transparansi dan akses" className="lg:col-span-2">
+          <nav aria-label="Transparansi dan akses" className="footer-col lg:col-span-2">
             <h4 className="font-mono text-xs uppercase tracking-widest text-[#f5b731] mb-4">
               Transparansi
             </h4>
@@ -70,7 +71,7 @@ export function Footer() {
               <li><Link href="/login" className="hover:text-white transition-colors">Masuk / Portal Staff</Link></li>
             </ul>
           </nav>
-        </div>
+        </ScrollReveal>
 
         {/* 3-Pill Trust Verification Bar */}
         <div className="mt-10 pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-3 text-xs text-white/85">

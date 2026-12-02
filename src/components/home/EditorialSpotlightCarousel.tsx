@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import gsap from "gsap";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 
 const SPOTLIGHT_SLIDES = [
   {
@@ -53,14 +55,50 @@ const SPOTLIGHT_SLIDES = [
 
 export function EditorialSpotlightCarousel() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const imageWrapRef = useRef<HTMLDivElement | null>(null);
+  const captionRef = useRef<HTMLDivElement | null>(null);
+  const isFirstRenderRef = useRef(true);
+
   const total = SPOTLIGHT_SLIDES.length;
   const active = SPOTLIGHT_SLIDES[activeIndex];
   const prevSlide = SPOTLIGHT_SLIDES[(activeIndex - 1 + total) % total];
   const nextSlide = SPOTLIGHT_SLIDES[(activeIndex + 1) % total];
 
+  useEffect(() => {
+    if (isFirstRenderRef.current) {
+      isFirstRenderRef.current = false;
+      return;
+    }
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      if (imageWrapRef.current) {
+        gsap.fromTo(
+          imageWrapRef.current,
+          { autoAlpha: 0.65, scale: 1.04 },
+          { autoAlpha: 1, scale: 1, duration: 0.45, ease: "power2.out", clearProps: "transform,opacity,visibility" },
+        );
+      }
+      if (captionRef.current) {
+        gsap.fromTo(
+          captionRef.current,
+          { autoAlpha: 0, y: 14 },
+          { autoAlpha: 1, y: 0, duration: 0.4, ease: "power3.out", clearProps: "transform,opacity,visibility" },
+        );
+      }
+    });
+
+    return () => ctx.revert();
+  }, [activeIndex]);
+
   return (
     <section className="py-16 md:py-24 bg-white border-b border-border" aria-labelledby="spotlight-heading">
-      <div className="container-main space-y-10">
+      <ScrollReveal className="container-main space-y-10" y={20}>
         <div className="text-center max-w-3xl mx-auto">
           <h2
             id="spotlight-heading"
@@ -101,13 +139,15 @@ export function EditorialSpotlightCarousel() {
 
             {/* Center Active Showcase */}
             <div className="lg:col-span-8 relative h-[340px] sm:h-[400px] rounded-2xl overflow-hidden border border-white/25">
-              <Image
-                src={active.image}
-                alt={active.imageAlt}
-                fill
-                sizes="(max-width: 1024px) 100vw, 66vw"
-                className="object-cover object-center transition-all duration-500"
-              />
+              <div ref={imageWrapRef} className="absolute inset-0">
+                <Image
+                  src={active.image}
+                  alt={active.imageAlt}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  className="object-cover object-center"
+                />
+              </div>
               <div
                 className="absolute inset-0 bg-gradient-to-t from-[#071d2a]/90 via-[#0f3548]/25 to-transparent"
                 aria-hidden="true"
@@ -133,7 +173,10 @@ export function EditorialSpotlightCarousel() {
                 </button>
               </div>
 
-              <div className="absolute bottom-4 left-4 right-4 rounded-2xl bg-white/96 backdrop-blur-md p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-primary-text shadow-lg">
+              <div
+                ref={captionRef}
+                className="absolute bottom-4 left-4 right-4 rounded-2xl bg-white/96 backdrop-blur-md p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-primary-text shadow-lg"
+              >
                 <div className="space-y-1 max-w-xl">
                   <p className="font-mono text-[11px] uppercase tracking-wider text-accent">
                     {active.eyebrow}
@@ -188,7 +231,7 @@ export function EditorialSpotlightCarousel() {
             ))}
           </div>
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   );
 }

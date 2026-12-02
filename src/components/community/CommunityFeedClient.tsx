@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import gsap from "gsap";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import type {
   CommunityReportCategory,
@@ -34,6 +35,39 @@ export function CommunityFeedClient() {
   const [loading, setLoading] = useState(true);
   const [categoryFilter, setCategoryFilter] = useState("");
   const [provinceFilter, setProvinceFilter] = useState("");
+  const feedGridRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (loading || reports.length === 0) return;
+    const grid = feedGridRef.current;
+    if (!grid) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const cards = grid.querySelectorAll(".feed-card");
+    if (cards.length === 0) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        cards,
+        { autoAlpha: 0, y: 16 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.42,
+          stagger: 0.06,
+          ease: "power2.out",
+          clearProps: "transform,opacity,visibility",
+        },
+      );
+    }, feedGridRef);
+
+    return () => ctx.revert();
+  }, [loading, reports.length, categoryFilter, provinceFilter]);
 
   useEffect(() => {
     let active = true;
@@ -164,13 +198,13 @@ export function CommunityFeedClient() {
           </div>
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div ref={feedGridRef} className="grid gap-4 md:grid-cols-2">
           {reports.map((rep) => {
             const verBadge = VERIFICATION_TEXT[rep.verificationLabel];
             return (
               <article
                 key={rep.id}
-                className="rounded-xl border border-border bg-white p-5 flex flex-col justify-between gap-4"
+                className="feed-card rounded-xl border border-border bg-white p-5 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-2.5">
                   <div className="flex flex-wrap items-center gap-2 text-xs">

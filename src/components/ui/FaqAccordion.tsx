@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 
 export interface FaqItem {
   question: string;
@@ -12,6 +14,43 @@ interface FaqAccordionProps {
   heading: string;
   subtitle?: string;
   items: FaqItem[];
+}
+
+function FaqPanel({ id, btnId, answer }: { id: string; btnId: string; answer: string }) {
+  const panelRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = panelRef.current;
+    if (!el) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const tween = gsap.fromTo(
+      el,
+      { autoAlpha: 0, y: -6 },
+      { autoAlpha: 1, y: 0, duration: 0.25, ease: "power2.out", clearProps: "transform,opacity,visibility" },
+    );
+
+    return () => {
+      tween.kill();
+    };
+  }, []);
+
+  return (
+    <div
+      ref={panelRef}
+      id={id}
+      role="region"
+      aria-labelledby={btnId}
+      className="px-5 pb-5 pt-1 text-xs sm:text-sm text-secondary-text leading-relaxed border-t border-border-inner"
+    >
+      {answer}
+    </div>
+  );
 }
 
 export function FaqAccordion({ eyebrow, heading, subtitle, items }: FaqAccordionProps) {
@@ -32,7 +71,7 @@ export function FaqAccordion({ eyebrow, heading, subtitle, items }: FaqAccordion
         {subtitle && <p className="text-sm text-secondary-text">{subtitle}</p>}
       </div>
 
-      <div className="max-w-3xl mx-auto space-y-3">
+      <ScrollReveal className="max-w-3xl mx-auto space-y-3" y={16}>
         {items.map((item, idx) => {
           const isOpen = openIndex === idx;
           const panelId = `faq-panel-${idx}`;
@@ -63,20 +102,11 @@ export function FaqAccordion({ eyebrow, heading, subtitle, items }: FaqAccordion
                   ▾
                 </span>
               </button>
-              {isOpen && (
-                <div
-                  id={panelId}
-                  role="region"
-                  aria-labelledby={btnId}
-                  className="px-5 pb-5 pt-1 text-xs sm:text-sm text-secondary-text leading-relaxed border-t border-border-inner"
-                >
-                  {item.answer}
-                </div>
-              )}
+              {isOpen && <FaqPanel id={panelId} btnId={btnId} answer={item.answer} />}
             </div>
           );
         })}
-      </div>
+      </ScrollReveal>
     </section>
   );
 }

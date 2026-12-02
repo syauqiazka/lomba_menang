@@ -1,5 +1,11 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import gsap from "gsap";
+import { AnimatedCounter } from "@/components/motion/AnimatedCounter";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 
 interface ImpactCounterBannerProps {
   eyebrow?: string;
@@ -24,8 +30,41 @@ export function ImpactCounterBanner({
   secondaryHref = "/login",
   secondaryLabel = "Masuk / Kirim Laporan",
 }: ImpactCounterBannerProps) {
+  const bannerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const banner = bannerRef.current;
+    if (!banner) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const medallions = banner.querySelectorAll(".medallion-float");
+    if (medallions.length === 0) return;
+
+    const ctx = gsap.context(() => {
+      gsap.to(medallions, {
+        y: (idx: number) => (idx % 2 === 0 ? -9 : 9),
+        rotation: (idx: number) => (idx % 2 === 0 ? 1.8 : -1.8),
+        duration: 3.1,
+        stagger: 0.35,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+      });
+    }, bannerRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <div className="relative rounded-[28px] overflow-hidden border border-sky-200/20 bg-gradient-to-br from-[#081d29] via-[#0f3d56] to-[#196b82] text-white px-6 py-14 sm:px-12 sm:py-20 text-center shadow-2xl">
+    <div
+      ref={bannerRef}
+      className="relative rounded-[28px] overflow-hidden border border-sky-200/20 bg-gradient-to-br from-[#081d29] via-[#0f3d56] to-[#196b82] text-white px-6 py-14 sm:px-12 sm:py-20 text-center shadow-2xl"
+    >
       <div
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_15%,rgba(245,183,49,0.22),transparent_58%)]"
         aria-hidden="true"
@@ -33,31 +72,31 @@ export function ImpactCounterBanner({
 
       {/* 4 Floating Circular Raster Medallions */}
       <div
-        className="hidden md:block absolute top-10 left-10 w-16 h-16 rounded-full overflow-hidden ring-2 ring-white/40 shadow-lg"
+        className="medallion-float hidden md:block absolute top-10 left-10 w-16 h-16 rounded-full overflow-hidden ring-2 ring-white/40 shadow-lg will-change-transform"
         aria-hidden="true"
       >
         <Image src="/images/case-aceh-hydro.jpg" alt="" fill sizes="64px" className="object-cover" />
       </div>
       <div
-        className="hidden md:block absolute bottom-12 left-16 w-20 h-20 rounded-full overflow-hidden ring-2 ring-white/40 shadow-lg"
+        className="medallion-float hidden md:block absolute bottom-12 left-16 w-20 h-20 rounded-full overflow-hidden ring-2 ring-white/40 shadow-lg will-change-transform"
         aria-hidden="true"
       >
         <Image src="/images/detail-glass-contours.jpg" alt="" fill sizes="80px" className="object-cover" />
       </div>
       <div
-        className="hidden md:block absolute top-12 right-14 w-16 h-16 rounded-full overflow-hidden ring-2 ring-white/40 shadow-lg"
+        className="medallion-float hidden md:block absolute top-12 right-14 w-16 h-16 rounded-full overflow-hidden ring-2 ring-white/40 shadow-lg will-change-transform"
         aria-hidden="true"
       >
         <Image src="/images/case-ntt-volcano.jpg" alt="" fill sizes="64px" className="object-cover" />
       </div>
       <div
-        className="hidden md:block absolute bottom-12 right-12 w-20 h-20 rounded-full overflow-hidden ring-2 ring-white/40 shadow-lg"
+        className="medallion-float hidden md:block absolute bottom-12 right-12 w-20 h-20 rounded-full overflow-hidden ring-2 ring-white/40 shadow-lg will-change-transform"
         aria-hidden="true"
       >
         <Image src="/images/detail-globe-glow.jpg" alt="" fill sizes="80px" className="object-cover" />
       </div>
 
-      <div className="relative z-10 max-w-2xl mx-auto space-y-5">
+      <ScrollReveal className="relative z-10 max-w-2xl mx-auto space-y-5" y={20}>
         <p className="font-mono text-xs uppercase tracking-widest text-[#fde047]">
           {eyebrow}
         </p>
@@ -83,13 +122,13 @@ export function ImpactCounterBanner({
 
         <div className="pt-6 border-t border-white/15">
           <p className="font-display font-extrabold tabular-nums tracking-tight text-5xl sm:text-6xl lg:text-7xl text-white">
-            {metricValue}
+            <AnimatedCounter value={metricValue} />
           </p>
           <p className="mt-2 font-mono text-[11px] uppercase tracking-widest text-white/75">
             {metricCaption}
           </p>
         </div>
-      </div>
+      </ScrollReveal>
     </div>
   );
 }

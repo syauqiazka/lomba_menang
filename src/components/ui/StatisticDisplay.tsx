@@ -1,5 +1,6 @@
 import { HTMLAttributes } from "react";
 import { DataSourceIndicator } from "./DataSourceIndicator";
+import { AnimatedCounter } from "@/components/motion/AnimatedCounter";
 
 interface StatisticData {
   key: string;
@@ -72,7 +73,7 @@ export function StatisticDisplay({ data, variant = "default", className = "", ..
           </p>
           <div className="mb-3 flex items-baseline gap-2 flex-wrap">
             <span className="font-display font-bold tabular-nums tracking-tight text-4xl md:text-5xl text-primary">
-              {formattedValue}
+              <AnimatedCounter value={formattedValue} />
             </span>
             {unit && <span className="text-secondary-text text-sm font-medium">{unit}</span>}
           </div>
