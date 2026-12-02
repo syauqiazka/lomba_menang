@@ -6,11 +6,11 @@ import { CaseStudyDetailView } from "@/components/cases/CaseStudyDetailView";
 import { getCaseStudyDetail } from "@/lib/case-studies";
 
 export const metadata: Metadata = {
-  title: "Kasus Gempa Flores NTT Agustus 2026 | Transparansi Bantuan Bencana",
+  title: "Kasus Gempa Flores NTT Agustus 2026 | ResQMap",
   description:
     "Studi kasus gempabumi Flores NTT Agustus 2026 berbasis data resmi BNPB Geoportal: kerusakan rumah, pengungsi, status akses per kabupaten/kota, dan jejak sumber.",
   openGraph: {
-    title: "Kasus Gempa Flores NTT Agustus 2026 | Transparansi Bantuan Bencana",
+    title: "Kasus Gempa Flores NTT Agustus 2026 | ResQMap",
     description:
       "Studi kasus gempabumi Flores NTT Agustus 2026 berbasis data resmi BNPB Geoportal.",
     type: "website",

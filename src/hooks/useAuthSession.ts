@@ -1,12 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { UserRole } from "@/types/donation";
+import type { UserRole } from "@/types/auth";
 
 export interface ClientSessionUser {
   userId: string;
   displayName: string;
   role: UserRole;
+  emailVerified?: boolean;
+  emailMasked?: string;
 }
 
 export interface AuthSessionState {

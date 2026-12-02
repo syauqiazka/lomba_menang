@@ -6,9 +6,10 @@ import {
   getSessionFromRequest,
   SESSION_COOKIE_NAME,
   verifyPrivilegedAccessKey,
-} from '@/lib/donation-auth';
+} from '@/lib/session-auth';
 import {
   authenticateApplicantAccount,
+  getApplicantEmailVerificationStatus,
   registerApplicantAccount,
 } from '@/lib/user-auth-store';
 
@@ -23,16 +24,35 @@ const SessionCreateSchema = z.object({
 
 export async function GET(request: Request) {
   const session = getSessionFromRequest(request);
+  if (!session) {
+    return NextResponse.json(
+      {
+        authenticated: false,
+        user: null,
+      },
+      { status: 200, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  const applicantStatus =
+    session.role === 'APPLICANT'
+      ? await getApplicantEmailVerificationStatus(session.userId)
+      : null;
+
   return NextResponse.json(
     {
-      authenticated: Boolean(session),
-      user: session
-        ? {
-            userId: session.userId,
-            displayName: session.displayName,
-            role: session.role,
-          }
-        : null,
+      authenticated: true,
+      user: {
+        userId: session.userId,
+        displayName: session.displayName,
+        role: session.role,
+        ...(applicantStatus
+          ? {
+              emailVerified: applicantStatus.emailVerified,
+              ...(applicantStatus.emailMasked ? { emailMasked: applicantStatus.emailMasked } : {}),
+            }
+          : {}),
+      },
     },
     { status: 200, headers: { 'Cache-Control': 'no-store' } }
   );
@@ -173,6 +193,13 @@ export async function DELETE() {
     { status: 200, headers: { 'Cache-Control': 'no-store' } }
   );
   response.cookies.set(SESSION_COOKIE_NAME, '', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: 0,
+  });
+  response.cookies.set('bismillah_session', '', {
     httpOnly: true,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',

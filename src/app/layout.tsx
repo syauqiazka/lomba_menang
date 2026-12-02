@@ -26,24 +26,26 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Transparansi Bantuan Bencana Indonesia",
+  title: "ResQMap — Transparansi Kebencanaan, Kebutuhan & Bantuan Terkonfirmasi",
   description:
-    "Platform transparansi informasi bencana dan distribusi bantuan di Indonesia. Pantau lokasi bencana, status akses bantuan, dan sumber informasi resmi.",
-  metadataBase: new URL("https://bismillah-menang.vercel.app"),
+    "ResQMap adalah platform transparansi kebencanaan berbasis peta untuk melacak kejadian, kebutuhan masyarakat terdampak, bantuan terkonfirmasi diterima, dan status verifikasi resmi.",
+  metadataBase: new URL("https://lombamenang.vercel.app"),
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: "Transparansi Bantuan Bencana Indonesia",
-    description: "Platform transparansi informasi bencana dan distribusi bantuan di Indonesia.",
+    title: "ResQMap — Transparansi Kebencanaan & Bantuan Terkonfirmasi",
+    description:
+      "Lacak lokasi bencana, dampak wilayah, kebutuhan masyarakat, dan bantuan terkonfirmasi diterima secara transparan.",
     type: "website",
     locale: "id_ID",
-    siteName: "Transparansi Bantuan Bencana",
+    siteName: "ResQMap",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Transparansi Bantuan Bencana Indonesia",
-    description: "Platform transparansi informasi bencana dan distribusi bantuan di Indonesia.",
+    title: "ResQMap — Transparansi Kebencanaan & Bantuan Terkonfirmasi",
+    description:
+      "Lacak lokasi bencana, dampak wilayah, kebutuhan masyarakat, dan bantuan terkonfirmasi diterima secara transparan.",
   },
   robots: {
     index: true,

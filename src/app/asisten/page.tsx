@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/Badge";
 import { DisasterAssistantClient } from "@/components/agent/DisasterAssistantClient";
 
 export const metadata: Metadata = {
-  title: "Asisten AI Bencana | Transparansi Bantuan Bencana Indonesia",
+  title: "Asisten AI Bencana | ResQMap",
   description:
     "Tanya jawab data bencana terkini, tren wilayah, dan status akses bantuan menggunakan Google ADK dan dua server MCP Zero-Trust.",
 };
@@ -17,8 +17,8 @@ export default function AsistenPage() {
         eyebrow="Google ADK + Streamable HTTP MCP"
         title="Asisten Analis Bencana"
         description="Ajukan pertanyaan tentang kejadian bencana terbaru, perbandingan tren antarprovinsi, atau indeks bahaya inaRISK dengan data terverifikasi dari instansi resmi."
-        imageSrc="/images/editorial-obsidian-globe.jpg"
-        imageAlt="Meja obsidian dan bola dunia analisis AI"
+        imageSrc="/images/ops-command-desk.jpg"
+        imageAlt="Ruang kendali operasi dan pemantauan data AI"
         badges={
           <Badge variant="safe" size="sm">
             Read-Only · HMAC-SHA256

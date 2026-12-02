@@ -1,8 +1,8 @@
-# design.md
+# design.md — ResQMap Visual & Interaction System
 
 ## Document Status
 
-This is the visual and interaction system specification for the Indonesian disaster assistance transparency application. It must remain consistent with [`AGENTS.md`](AGENTS.md). Public-facing copy must be written in Indonesian.
+This is the visual and interaction system specification for **ResQMap** (*Transparency of Disaster Needs and Confirmed Assistance*). It must remain consistent with [`AGENTS.md`](AGENTS.md). Public-facing copy must be written in Indonesian.
 
 ## 1. Visual Identity
 
@@ -317,10 +317,11 @@ This is the visual and interaction system specification for the Indonesian disas
 - Disclaimer: platform is an information hub, not a direct provider.
 - Footer: simple.
 
-#### Layout
+### 3.8 Core ResQMap Transparency Routes (`/kejadian`, `/kejadian/[id]`, `/kebutuhan`, `/verifikasi`)
 
-- List of cards, each channel as a card.
-- Links open in new tab.
+- **Navigation flow:** `Peta (/peta)` → `Kejadian (/kejadian/[id])` → `Dampak Wilayah` → `Kebutuhan & Bantuan (/kebutuhan)` → `Verifikasi (/verifikasi)` → `Selisih Kebutuhan`.
+- **Freshness & Status Badges (7-state):** `LIVE`, `SNAPSHOT`, `STALE`, `UNAVAILABLE`, `UNVERIFIED`, `VERIFIED`, `REJECTED`. Empty regions display `"Belum ada data yang tersedia. Tidak adanya laporan bukan berarti wilayah aman."`
+- **No Donation UI:** Zero payment flows, fundraising campaign cards, or external fundraising directories anywhere in navigation or footer.
 
 ## 4. Components
 

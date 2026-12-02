@@ -4,9 +4,9 @@ import { MainLayout, PageHero } from "@/components/layout";
 import { LoginPageClient } from "@/components/auth/LoginPageClient";
 
 export const metadata: Metadata = {
-  title: "Masuk Akun & Portal Moderasi | Transparansi Bantuan Bencana",
+  title: "Masuk Akun & Portal Verifikator | ResQMap",
   description:
-    "Masuk sebagai pengguna/pelapor lapangan atau masuk ke portal moderator dan administrator.",
+    "Masuk sebagai pelapor/relawan lapangan atau masuk ke portal verifikator dan administrator ResQMap.",
 };
 
 export default function LoginPage() {
@@ -15,8 +15,8 @@ export default function LoginPage() {
       <PageHero
         compact
         eyebrow="Autentikasi & Kontrol Peran"
-        title="Masuk ke Bismillah Menang"
-        description="Untuk mengirim laporan komunitas atau mengajukan kampanye donasi eksternal, masuk terlebih dahulu agar riwayat verifikasi dan bukti privat terlindungi."
+        title="Masuk ke ResQMap"
+        description="Untuk melaporkan kondisi bencana, mencatat kebutuhan maupun bantuan terkonfirmasi, atau melakukan verifikasi, masuk terlebih dahulu agar riwayat bukti privat Anda terlindungi."
         imageSrc="/images/hero-indonesia-map.jpg"
         imageAlt="Peta topografi Indonesia"
       />

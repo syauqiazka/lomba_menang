@@ -219,8 +219,38 @@ export function DisasterMap({
   const [showWeatherRadar, setShowWeatherRadar] = useState(false);
   const [showNowcastPolygons, setShowNowcastPolygons] = useState(true);
   const [showCommunityLayer, setShowCommunityLayer] = useState(false);
+  const [showAidLayer, setShowAidLayer] = useState(false);
   const incidentsByIdRef = useRef<Map<string, DisasterIncidentDTO>>(new Map());
   const incidentPopupRef = useRef<maplibregl.Popup | null>(null);
+
+  useEffect(() => {
+    const mapInstance = mapRef.current;
+    if (!mapInstance || !mapLoaded) return;
+    const vis = showAidLayer ? 'visible' : 'none';
+    for (const lid of ['resqmap-aid-needs-points', 'resqmap-aid-deliveries-points']) {
+      if (mapInstance.getLayer(lid)) {
+        mapInstance.setLayoutProperty(lid, 'visibility', vis);
+      }
+    }
+    if (!showAidLayer) return;
+
+    let active = true;
+    fetch('/api/aid/map', { cache: 'no-store' })
+      .then((res) => (res.ok ? (res.json() as Promise<GeoJSON.FeatureCollection>) : null))
+      .then((geojson) => {
+        if (!active || !geojson) return;
+        const src = mapInstance.getSource('resqmap-aid') as maplibregl.GeoJSONSource | undefined;
+        if (src) {
+          src.setData(geojson);
+        }
+      })
+      .catch(() => {
+        // Non-blocking aid layer
+      });
+    return () => {
+      active = false;
+    };
+  }, [mapLoaded, showAidLayer]);
 
   useEffect(() => {
     const mapInstance = mapRef.current;
@@ -1299,6 +1329,102 @@ export function DisasterMap({
         );
       }
 
+      if (!mapInstance.getSource('resqmap-aid')) {
+        mapInstance.addSource('resqmap-aid', {
+          type: 'geojson',
+          data: { type: 'FeatureCollection', features: [] },
+        });
+        mapInstance.addLayer(
+          {
+            id: 'resqmap-aid-needs-points',
+            type: 'circle',
+            source: 'resqmap-aid',
+            filter: ['==', ['get', 'layerKind'], 'AID_NEED'],
+            layout: {
+              visibility: 'none',
+            },
+            paint: {
+              'circle-radius': 8,
+              'circle-color': '#d97706',
+              'circle-opacity': 0.88,
+              'circle-stroke-width': 2,
+              'circle-stroke-color': '#ffffff',
+            },
+          },
+          beforeLabelId
+        );
+        mapInstance.addLayer(
+          {
+            id: 'resqmap-aid-deliveries-points',
+            type: 'circle',
+            source: 'resqmap-aid',
+            filter: ['==', ['get', 'layerKind'], 'AID_DELIVERY'],
+            layout: {
+              visibility: 'none',
+            },
+            paint: {
+              'circle-radius': 8,
+              'circle-color': '#059669',
+              'circle-opacity': 0.88,
+              'circle-stroke-width': 2,
+              'circle-stroke-color': '#ffffff',
+            },
+          },
+          beforeLabelId
+        );
+
+        const handleAidMarkerClick = (e: maplibregl.MapLayerMouseEvent) => {
+          const feature = e.features?.[0];
+          if (!feature || feature.geometry.type !== 'Point') return;
+          const props = (feature.properties ?? {}) as Record<string, unknown>;
+          const [lng, lat] = (feature.geometry.coordinates as [number, number]) ?? [0, 0];
+
+          const container = document.createElement('div');
+          container.className = 'text-xs space-y-1 max-w-[230px] p-1';
+
+          const kindBadge = document.createElement('div');
+          kindBadge.className = 'font-mono text-[10px] uppercase tracking-wider font-semibold';
+          kindBadge.textContent =
+            props.layerKind === 'AID_DELIVERY'
+              ? 'Bantuan Terkonfirmasi Diterima'
+              : 'Kebutuhan Masyarakat Terverifikasi';
+          container.appendChild(kindBadge);
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'font-semibold text-sm';
+          titleEl.textContent = `${String(props.itemName ?? '')} — ${String(props.quantity ?? '')} ${String(props.unit ?? '')}`;
+          container.appendChild(titleEl);
+
+          const regionEl = document.createElement('div');
+          regionEl.textContent = String(props.regionName ?? '');
+          container.appendChild(regionEl);
+
+          if (typeof props.eventId === 'string' && props.eventId) {
+            const link = document.createElement('a');
+            link.href = `/kejadian/${encodeURIComponent(props.eventId)}`;
+            link.className = 'inline-block underline font-medium mt-1';
+            link.textContent = 'Buka Detail & Selisih Kejadian →';
+            container.appendChild(link);
+          }
+
+          incidentPopupRef.current?.remove();
+          incidentPopupRef.current = new maplibregl.Popup({ closeButton: true, maxWidth: '260px' })
+            .setLngLat([lng, lat])
+            .setDOMContent(container)
+            .addTo(mapInstance);
+        };
+
+        for (const lid of ['resqmap-aid-needs-points', 'resqmap-aid-deliveries-points']) {
+          mapInstance.on('click', lid, handleAidMarkerClick);
+          mapInstance.on('mouseenter', lid, () => {
+            mapInstance.getCanvas().style.cursor = 'pointer';
+          });
+          mapInstance.on('mouseleave', lid, () => {
+            mapInstance.getCanvas().style.cursor = '';
+          });
+        }
+      }
+
       setMapLoaded(true);
       const targetProv = activeProvinceRef.current || initialFilters?.provinceCode;
       if (targetProv) {
@@ -2136,6 +2262,21 @@ export function DisasterMap({
             >
               <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 border border-white" aria-hidden="true" />
               <span>Laporan Komunitas</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowAidLayer((prev) => !prev)}
+              aria-pressed={showAidLayer}
+              className={`min-h-[36px] px-3 py-1 rounded-full border text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
+                showAidLayer
+                  ? 'bg-emerald-700 text-white border-emerald-700'
+                  : 'bg-white border-border text-primary hover:bg-secondary-background'
+              }`}
+              title="Lapisan kebutuhan terverifikasi (oranye) dan bantuan terkonfirmasi diterima (hijau)"
+            >
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 border border-white" aria-hidden="true" />
+              <span>Kebutuhan &amp; Bantuan</span>
             </button>
           </div>
 

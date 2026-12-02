@@ -24,8 +24,8 @@ export default async function CommunityReportDetailPage({
         eyebrow="Verifikasi Klaim Komunitas"
         title="Detail Laporan Komunitas"
         description="Rincian klaim terverifikasi, bukti publik, linimasa moderasi manusia, serta mekanisme pelaporan atau banding."
-        imageSrc="/images/case-ntt-volcano.jpg"
-        imageAlt="Latar topografi wilayah komunitas"
+        imageSrc="/images/community-field-report.jpg"
+        imageAlt="Dokumentasi peninjauan lapangan komunitas"
         actions={
           <Link
             href="/community"

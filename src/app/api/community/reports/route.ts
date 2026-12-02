@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/donation-auth';
+import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/session-auth';
 import {
   hydrateCommunityStoreFromDb,
-  listCommunityReportsForUser,
-  listPublicCommunityReports,
   persistCommunityStateToDb,
+  queryPublicCommunityReportsPaginated,
+  queryUserCommunityReportsPaginated,
   submitCommunityReport,
 } from '@/lib/community-store';
 import type { CommunityReportCategory } from '@/types/community';
@@ -44,9 +44,12 @@ const SubmitCommunityReportSchema = z.object({
 });
 
 export async function GET(request: Request) {
-  await hydrateCommunityStoreFromDb();
   const { searchParams } = new URL(request.url);
   const scope = searchParams.get('scope')?.trim();
+  const rawPage = Number.parseInt(searchParams.get('page') ?? '1', 10);
+  const rawLimit = Number.parseInt(searchParams.get('limit') ?? '20', 10);
+  const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+  const limit = Math.min(50, Number.isFinite(rawLimit) && rawLimit > 0 ? rawLimit : 20);
 
   if (scope === 'mine') {
     const session = getSessionFromRequest(request);
@@ -57,26 +60,32 @@ export async function GET(request: Request) {
         { status: auth.status, headers: { 'Cache-Control': 'no-store' } }
       );
     }
-    const reports = listCommunityReportsForUser(auth.session.userId);
+    const result = await queryUserCommunityReportsPaginated(auth.session.userId, { page, limit });
     return NextResponse.json(
-      { reports },
+      {
+        reports: result.items,
+        pagination: result.pagination,
+      },
       { status: 200, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 
   const rawCategory = searchParams.get('category')?.trim() as CommunityReportCategory | undefined;
   const provinceCode = searchParams.get('province')?.trim() || undefined;
-  const reports = listPublicCommunityReports({
+  const result = await queryPublicCommunityReportsPaginated({
     category: rawCategory && VALID_CATEGORIES.has(rawCategory) ? rawCategory : undefined,
     provinceCode,
+    page,
+    limit,
   });
 
   return NextResponse.json(
     {
       updatedAt: new Date().toISOString(),
       sourcePolicy: 'COMMUNITY_SEPARATE_FROM_OFFICIAL_DATA',
-      totalCount: reports.length,
-      reports,
+      totalCount: result.pagination.totalCount,
+      pagination: result.pagination,
+      reports: result.items,
     },
     { status: 200, headers: { 'Cache-Control': 'no-store' } }
   );

@@ -7,20 +7,20 @@ import gsap from "gsap";
 const NAV_EVENT = "bismillah-nav-start";
 
 const ROUTE_LABELS: Array<{ prefix: string; label: string }> = [
-  { prefix: "/peta", label: "Peta Nasional Live" },
+  { prefix: "/peta", label: "Peta Kebencanaan ResQMap" },
+  { prefix: "/kejadian", label: "Detail Kejadian & Dampak" },
+  { prefix: "/kebutuhan", label: "Kebutuhan & Bantuan Terkonfirmasi" },
+  { prefix: "/verifikasi", label: "Panel Verifikator Bantuan" },
   { prefix: "/tren", label: "Tren Bencana 38 Provinsi" },
   { prefix: "/asisten", label: "Asisten Analis AI" },
   { prefix: "/community/create", label: "Kirim Laporan Komunitas" },
   { prefix: "/community/guidelines", label: "Pedoman Komunitas" },
   { prefix: "/community/moderation", label: "Panel Moderasi Komunitas" },
-  { prefix: "/community", label: "Komunitas Terverifikasi" },
-  { prefix: "/bantuan/ajukan-kampanye", label: "Ajukan Kampanye" },
-  { prefix: "/bantuan/donasi", label: "Direktori Donasi Eksternal" },
-  { prefix: "/bantu", label: "Saluran Bantuan Resmi" },
+  { prefix: "/community", label: "Laporan Komunitas" },
+  { prefix: "/bantu", label: "Saluran Resmi Pemerintah" },
   { prefix: "/kasus", label: "Studi Kasus Bencana" },
   { prefix: "/metodologi", label: "Metodologi" },
   { prefix: "/sumber", label: "Sumber Data Resmi" },
-  { prefix: "/moderasi", label: "Panel Moderasi" },
   { prefix: "/login", label: "Masuk Akun" },
   { prefix: "/akun", label: "Dasbor Akun" },
 ];

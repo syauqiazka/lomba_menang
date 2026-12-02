@@ -4,29 +4,88 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import type { CommunityReportRecord } from "@/types/community";
-import type { FundraisingCampaignApplicationRecord } from "@/types/donation";
 
 export function UserDashboardClient() {
-  const { loading, authenticated, user, logout } = useAuthSession();
+  const { loading, authenticated, user, refresh, logout } = useAuthSession();
   const [myReports, setMyReports] = useState<CommunityReportRecord[]>([]);
-  const [myApps, setMyApps] = useState<FundraisingCampaignApplicationRecord[]>([]);
+  const [otpRequested, setOtpRequested] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [verifySubmitting, setVerifySubmitting] = useState(false);
+  const [verifyMessage, setVerifyMessage] = useState<string | null>(null);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
+
+  async function handleRequestVerificationOtp() {
+    if (verifySubmitting) return;
+    setVerifySubmitting(true);
+    setVerifyError(null);
+    setVerifyMessage(null);
+    try {
+      const res = await fetch("/api/auth/verify-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "request" }),
+      });
+      const data = (await res.json()) as {
+        message?: string;
+        emailMasked?: string;
+        error?: { message?: string };
+      };
+      if (!res.ok) {
+        setVerifyError(data.error?.message ?? "Gagal mengirim kode verifikasi email.");
+        return;
+      }
+      setOtpRequested(true);
+      setVerifyMessage(
+        data.message ??
+          `Kode OTP 6 digit telah dikirim${data.emailMasked ? ` ke ${data.emailMasked}` : ""}.`,
+      );
+    } catch {
+      setVerifyError("Koneksi gagal saat meminta kode verifikasi email.");
+    } finally {
+      setVerifySubmitting(false);
+    }
+  }
+
+  async function handleConfirmVerificationOtp() {
+    if (verifySubmitting) return;
+    setVerifySubmitting(true);
+    setVerifyError(null);
+    setVerifyMessage(null);
+    try {
+      const res = await fetch("/api/auth/verify-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "confirm", code: otpCode.trim() }),
+      });
+      const data = (await res.json()) as {
+        message?: string;
+        error?: { message?: string };
+      };
+      if (!res.ok) {
+        setVerifyError(data.error?.message ?? "Kode verifikasi email tidak valid.");
+        return;
+      }
+      setOtpCode("");
+      setOtpRequested(false);
+      setVerifyMessage(data.message ?? "Email akun Anda berhasil diverifikasi.");
+      await refresh();
+    } catch {
+      setVerifyError("Koneksi gagal saat memverifikasi kode email.");
+    } finally {
+      setVerifySubmitting(false);
+    }
+  }
 
   useEffect(() => {
     if (!authenticated) return;
     let active = true;
 
-    Promise.all([
-      fetch("/api/community/reports?scope=mine", { cache: "no-store" }).then((r) =>
-        r.ok ? (r.json() as Promise<{ reports?: CommunityReportRecord[] }>) : null
-      ),
-      fetch("/api/donations/applications", { cache: "no-store" }).then((r) =>
-        r.ok ? (r.json() as Promise<{ applications?: FundraisingCampaignApplicationRecord[] }>) : null
-      ),
-    ]).then(([repData, appData]) => {
-      if (!active) return;
-      if (repData) setMyReports(repData.reports ?? []);
-      if (appData) setMyApps(appData.applications ?? []);
-    });
+    fetch("/api/community/reports?scope=mine", { cache: "no-store" })
+      .then((r) => (r.ok ? (r.json() as Promise<{ reports?: CommunityReportRecord[] }>) : null))
+      .then((repData) => {
+        if (!active) return;
+        if (repData) setMyReports(repData.reports ?? []);
+      });
 
     return () => {
       active = false;
@@ -83,15 +142,76 @@ export function UserDashboardClient() {
               {user.role === "APPLICANT" ? "PENGGUNA BIASA" : user.role}
             </span>
             <span className="font-mono text-xs text-secondary-text">ID: {user.userId}</span>
+            {user.role === "APPLICANT" && (
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-xs font-medium border ${
+                  user.emailVerified
+                    ? "bg-emerald-50 text-emerald-900 border-emerald-200"
+                    : "bg-amber-50 text-amber-900 border-amber-200"
+                }`}
+              >
+                {user.emailVerified ? "✓ Email Terverifikasi" : "Email Belum Terverifikasi"}
+              </span>
+            )}
           </div>
           <h2 className="font-display text-2xl font-bold text-primary">
             Halo, {user.displayName}
           </h2>
           <p className="text-xs text-secondary-text">
             {isStaff
-              ? "Anda masuk dengan hak akses petugas moderasi. Gunakan panel moderasi untuk meninjau laporan warga dan pengajuan donasi."
-              : "Tampilan pengguna biasa: Anda dapat membuat laporan lapangan, mengajukan kampanye donasi eksternal, dan memantau status pengajuan Anda."}
+              ? "Anda masuk dengan hak akses petugas verifikasi. Gunakan panel verifikasi untuk meninjau kebutuhan, bantuan terkonfirmasi, dan laporan lapangan warga."
+              : "Tampilan pelapor: Anda dapat melaporkan kondisi lapangan, mencatat kebutuhan atau penyaluran bantuan terkonfirmasi, dan memantau status verifikasi."}
           </p>
+          {user.role === "APPLICANT" && !user.emailVerified && (
+            <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50/70 p-3 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-amber-950">
+                  Verifikasi email akun Anda{user.emailMasked ? ` (${user.emailMasked})` : ""} untuk
+                  meningkatkan kredibilitas laporan dan memudahkan pemulihan kata sandi.
+                </p>
+                <button
+                  type="button"
+                  disabled={verifySubmitting}
+                  onClick={() => void handleRequestVerificationOtp()}
+                  className="min-h-[36px] rounded-full bg-amber-900 px-3 py-1 text-xs font-medium text-white hover:bg-amber-800 disabled:opacity-40 cursor-pointer"
+                >
+                  {verifySubmitting ? "Memproses..." : otpRequested ? "Kirim Ulang OTP" : "Kirim Kode Verifikasi"}
+                </button>
+              </div>
+              {otpRequested && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                    placeholder="Kode OTP 6 digit"
+                    aria-label="Kode OTP verifikasi email"
+                    className="min-h-[40px] w-40 rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-mono text-sm tracking-widest"
+                  />
+                  <button
+                    type="button"
+                    disabled={verifySubmitting || otpCode.length !== 6}
+                    onClick={() => void handleConfirmVerificationOtp()}
+                    className="min-h-[40px] rounded-lg bg-primary px-3.5 py-1.5 text-xs font-medium text-white hover:bg-accent disabled:opacity-40 cursor-pointer"
+                  >
+                    Konfirmasi OTP
+                  </button>
+                </div>
+              )}
+              {verifyError && (
+                <p role="alert" className="text-xs text-red-900">
+                  {verifyError}
+                </p>
+              )}
+            </div>
+          )}
+          {verifyMessage && (
+            <p role="status" className="text-xs text-emerald-900 font-medium">
+              {verifyMessage}
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap gap-2.5 flex-shrink-0">
           <Link
@@ -101,17 +221,17 @@ export function UserDashboardClient() {
             + Buat Laporan Komunitas
           </Link>
           <Link
-            href="/bantuan/ajukan-kampanye"
+            href="/kebutuhan"
             className="min-h-[44px] inline-flex items-center rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-primary"
           >
-            + Ajukan Kampanye Donasi
+            + Catat Kebutuhan / Bantuan
           </Link>
           {isStaff && (
             <Link
-              href="/community/moderation"
+              href="/verifikasi"
               className="min-h-[44px] inline-flex items-center rounded-lg border border-indigo-300 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-950"
             >
-              Buka Panel Moderasi →
+              Buka Panel Verifikasi →
             </Link>
           )}
           <button
@@ -167,40 +287,20 @@ export function UserDashboardClient() {
         )}
       </section>
 
-      {/* My Donation Campaign Applications */}
-      <section className="rounded-xl border border-border bg-white p-6 space-y-4">
+      {/* Transparansi Kebutuhan & Bantuan */}
+      <section className="rounded-xl border border-border bg-white p-6 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-display text-xl font-semibold text-primary">
-            Pengajuan Kampanye Donasi Saya ({myApps.length})
+            Pelacakan Kebutuhan &amp; Bantuan Terkonfirmasi
           </h3>
-          <Link href="/bantuan/ajukan-kampanye" className="text-xs underline text-primary">
-            Ajukan Kampanye →
+          <Link href="/kebutuhan" className="text-xs underline text-primary">
+            Buka Panel Kebutuhan →
           </Link>
         </div>
-        {myApps.length === 0 ? (
-          <p className="text-sm text-secondary-text">
-            Anda belum memiliki pengajuan kampanye donasi eksternal.
-          </p>
-        ) : (
-          <div className="space-y-2.5">
-            {myApps.map((app) => (
-              <div
-                key={app.id}
-                className="rounded-lg border border-border bg-[#faf9f5] p-4 flex flex-wrap items-center justify-between gap-3 text-xs"
-              >
-                <div>
-                  <div className="font-semibold text-primary text-sm">{app.title}</div>
-                  <div className="text-secondary-text mt-0.5">
-                    {app.applicantType} · {new Date(app.createdAt).toLocaleString("id-ID")}
-                  </div>
-                </div>
-                <span className="rounded-full border border-border bg-white px-2.5 py-0.5 font-mono">
-                  {app.applicationStatus}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
+        <p className="text-sm text-secondary-text">
+          Seluruh kebutuhan warga terdampak dan bantuan yang terkonfirmasi diterima wajib melalui
+          verifikasi bukti pendukung oleh petugas ResQMap sebelum masuk ke perhitungan selisih kebutuhan.
+        </p>
       </section>
     </div>
   );

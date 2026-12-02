@@ -6,9 +6,9 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/moderasi", "/community/moderation", "/akun", "/login"],
+        disallow: ["/api/", "/verifikasi", "/community/moderation", "/akun", "/login"],
       },
     ],
-    sitemap: "https://bismillah-menang.vercel.app/sitemap.xml",
+    sitemap: "https://lombamenang.vercel.app/sitemap.xml",
   };
 }

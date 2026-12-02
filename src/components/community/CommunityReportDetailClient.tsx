@@ -160,7 +160,7 @@ export function CommunityReportDetailClient({ reportId }: { reportId: string }) 
             <ShareSummaryButton
               title={report.title}
               summary={`${report.generalLocation} — ${report.description}`}
-              attribution="Laporan Komunitas Terverifikasi (Bukan pernyataan resmi pemerintah) — Bismillah Menang"
+              attribution="Laporan Komunitas Terverifikasi (Bukan pernyataan resmi pemerintah) — ResQMap"
               path={`/community/${report.id}`}
             />
           </div>

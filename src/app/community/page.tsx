@@ -5,7 +5,7 @@ import { LinkButton } from "@/components/ui/Button";
 import { CommunityFeedClient } from "@/components/community/CommunityFeedClient";
 
 export const metadata: Metadata = {
-  title: "Umpan Laporan Komunitas | Transparansi Bantuan Bencana",
+  title: "Umpan Laporan Komunitas | ResQMap",
   description:
     "Laporan lapangan warga yang telah melalui pemeriksaan keamanan otomatis dan moderasi manusia — terpisah dari statistik resmi instansi.",
 };
@@ -17,8 +17,8 @@ export default function CommunityPage() {
         eyebrow="Community Trust & Safety"
         title="Laporan Lapangan Komunitas"
         description="Informasi kondisi lapangan, akses jalan, dan kebutuhan warga yang dimoderasi secara transparan dengan rincian verifikasi per klaim."
-        imageSrc="/images/case-ntt-volcano.jpg"
-        imageAlt="Topografi wilayah Indonesia bagian timur"
+        imageSrc="/images/community-field-report.jpg"
+        imageAlt="Koordinasi pelaporan lapangan warga dan petugas banjir"
         actions={
           <LinkButton variant="inverted" size="sm" href="/community/guidelines">
             Pedoman Komunitas →

@@ -7,11 +7,11 @@ import { TrendsDashboard } from "@/components/trends/TrendsDashboard";
 import { getDisasterTrends } from "@/lib/trends-data";
 
 export const metadata: Metadata = {
-  title: "Tren Bencana Nasional | Transparansi Bantuan Bencana",
+  title: "Tren Bencana Nasional | ResQMap",
   description:
     "Analisis tren kejadian bencana harian lintas wilayah Indonesia (banjir, gempabumi, longsor, cuaca ekstrem, gunung api, dan karhutla) beserta perbandingan mingguan, tahunan, dan rapor 38 provinsi.",
   openGraph: {
-    title: "Tren Bencana Nasional | Transparansi Bantuan Bencana",
+    title: "Tren Bencana Nasional | ResQMap",
     description:
       "Grafik kejadian bencana per hari, perbandingan dengan periode sebelumnya, dan rapor 38 provinsi Indonesia.",
     type: "website",
@@ -46,8 +46,8 @@ export default function TrendsPage() {
         eyebrow="Analitik & Rapor 38 Provinsi"
         title="Tren Bencana Nasional"
         description="Grafik kejadian bencana harian lintas wilayah Indonesia, perbandingan terhadap minggu dan tahun sebelumnya, serta rapor tren 38 provinsi."
-        imageSrc="/images/editorial-topo-glass.jpg"
-        imageAlt="Lapisan kaca topografi analisis tren bencana"
+        imageSrc="/images/karhutla-forest-haze.jpg"
+        imageAlt="Pemantauan kanopi hutan dan sungai Kalimantan"
         actions={
           <LinkButton variant="inverted" size="md" href="/peta">
             Buka Peta Interaktif →

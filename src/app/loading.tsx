@@ -8,7 +8,7 @@ export default function Loading() {
       <div className="w-full max-w-sm rounded-3xl border border-sky-200/20 bg-[#092230]/75 backdrop-blur-xl p-6 text-center space-y-4 shadow-[0_24px_60px_rgba(7,25,36,0.45)]">
         <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 font-mono text-[11px] uppercase tracking-wider text-sky-100">
           <span className="h-2 w-2 rounded-full bg-[#f5b731] animate-pulse" aria-hidden="true" />
-          Transparansi Bantuan Bencana
+          ResQMap — Indonesia
         </div>
 
         <p className="font-display font-semibold text-lg text-white">

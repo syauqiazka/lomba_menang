@@ -6,7 +6,7 @@ import { GET, POST, DELETE } from '@/app/api/auth/session/route';
 function extractCookiePair(setCookieHeader: string | null): string {
   expect(setCookieHeader).toBeTruthy();
   const firstSegment = (setCookieHeader ?? '').split(';')[0] ?? '';
-  expect(firstSegment).toContain('bismillah_session=');
+  expect(firstSegment).toContain('resqmap_session=');
   return firstSegment;
 }
 

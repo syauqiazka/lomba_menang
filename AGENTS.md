@@ -2,13 +2,13 @@
 
 ## Document Status
 
-This is the primary engineering instruction for the Indonesian disaster assistance transparency application. Read it before changing code, data, schema, dependencies, deployment settings, or public-facing content. The visual and interaction system is defined in [`design.md`](design.md); both documents are complementary and must be kept consistent.
+This is the primary engineering instruction for **ResQMap — Transparency of Disaster Needs and Confirmed Assistance**. Read it before changing code, data, schema, dependencies, deployment settings, or public-facing content. The visual and interaction system is defined in [`design.md`](design.md); both documents are complementary and must be kept consistent.
 
 Public-facing copy must be written in Indonesian. This document and `design.md` are written in English so that development agents have an unambiguous shared reference.
 
 ## 1. Project Identity and Mission
 
-This project is a public-facing transparency platform for disaster information in Indonesia. It helps people understand where disasters occur, which communities are reported to face difficulty accessing assistance, what evidence supports each claim, and where legitimate official assistance channels can be found.
+**ResQMap** is a public-facing map-based disaster transparency platform for Indonesia. It helps citizens, responders, researchers, and judges answer six concrete questions: where a disaster occurred, its documented impact, what affected communities need, how much assistance has actually been confirmed as received, what remaining need gap exists, and what verification status supports each record.
 
 The product serves the general public, journalists, researchers, volunteers, policymakers, and competition judges. It will include national disaster context, an interactive map, a detailed August 2026 Flores, NTT earthquake case study, environmental-disaster context, a methodology page, a source registry, and official assistance links.
 
@@ -143,13 +143,15 @@ The supplied model contract is the minimum domain foundation and must be preserv
 - `EventImpact`: the relationship between an event and an affected region, including only sourced and appropriately qualified impact information.
 - `Stat`: a displayed statistic linked to a `Source`, with value/label/unit, as-of date, and relevant event or region relationship.
 
-### 4.2 Optional models
+### 4.2 ResQMap Core Needs, Assistance & Community Models
 
-- `CommunityPost`
-- `ModerationEvent`
-- `Flag`
+Beyond `Source`, `Region`, `DisasterEvent`, `EventImpact`, and `Stat`, the production schema includes:
 
-Optional community functionality is deferred until after MVP. If it is later approved, model moderation history as append-only audit evidence rather than a destructive status overwrite.
+- `AidNeed` & `AidDelivery`: structured affected-community needs and delivered/confirmed assistance linked to `DisasterEvent` and `Region`, separating `PLEDGED` / `IN_TRANSIT` from `CONFIRMED_RECEIVED` and isolating `isSimulation` demo records.
+- `AidEvidence` & `PrivateFileBlob`: evidence attachments with server-side magic-byte checks, EXIF/GPS stripping, and privacy isolation (`PUBLIC_REDACTED` vs `RESTRICTED_VERIFIER`).
+- `AidVerificationRecord`: append-only verification audit trail preventing self-approval (`SELF_APPROVAL_FORBIDDEN`).
+- `CommunityReport`, `CommunitySafetyCheck`, `CommunityReportClaim`, `CommunityEvidence`, `CommunityModerationEvent`, `CommunityAbuseReport`, `CommunityAppeal`, `CommunityAccountEnforcement`: pre-moderated field reporting subsystem enforcing UU No. 27/2022 privacy rules and prohibiting fundraising solicitation.
+- `UserAccount` & `AuthToken`: scrypt-hashed accounts with email verification OTP and password reset tokens.
 
 ### 4.3 Region identity
 

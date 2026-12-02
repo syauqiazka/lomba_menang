@@ -85,7 +85,7 @@ export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail 
               <ShareSummaryButton
                 title={caseStudy.title}
                 summary={caseStudy.description}
-                attribution="Dossier Studi Kasus Berbasis Sumber Resmi — Bismillah Menang"
+                attribution="Dossier Studi Kasus Berbasis Sumber Resmi — ResQMap"
                 path={`/kasus/${caseStudy.slug}`}
                 variant="dark"
               />

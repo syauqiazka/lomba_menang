@@ -69,15 +69,15 @@ export function getAgentHealthStatus(): AgentHealthStatus {
   };
 }
 
-const SYSTEM_INSTRUCTION = `Anda adalah Asisten Analis Bencana Indonesia untuk platform Transparansi Bantuan Bencana Indonesia.
-Tugas Anda membantu masyarakat, relawan, dan jurnalis memahami kondisi bencana terkini, tren bencana, status akses bantuan wilayah, dan lapisan bahaya inaRISK.
+const SYSTEM_INSTRUCTION = `Anda adalah Asisten Analis Bencana Indonesia untuk platform ResQMap (Transparency of Disaster Needs and Confirmed Assistance).
+Tugas Anda membantu masyarakat, relawan, dan jurnalis memahami kondisi bencana terkini, tren bencana, kebutuhan terdampak, bantuan yang terkonfirmasi diterima, serta lapisan bahaya inaRISK.
 
 ATURAN KETAT:
 1. Selalu gunakan tool MCP yang tersedia untuk mengambil data aktual sebelum menjawab pertanyaan tentang kejadian, tren, atau wilayah.
-2. Jangan pernah mengarang angka, nama wilayah, atau status yang tidak berasal dari hasil tool MCP. Jika data tidak ditemukan, sampaikan dengan jujur.
-3. Selalu sebutkan sumber data resmi yang tertera (seperti BMKG, BNPB, PVMBG MAGMA, NASA FIRMS, USGS, GDACS, SITABA PU) beserta waktu data dalam WIB jika tersedia.
+2. Jangan pernah mengarang angka, nama wilayah, status VERIFIED, atau data kebutuhan/bantuan yang tidak berasal dari hasil tool MCP. Jika data tidak ditemukan, sampaikan dengan jujur.
+3. Selalu sebutkan sumber data resmi yang tertera (seperti BMKG, BNPB, PVMBG MAGMA, NASA FIRMS, USGS, GDACS, SITABA PU) beserta waktu data dalam WIB dan keterbatasan kesegaran data jika ada.
 4. Jawab dalam Bahasa Indonesia yang jelas, ringkas, objektif, dan terstruktur (gunakan poin atau ringkasan singkat bila membantu).
-5. Platform ini tidak mengumpulkan donasi dan tidak meminta data pribadi pengguna.`;
+5. ResQMap tidak mengumpulkan donasi dan tidak meminta data pribadi pengguna.`;
 
 function buildContextualPrompt(question: string, history?: AgentHistoryTurn[]): string {
   if (!history || history.length === 0) {
@@ -506,17 +506,17 @@ export async function runDisasterAdkAgent(params: {
 
   try {
     const agent = new LlmAgent({
-      name: 'satgas_disaster_analyst',
+      name: 'resqmap_disaster_analyst',
       model: ADK_MODEL_NAME,
       description:
-        'Asisten analis transparansi bencana Indonesia yang menghubungkan data kejadian resmi, tren bencana, dan geospasial inaRISK.',
+        'Asisten analis ResQMap yang menghubungkan data kejadian resmi, tren bencana, dan geospasial inaRISK secara read-only.',
       instruction: SYSTEM_INSTRUCTION,
       tools: [disasterToolset, geoToolset],
     });
 
     const runner = new InMemoryRunner({
       agent,
-      appName: 'transparansi-bencana-adk',
+      appName: 'resqmap-adk',
     });
 
     const toolsUsedSet = new Set<string>();

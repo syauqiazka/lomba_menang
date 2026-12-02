@@ -26,10 +26,10 @@ export async function generateMetadata({ params }: CasePageProps): Promise<Metad
   }
 
   return {
-    title: `${meta.title} | Transparansi Bantuan Bencana`,
+    title: `${meta.title} | ResQMap`,
     description: meta.description,
     openGraph: {
-      title: `${meta.title} | Transparansi Bantuan Bencana`,
+      title: `${meta.title} | ResQMap`,
       description: meta.description,
       type: "website",
       locale: "id_ID",

@@ -4,9 +4,9 @@ import { MainLayout, PageHero } from "@/components/layout";
 import { UserDashboardClient } from "@/components/auth/UserDashboardClient";
 
 export const metadata: Metadata = {
-  title: "Dasbor Akun Pengguna | Transparansi Bantuan Bencana",
+  title: "Dasbor Akun Pelapor | ResQMap",
   description:
-    "Pantau status laporan komunitas dan pengajuan kampanye donasi eksternal Anda secara privat.",
+    "Pantau status verifikasi laporan komunitas, catatan kebutuhan, dan bantuan terkonfirmasi Anda di ResQMap.",
 };
 
 export default function AkunPage() {
@@ -15,10 +15,10 @@ export default function AkunPage() {
       <PageHero
         compact
         eyebrow="Area Akun Terautentikasi"
-        title="Dasbor Pengguna & Status Pengajuan"
-        description="Pantau seluruh status verifikasi laporan lapangan dan pengajuan kampanye donasi eksternal milik akun Anda secara privat."
-        imageSrc="/images/detail-glass-contours.jpg"
-        imageAlt="Latar kaca topografi dasbor akun"
+        title="Dasbor Pelapor & Status Verifikasi"
+        description="Pantau seluruh status verifikasi laporan lapangan, kebutuhan masyarakat, dan penyaluran bantuan terkonfirmasi milik akun Anda."
+        imageSrc="/images/verification-desk-audit.jpg"
+        imageAlt="Peta dan perangkat verifikasi dasbor akun"
       />
       <div className="container-main py-8 md:py-12">
         <div className="max-w-5xl mx-auto">

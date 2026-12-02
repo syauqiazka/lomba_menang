@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { RegionDetailDTO } from '@/types/map';
+import { NO_DATA_NOTICE_ID } from '@/lib/data-quality';
 import { StatusBadge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { CASE_STUDY_BY_PROVINCE, getStatusLabel, formatNumber, formatDate } from '@/lib/map-utils';
@@ -75,7 +76,9 @@ export function RegionPanel({ region, onClose, loading }: RegionPanelProps) {
           <div className="flex items-center gap-2 flex-wrap">
             <StatusBadge status={statusLabel} />
             {region.status === undefined && (
-              <span className="text-sm text-secondary-text">Belum ada laporan bencana untuk wilayah ini</span>
+              <span className="text-xs text-secondary-text leading-snug">
+                {NO_DATA_NOTICE_ID}
+              </span>
             )}
           </div>
 
@@ -192,11 +195,19 @@ export function RegionPanel({ region, onClose, loading }: RegionPanelProps) {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
               <p className="text-sm">
-                Belum ada data statistik atau riwayat kejadian bencana yang terhubung di database untuk wilayah ini.
+                {NO_DATA_NOTICE_ID}
               </p>
-              <Link href="/sumber" className="text-xs text-primary underline inline-block mt-2">
-                Lihat Registri Sumber →
-              </Link>
+              <div className="flex flex-wrap items-center justify-center gap-3 mt-2 text-xs">
+                <Link href="/kejadian" className="text-primary underline">
+                  Daftar Kejadian →
+                </Link>
+                <Link href="/kebutuhan" className="text-primary underline">
+                  Kebutuhan &amp; Bantuan →
+                </Link>
+                <Link href="/sumber" className="text-primary underline">
+                  Registri Sumber →
+                </Link>
+              </div>
             </div>
           )}
         </div>

@@ -7,11 +7,11 @@ import { FaqAccordion } from "@/components/ui/FaqAccordion";
 import { ImpactCounterBanner } from "@/components/ui/ImpactCounterBanner";
 
 export const metadata: Metadata = {
-  title: "Saluran Bantuan Resmi | Transparansi Bantuan Bencana",
+  title: "Saluran Resmi & Nomor Darurat | ResQMap",
   description:
-    "Daftar saluran bantuan resmi terverifikasi: BNPB, Basarnas, PMI, Baznas, Kemensos, dan BMKG InaTEWS. Platform ini tidak mengumpulkan donasi.",
+    "Daftar saluran resmi pemerintah dan lembaga kemanusiaan terverifikasi: BNPB, Basarnas, PMI, Baznas, Kemensos, dan BMKG InaTEWS. ResQMap tidak mengumpulkan donasi.",
   openGraph: {
-    title: "Saluran Bantuan Resmi | Transparansi Bantuan Bencana",
+    title: "Saluran Resmi & Nomor Darurat | ResQMap",
     description:
       "Tautan ke saluran bantuan resmi terverifikasi: BNPB, Basarnas, PMI, Baznas, Kemensos, dan BMKG.",
     type: "website",
@@ -149,9 +149,9 @@ const BANTU_FAQS = [
       "Untuk operasi pencarian dan penyelamatan nyawa segera hubungi Basarnas di 115. Untuk koordinasi posko, laporan daerah terisolir, atau informasi BPBD hubungi BNPB/Pusdalops di 117.",
   },
   {
-    question: "Bagaimana membedakan saluran bantuan resmi dengan penggalangan dana palsu?",
+    question: "Bagaimana ResQMap memastikan transparansi kebutuhan dan bantuan tanpa membuka penggalangan dana?",
     answer:
-      "Selalu pastikan alamat domain resmi instansi (.go.id atau .or.id) atau cek status kampanye di Direktori Donasi Eksternal Bismillah Menang yang telah melewati audit izin PUB serta identitas penanggung jawab.",
+      "ResQMap hanya melacak kebutuhan masyarakat dan penyaluran bantuan yang benar-benar terkonfirmasi diterima dengan verifikasi bukti. Kami tidak menerima donasi, tidak memproses pembayaran, dan merujuk koordinasi resmi langsung ke BNPB, BPBD, PMI, atau Basarnas.",
   },
   {
     question: "Apakah saya boleh langsung mengirim logistik barang ke posko tanpa koordinasi?",
@@ -167,31 +167,31 @@ export default function HelpPage() {
         eyebrow="Kanal Resmi & Nomor Darurat 24 Jam"
         title="Saluran Bantuan Resmi"
         description="Daftar instansi pemerintah, layanan SAR, dan organisasi kemanusiaan resmi di Indonesia. Seluruh tautan mengarah langsung ke kanal terverifikasi masing-masing instansi."
-        imageSrc="/images/editorial-topo-glass.jpg"
-        imageAlt="Latar saluran bantuan resmi"
+        imageSrc="/images/aid-logistics-relief.jpg"
+        imageAlt="Pengiriman bantuan kemanusiaan dan logistik resmi pemerintah"
       />
       <section className="py-12 md:py-16 bg-background" aria-label="Daftar saluran bantuan resmi">
         <div className="container-main max-w-4xl">
 
-          {/* External Donation Ecosystem Callout */}
+          {/* Transparansi Kebutuhan & Bantuan (Non-Donasi) */}
           <Card className="mb-8 border-primary/25 bg-white">
             <CardContent className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
                 <h2 className="font-display font-semibold text-lg text-primary">
-                  Ekosistem Direktori Donasi Eksternal Terverifikasi
+                  Fokus ResQMap: Transparansi Kebutuhan &amp; Bantuan Terkonfirmasi
                 </h2>
                 <p className="text-secondary-text text-sm leading-relaxed">
-                  Bismillah Menang menghubungkan masyarakat dengan kampanye kemanusiaan eksternal yang telah
-                  ditinjau, sementara pemrosesan pembayaran dan penyaluran dana tetap sepenuhnya berada di
-                  platform eksternal berizin atau penyelenggara yang memenuhi syarat.
+                  ResQMap bukan platform donasi atau crowdfunding dan tidak memproses pembayaran apa
+                  pun. Gunakan halaman Kebutuhan &amp; Bantuan untuk memantau selisih kebutuhan
+                  warga terdampak serta bantuan yang telah terverifikasi diterima di lapangan.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2 flex-shrink-0">
-                <LinkButton href="/bantuan/donasi" size="md">
-                  Lihat Direktori Donasi →
+                <LinkButton href="/kebutuhan" size="md">
+                  Kebutuhan &amp; Bantuan →
                 </LinkButton>
-                <LinkButton variant="secondary" href="/bantuan/ajukan-kampanye" size="md">
-                  Ajukan Kampanye
+                <LinkButton variant="secondary" href="/kejadian" size="md">
+                  Daftar Kejadian
                 </LinkButton>
               </div>
             </CardContent>
@@ -341,13 +341,13 @@ export default function HelpPage() {
             />
 
             <ImpactCounterBanner
-              eyebrow="Koordinasi & Direktori Terkurasi"
-              heading="Butuh Informasi Wilayah Terdampak Secara Real-Time?"
-              subtitle="Periksa kabupaten/kota dengan status akses terisolir di Peta Nasional sebelum merencanakan penyaluran bantuan logistik."
+              eyebrow="Koordinasi & Transparansi Lapangan"
+              heading="Pantau Kejadian, Dampak & Selisih Kebutuhan Wilayah"
+              subtitle="Periksa kabupaten/kota terdampak di Peta ResQMap serta catatan kebutuhan dan bantuan terkonfirmasi diterima sebelum merencanakan distribusi logistik."
               primaryHref="/peta"
-              primaryLabel="Buka Peta Nasional Live →"
-              secondaryHref="/bantuan/donasi"
-              secondaryLabel="Direktori Donasi Eksternal"
+              primaryLabel="Buka Peta ResQMap →"
+              secondaryHref="/kebutuhan"
+              secondaryLabel="Kebutuhan & Bantuan"
             />
           </div>
 

@@ -19,13 +19,19 @@ export function LoginPageClient() {
   const [activeTab, setActiveTab] = useState<LoginTab>(initialTab);
 
   // Regular User (APPLICANT) form state
-  const [userAuthMode, setUserAuthMode] = useState<"login" | "register">("login");
+  const [userAuthMode, setUserAuthMode] = useState<"login" | "register" | "reset">("login");
   const [userName, setUserName] = useState("");
   const [userEmail, setUserEmail] = useState("");
   const [userPassword, setUserPassword] = useState("");
   const [userConfirmPassword, setUserConfirmPassword] = useState("");
   const [userError, setUserError] = useState<string | null>(null);
   const [userSubmitting, setUserSubmitting] = useState(false);
+
+  // Password reset state (2-step OTP)
+  const [resetStep, setResetStep] = useState<"request" | "confirm">("request");
+  const [resetCode, setResetCode] = useState("");
+  const [resetNewPassword, setResetNewPassword] = useState("");
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
 
   // Staff (MODERATOR / ADMIN) form state
   const [staffName, setStaffName] = useState("");
@@ -112,6 +118,59 @@ export function LoginPageClient() {
       router.refresh();
     } catch {
       setUserError("Koneksi jaringan gagal saat menghubungi server autentikasi.");
+    } finally {
+      setUserSubmitting(false);
+    }
+  }
+
+  async function handlePasswordResetSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (userSubmitting) return;
+    setUserError(null);
+    setResetNotice(null);
+    setUserSubmitting(true);
+
+    try {
+      const payload =
+        resetStep === "request"
+          ? { action: "request", email: userEmail.trim() }
+          : {
+              action: "confirm",
+              email: userEmail.trim(),
+              code: resetCode.trim(),
+              newPassword: resetNewPassword,
+            };
+
+      const res = await fetch("/api/auth/password-reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json()) as {
+        message?: string;
+        error?: { message?: string };
+      };
+      if (!res.ok) {
+        setUserError(data.error?.message ?? "Gagal memproses reset kata sandi.");
+        return;
+      }
+
+      if (resetStep === "request") {
+        setResetNotice(
+          data.message ?? "Jika email terdaftar, kode reset kata sandi 6 digit telah dikirim.",
+        );
+        setResetStep("confirm");
+      } else {
+        setResetCode("");
+        setResetNewPassword("");
+        setUserAuthMode("login");
+        setResetStep("request");
+        setResetNotice(
+          data.message ?? "Kata sandi berhasil diperbarui. Silakan masuk dengan kata sandi baru.",
+        );
+      }
+    } catch {
+      setUserError("Koneksi jaringan gagal saat menghubungi server reset kata sandi.");
     } finally {
       setUserSubmitting(false);
     }
@@ -206,25 +265,25 @@ export function LoginPageClient() {
                 Buat Laporan Komunitas
               </Link>
               <Link
-                href="/bantuan/ajukan-kampanye"
+                href="/kebutuhan"
                 className="min-h-[44px] inline-flex items-center rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-primary"
               >
-                Ajukan Kampanye Donasi
+                Catat Kebutuhan / Bantuan
               </Link>
             </>
           ) : (
             <>
               <Link
-                href="/community/moderation"
+                href="/verifikasi"
                 className="min-h-[44px] inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white"
               >
-                Panel Moderasi Komunitas →
+                Panel Verifikasi Kebutuhan &amp; Bantuan →
               </Link>
               <Link
-                href="/moderasi"
+                href="/community/moderation"
                 className="min-h-[44px] inline-flex items-center rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-primary"
               >
-                Panel Moderasi Donasi
+                Panel Moderasi Komunitas
               </Link>
             </>
           )}
@@ -293,6 +352,7 @@ export function LoginPageClient() {
                 onClick={() => {
                   setUserAuthMode("login");
                   setUserError(null);
+                  setResetNotice(null);
                 }}
                 className={`min-h-[40px] rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   userAuthMode === "login"
@@ -309,6 +369,7 @@ export function LoginPageClient() {
                 onClick={() => {
                   setUserAuthMode("register");
                   setUserError(null);
+                  setResetNotice(null);
                 }}
                 className={`min-h-[40px] rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   userAuthMode === "register"
@@ -321,97 +382,224 @@ export function LoginPageClient() {
             </div>
           </div>
 
-          <form onSubmit={handleUserLogin} className="space-y-3">
-            {userAuthMode === "register" && (
+          {resetNotice && (
+            <p
+              role="status"
+              className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900"
+            >
+              {resetNotice}
+            </p>
+          )}
+
+          {userAuthMode === "reset" ? (
+            <form onSubmit={handlePasswordResetSubmit} className="space-y-3">
               <div>
-                <label htmlFor="login-user-name" className="block text-xs font-medium text-secondary-text mb-1">
-                  Nama Lengkap / Organisasi *
+                <label htmlFor="reset-user-email" className="block text-xs font-medium text-secondary-text mb-1">
+                  Email Akun Terdaftar *
                 </label>
                 <input
-                  id="login-user-name"
-                  type="text"
+                  id="reset-user-email"
+                  type="email"
                   required
-                  minLength={2}
-                  maxLength={80}
-                  autoComplete="name"
-                  value={userName}
-                  onChange={(e) => setUserName(e.target.value)}
-                  placeholder="Contoh: Siti Aminah"
+                  maxLength={120}
+                  autoComplete="email"
+                  value={userEmail}
+                  onChange={(e) => setUserEmail(e.target.value)}
+                  placeholder="nama@contoh.id"
                   className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-base sm:text-sm"
                 />
               </div>
-            )}
-            <div>
-              <label htmlFor="login-user-email" className="block text-xs font-medium text-secondary-text mb-1">
-                Email Terdaftar *
-              </label>
-              <input
-                id="login-user-email"
-                type="email"
-                required
-                maxLength={120}
-                autoComplete="email"
-                value={userEmail}
-                onChange={(e) => setUserEmail(e.target.value)}
-                placeholder="nama@contoh.id"
-                className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-base sm:text-sm"
-              />
-            </div>
-            <div>
-              <label htmlFor="login-user-password" className="block text-xs font-medium text-secondary-text mb-1">
-                Kata Sandi (min. 8 karakter) *
-              </label>
-              <input
-                id="login-user-password"
-                type="password"
-                required
-                minLength={8}
-                maxLength={128}
-                autoComplete={userAuthMode === "register" ? "new-password" : "current-password"}
-                value={userPassword}
-                onChange={(e) => setUserPassword(e.target.value)}
-                placeholder="Minimal 8 karakter"
-                className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-base sm:text-sm"
-              />
-            </div>
-            {userAuthMode === "register" && (
+
+              {resetStep === "confirm" && (
+                <>
+                  <div>
+                    <label htmlFor="reset-otp-code" className="block text-xs font-medium text-secondary-text mb-1">
+                      Kode OTP Reset (6 Digit) *
+                    </label>
+                    <input
+                      id="reset-otp-code"
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]{6}"
+                      required
+                      maxLength={6}
+                      value={resetCode}
+                      onChange={(e) => setResetCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                      placeholder="123456"
+                      className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 font-mono text-base sm:text-sm tracking-widest"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="reset-new-password" className="block text-xs font-medium text-secondary-text mb-1">
+                      Kata Sandi Baru (min. 8 karakter) *
+                    </label>
+                    <input
+                      id="reset-new-password"
+                      type="password"
+                      required
+                      minLength={8}
+                      maxLength={128}
+                      autoComplete="new-password"
+                      value={resetNewPassword}
+                      onChange={(e) => setResetNewPassword(e.target.value)}
+                      placeholder="Minimal 8 karakter"
+                      className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-base sm:text-sm"
+                    />
+                  </div>
+                </>
+              )}
+
+              {userError && (
+                <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900">
+                  {userError}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={userSubmitting}
+                className="min-h-[44px] w-full rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-accent transition-colors disabled:opacity-40 cursor-pointer"
+              >
+                {userSubmitting
+                  ? "Memproses..."
+                  : resetStep === "request"
+                    ? "Kirim Kode Reset (OTP)"
+                    : "Perbarui Kata Sandi"}
+              </button>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResetStep(resetStep === "request" ? "confirm" : "request");
+                    setUserError(null);
+                  }}
+                  className="text-primary hover:underline cursor-pointer"
+                >
+                  {resetStep === "request" ? "Sudah punya kode OTP?" : "Kirim ulang kode OTP"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUserAuthMode("login");
+                    setUserError(null);
+                    setResetNotice(null);
+                  }}
+                  className="text-secondary-text hover:text-primary cursor-pointer"
+                >
+                  ← Kembali ke Masuk Akun
+                </button>
+              </div>
+            </form>
+          ) : (
+            <form onSubmit={handleUserLogin} className="space-y-3">
+              {userAuthMode === "register" && (
+                <div>
+                  <label htmlFor="login-user-name" className="block text-xs font-medium text-secondary-text mb-1">
+                    Nama Lengkap / Organisasi *
+                  </label>
+                  <input
+                    id="login-user-name"
+                    type="text"
+                    required
+                    minLength={2}
+                    maxLength={80}
+                    autoComplete="name"
+                    value={userName}
+                    onChange={(e) => setUserName(e.target.value)}
+                    placeholder="Contoh: Siti Aminah"
+                    className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-base sm:text-sm"
+                  />
+                </div>
+              )}
               <div>
-                <label htmlFor="login-user-password-confirm" className="block text-xs font-medium text-secondary-text mb-1">
-                  Konfirmasi Kata Sandi *
+                <label htmlFor="login-user-email" className="block text-xs font-medium text-secondary-text mb-1">
+                  Email Terdaftar *
                 </label>
                 <input
-                  id="login-user-password-confirm"
+                  id="login-user-email"
+                  type="email"
+                  required
+                  maxLength={120}
+                  autoComplete="email"
+                  value={userEmail}
+                  onChange={(e) => setUserEmail(e.target.value)}
+                  placeholder="nama@contoh.id"
+                  className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-base sm:text-sm"
+                />
+              </div>
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <label htmlFor="login-user-password" className="block text-xs font-medium text-secondary-text">
+                    Kata Sandi (min. 8 karakter) *
+                  </label>
+                  {userAuthMode === "login" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUserAuthMode("reset");
+                        setResetStep("request");
+                        setUserError(null);
+                        setResetNotice(null);
+                      }}
+                      className="text-xs text-primary hover:underline cursor-pointer"
+                    >
+                      Lupa Kata Sandi?
+                    </button>
+                  )}
+                </div>
+                <input
+                  id="login-user-password"
                   type="password"
                   required
                   minLength={8}
                   maxLength={128}
-                  autoComplete="new-password"
-                  value={userConfirmPassword}
-                  onChange={(e) => setUserConfirmPassword(e.target.value)}
-                  placeholder="Ulangi kata sandi"
+                  autoComplete={userAuthMode === "register" ? "new-password" : "current-password"}
+                  value={userPassword}
+                  onChange={(e) => setUserPassword(e.target.value)}
+                  placeholder="Minimal 8 karakter"
                   className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-base sm:text-sm"
                 />
               </div>
-            )}
-            {userError && (
-              <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900">
-                {userError}
-              </p>
-            )}
-            <button
-              type="submit"
-              disabled={userSubmitting}
-              className="min-h-[44px] w-full rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-accent transition-colors disabled:opacity-40 cursor-pointer"
-            >
-              {userSubmitting
-                ? userAuthMode === "register"
-                  ? "Mendaftarkan Akun..."
-                  : "Memverifikasi Akun..."
-                : userAuthMode === "register"
-                  ? "Daftar & Masuk"
-                  : "Masuk dengan Email & Kata Sandi"}
-            </button>
-          </form>
+              {userAuthMode === "register" && (
+                <div>
+                  <label htmlFor="login-user-password-confirm" className="block text-xs font-medium text-secondary-text mb-1">
+                    Konfirmasi Kata Sandi *
+                  </label>
+                  <input
+                    id="login-user-password-confirm"
+                    type="password"
+                    required
+                    minLength={8}
+                    maxLength={128}
+                    autoComplete="new-password"
+                    value={userConfirmPassword}
+                    onChange={(e) => setUserConfirmPassword(e.target.value)}
+                    placeholder="Ulangi kata sandi"
+                    className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-base sm:text-sm"
+                  />
+                </div>
+              )}
+              {userError && (
+                <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900">
+                  {userError}
+                </p>
+              )}
+              <button
+                type="submit"
+                disabled={userSubmitting}
+                className="min-h-[44px] w-full rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-accent transition-colors disabled:opacity-40 cursor-pointer"
+              >
+                {userSubmitting
+                  ? userAuthMode === "register"
+                    ? "Mendaftarkan Akun..."
+                    : "Memverifikasi Akun..."
+                  : userAuthMode === "register"
+                    ? "Daftar & Masuk"
+                    : "Masuk dengan Email & Kata Sandi"}
+              </button>
+            </form>
+          )}
         </section>
       ) : (
         <section ref={tabPanelRef} className="rounded-xl border border-border bg-white p-6 space-y-4" role="tabpanel">

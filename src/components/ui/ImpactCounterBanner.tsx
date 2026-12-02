@@ -20,15 +20,15 @@ interface ImpactCounterBannerProps {
 }
 
 export function ImpactCounterBanner({
-  eyebrow = "Cakupan Transparansi Nasional",
+  eyebrow = "Transparansi Kebencanaan & Bantuan",
   heading = "Informasi Akurat Membantu Respon Lebih Cepat",
-  subtitle = "Bismillah Menang menghubungkan data telemetri resmi BMKG, BNPB, dan Kementerian PU dengan direktori kampanye eksternal yang terverifikasi — 0% penampungan dana internal.",
+  subtitle = "ResQMap menghubungkan telemetri resmi BMKG, BNPB, dan Kementerian PU dengan pelacakan kebutuhan warga serta bantuan terkonfirmasi diterima — 0% penggalangan dana.",
   metricValue = "514 Kab/Kota",
-  metricCaption = "38 Provinsi Terpetakan · 0% Perantara Dana · Audit Publik",
-  primaryHref = "/bantuan/donasi",
-  primaryLabel = "Direktori Donasi Eksternal →",
-  secondaryHref = "/login",
-  secondaryLabel = "Masuk / Kirim Laporan",
+  metricCaption = "38 Provinsi Terpetakan · Audit Bukti Publik · 0% Donasi",
+  primaryHref = "/kebutuhan",
+  primaryLabel = "Kebutuhan & Bantuan →",
+  secondaryHref = "/kejadian",
+  secondaryLabel = "Lihat Daftar Kejadian",
 }: ImpactCounterBannerProps) {
   const bannerRef = useRef<HTMLDivElement | null>(null);
 
@@ -63,14 +63,21 @@ export function ImpactCounterBanner({
   return (
     <div
       ref={bannerRef}
-      className="relative rounded-[28px] overflow-hidden border border-sky-200/20 bg-gradient-to-br from-[#081d29] via-[#0f3d56] to-[#196b82] text-white px-6 py-14 sm:px-12 sm:py-20 text-center shadow-2xl"
+      className="relative rounded-[28px] overflow-hidden border border-sky-200/20 bg-[#081d29] text-white px-6 py-14 sm:px-12 sm:py-20 text-center shadow-2xl"
     >
+      <Image
+        src="/images/hero-indonesia-map.jpg"
+        alt=""
+        fill
+        sizes="100vw"
+        className="object-cover object-center opacity-25"
+      />
       <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_15%,rgba(245,183,49,0.22),transparent_58%)]"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#081d29]/90 via-[#0f3548]/80 to-[#145166]/75"
         aria-hidden="true"
       />
 
-      {/* 4 Floating Circular Raster Medallions */}
+      {/* 4 Floating Circular Documentary Photo Medallions */}
       <div
         className="medallion-float hidden md:block absolute top-10 left-10 w-16 h-16 rounded-full overflow-hidden ring-2 ring-white/40 shadow-lg will-change-transform"
         aria-hidden="true"
@@ -81,7 +88,7 @@ export function ImpactCounterBanner({
         className="medallion-float hidden md:block absolute bottom-12 left-16 w-20 h-20 rounded-full overflow-hidden ring-2 ring-white/40 shadow-lg will-change-transform"
         aria-hidden="true"
       >
-        <Image src="/images/detail-glass-contours.jpg" alt="" fill sizes="80px" className="object-cover" />
+        <Image src="/images/aid-logistics-relief.jpg" alt="" fill sizes="80px" className="object-cover" />
       </div>
       <div
         className="medallion-float hidden md:block absolute top-12 right-14 w-16 h-16 rounded-full overflow-hidden ring-2 ring-white/40 shadow-lg will-change-transform"
@@ -93,7 +100,7 @@ export function ImpactCounterBanner({
         className="medallion-float hidden md:block absolute bottom-12 right-12 w-20 h-20 rounded-full overflow-hidden ring-2 ring-white/40 shadow-lg will-change-transform"
         aria-hidden="true"
       >
-        <Image src="/images/detail-globe-glow.jpg" alt="" fill sizes="80px" className="object-cover" />
+        <Image src="/images/satellite-telemetry-station.jpg" alt="" fill sizes="80px" className="object-cover" />
       </div>
 
       <ScrollReveal className="relative z-10 max-w-2xl mx-auto space-y-5" y={20}>

@@ -3,9 +3,9 @@ import Link from "next/link";
 import { MainLayout, PageHero } from "@/components/layout";
 
 export const metadata: Metadata = {
-  title: "Pedoman Komunitas & Keamanan Laporan | Transparansi Bantuan Bencana",
+  title: "Pedoman Komunitas & Keamanan Laporan | ResQMap",
   description:
-    "Aturan pelaporan lapangan terstruktur, larangan penggalangan dana pribadi, perlindungan privasi korban (UU PDP No. 27/2022), dan alur verifikasi manusia.",
+    "Aturan pelaporan lapangan terstruktur ResQMap, larangan penggalangan dana pribadi, perlindungan privasi korban (UU PDP No. 27/2022), dan alur verifikasi manusia.",
 };
 
 export default function CommunityGuidelinesPage() {
@@ -15,9 +15,9 @@ export default function CommunityGuidelinesPage() {
         compact
         eyebrow="Community Trust & Safety"
         title="Pedoman & Standar Keamanan Komunitas"
-        description="Bismillah Menang bukan media sosial umum dan bukan tempat penggalangan dana pribadi. Modul Komunitas memungkinkan warga menyampaikan laporan lapangan yang bertanggung jawab, dimoderasi manusia, serta melindungi privasi korban."
-        imageSrc="/images/detail-glass-contours.jpg"
-        imageAlt="Lapisan kontur verifikasi standar komunitas"
+        description="ResQMap bukan media sosial umum dan bukan platform penggalangan dana. Modul Komunitas memungkinkan warga menyampaikan laporan kondisi & kebutuhan lapangan yang bertanggung jawab, diverifikasi manusia, serta melindungi privasi korban."
+        imageSrc="/images/verification-desk-audit.jpg"
+        imageAlt="Peta dan kompas pedoman standar verifikasi komunitas"
       />
       <div className="container-main py-8 md:py-12">
         <div className="max-w-4xl mx-auto space-y-8">
@@ -48,13 +48,9 @@ export default function CommunityGuidelinesPage() {
                 penjualan barang berkedok kemanusiaan. Pelanggaran langsung dialihkan ke antrean terbatas.
               </p>
               <p className="text-xs text-red-900 pt-1">
-                Untuk menyalurkan bantuan secara aman, gunakan{" "}
+                Untuk menyalurkan atau berkoordinasi resmi tanpa melalui pihak tak dikenal, gunakan{" "}
                 <Link href="/bantu" className="underline font-medium">
-                  Saluran Resmi
-                </Link>{" "}
-                atau{" "}
-                <Link href="/bantuan/donasi" className="underline font-medium">
-                  Direktori Donasi Eksternal Terverifikasi
+                  Saluran Resmi Pemerintah &amp; Lembaga Kemanusiaan
                 </Link>
                 .
               </p>

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createSignedSessionToken } from '@/lib/donation-auth';
+import { createSignedSessionToken } from '@/lib/session-auth';
 import {
   applyAccountEnforcement,
   attemptCommunityAuditMutation,
@@ -65,7 +65,7 @@ describe('Community Trust & Safety — Authorization, Lifecycle, Appeals, Audit 
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          cookie: `bismillah_session=${userToken}`,
+          cookie: `resqmap_session=${userToken}`,
         },
         body: JSON.stringify({
           category: 'ROAD_ACCESS',
@@ -91,7 +91,7 @@ describe('Community Trust & Safety — Authorization, Lifecycle, Appeals, Audit 
     // 3. Ordinary user cannot access moderation overview or approve report -> 403
     const userModOverview = await modOverviewGet(
       new Request('http://localhost/api/community/moderation/overview', {
-        headers: { cookie: `bismillah_session=${userToken}` },
+        headers: { cookie: `resqmap_session=${userToken}` },
       })
     );
     expect(userModOverview.status).toBe(403);
@@ -101,7 +101,7 @@ describe('Community Trust & Safety — Authorization, Lifecycle, Appeals, Audit 
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          cookie: `bismillah_session=${userToken}`,
+          cookie: `resqmap_session=${userToken}`,
         },
         body: JSON.stringify({
           action: 'DECIDE_STATUS',
@@ -127,7 +127,7 @@ describe('Community Trust & Safety — Authorization, Lifecycle, Appeals, Audit 
     // 5. Ordinary user cannot view another user's violation history -> 403
     const otherUserViolation = await modEnforcementGet(
       new Request('http://localhost/api/community/moderation/enforcement?userId=usr_other', {
-        headers: { cookie: `bismillah_session=${userToken}` },
+        headers: { cookie: `resqmap_session=${userToken}` },
       })
     );
     expect(otherUserViolation.status).toBe(403);
@@ -135,7 +135,7 @@ describe('Community Trust & Safety — Authorization, Lifecycle, Appeals, Audit 
     // 6. Moderator accesses overview -> 200; approves report WITH private internalNotes -> public detail hides internalNotes
     const modOverviewOk = await modOverviewGet(
       new Request('http://localhost/api/community/moderation/overview', {
-        headers: { cookie: `bismillah_session=${modToken}` },
+        headers: { cookie: `resqmap_session=${modToken}` },
       })
     );
     expect(modOverviewOk.status).toBe(200);

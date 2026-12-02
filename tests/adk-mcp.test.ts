@@ -182,6 +182,7 @@ describe('ADK & Zero-Trust MCP Integration', () => {
       'get_disaster_trends',
       'get_region_detail',
       'list_official_sources',
+      'get_aid_reconciliation',
     ]);
 
     const geoToken = signServiceToken(

@@ -80,6 +80,8 @@ model Region {
 
   eventImpacts  EventImpact[]
   stats         Stat[]
+  aidNeeds      AidNeed[]
+  aidDeliveries AidDelivery[]
 
   @@index([code])
   @@index([parentCode])
@@ -101,6 +103,8 @@ model DisasterEvent {
 
   impacts       EventImpact[]
   stats         Stat[]
+  aidNeeds      AidNeed[]
+  aidDeliveries AidDelivery[]
 
   @@index([type])
   @@index([nature])
@@ -156,7 +160,7 @@ model Stat {
 }
 
 // ============================================================================
-// Community Trust & Safety — External Donation Ecosystem (Additive Models)
+// ResQMap Core Domain — Needs, Confirmed Assistance & Audit Verification
 // ============================================================================
 
 enum UserRole {
@@ -165,309 +169,164 @@ enum UserRole {
   ADMIN
 }
 
-enum ApplicantType {
-  OFFICIAL_ORGANIZATION
-  COMMUNITY_GROUP
-  INDIVIDUAL
+enum AidCategory {
+  FOOD
+  CLEAN_WATER
+  SHELTER
+  MEDICAL
+  SANITATION
+  CLOTHING
+  LOGISTICS
+  ACCESS_EQUIPMENT
+  OTHER
 }
 
-enum PlatformLegalReviewStatus {
-  PENDING
-  IN_REVIEW
-  CLEARED
-  BLOCKED
+enum AidPriority {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
 }
 
-enum PlatformApprovalStatus {
-  PENDING_REVIEW
-  APPROVED
-  SUSPENDED
+enum AidVerificationStatus {
+  UNVERIFIED
+  VERIFIED
+  NEEDS_REVISION
   REJECTED
-  EXPIRED
 }
 
-enum PlatformApiAvailability {
-  NONE
-  PRIVATE_B2B_ONLY
-  DOCUMENTED_SANDBOX
-  DOCUMENTED_PUBLIC
+enum AidDeliveryStage {
+  PLEDGED
+  IN_TRANSIT
+  CONFIRMED_RECEIVED
 }
 
-enum ApiAuthorizationStatus {
-  NOT_AUTHORIZED
-  SANDBOX_AUTHORIZED
-  PRODUCTION_AUTHORIZED
-  REVOKED
+enum AidTargetType {
+  AID_NEED
+  AID_DELIVERY
 }
 
-enum CampaignApplicationStatus {
-  DRAFT
-  SUBMITTED
-  IDENTITY_REVIEW
-  BENEFICIARY_REVIEW
-  LEGAL_REVIEW
-  PLATFORM_REVIEW
-  NEEDS_MORE_INFORMATION
-  APPROVED
-  REJECTED
-  SUSPENDED
-  EXPIRED
+enum AidEvidencePrivacy {
+  PUBLIC_REDACTED
+  RESTRICTED_VERIFIER
 }
 
-enum CampaignIntegrationMethod {
-  EXTERNAL_LINK
-  AUTHORIZED_API
-}
+model AidNeed {
+  id                 String                @id @default(cuid())
+  disasterEventId    String
+  disasterEvent      DisasterEvent         @relation(fields: [disasterEventId], references: [id], onDelete: Cascade)
+  regionId           String?
+  region             Region?               @relation(fields: [regionId], references: [id], onDelete: SetNull)
+  regionCode         String
+  regionName         String
+  category           AidCategory
+  itemName           String
+  normalizedItemKey  String
+  quantity           Float
+  unit               String
+  normalizedUnit     String
+  priority           AidPriority           @default(HIGH)
+  description        String
+  sourceName         String
+  sourceUrl          String?
+  isSimulation       Boolean               @default(false)
+  reportedByUserId   String
+  reportedByName     String
+  reportedAt         DateTime              @default(now())
+  verificationStatus AidVerificationStatus @default(UNVERIFIED)
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
 
-enum CampaignPublicStatus {
-  ACTIVE
-  PAUSED
-  SUSPENDED
-  EXPIRED
-  ARCHIVED
-}
+  evidences          AidEvidence[]
+  verifications      AidVerificationRecord[]
 
-enum VerificationCategory {
-  APPLICANT_IDENTITY
-  ORGANIZATION_LEGITIMACY
-  APPLICANT_AUTHORIZATION
-  BENEFICIARY_RELATIONSHIP
-  BENEFICIARY_CONSENT
-  CAMPAIGN_PURPOSE
-  NEED_EVIDENCE
-  GEO_DISASTER_RELEVANCE
-  LEGAL_ELIGIBILITY
-  EXTERNAL_PLATFORM
-  DESTINATION_URL_SAFETY
-  STATUS_AND_EXPIRY
-  FRAUD_IMPERSONATION
-  PRIVACY_EXPLOITATION
-}
-
-enum VerificationDecision {
-  PENDING
-  PASSED
-  NEEDS_INFO
-  FAILED
-}
-
-enum ComplaintCategory {
-  SUSPECTED_FRAUD
-  IMPERSONATION
-  MISLEADING_CLAIMS
-  UNAUTHORIZED_FUNDRAISING
-  INCORRECT_DESTINATION
-  PRIVACY_VIOLATION
-}
-
-enum ComplaintStatus {
-  OPEN
-  UNDER_REVIEW
-  RESOLVED_VALID
-  DISMISSED
-}
-
-model ExternalFundraisingPlatform {
-  id                      String                    @id @default(cuid())
-  name                    String
-  officialDomain          String                    @unique
-  officialWebsite         String
-  legalOperator           String
-  legalReviewStatus       PlatformLegalReviewStatus @default(PENDING)
-  verificationStatus      PlatformApprovalStatus    @default(PENDING_REVIEW)
-  termsUrl                String?
-  privacyPolicyUrl        String?
-  verificationProcedures  String?
-  paymentResponsibility   String
-  refundComplaintUrl      String?
-  fraudReportUrl          String?
-  apiAvailability         PlatformApiAvailability   @default(NONE)
-  apiDocsUrl              String?
-  apiAuthorizationStatus  ApiAuthorizationStatus    @default(NOT_AUTHORIZED)
-  partnershipStatus       String                    @default("NOT_PARTNERED")
-  reviewedAt              DateTime?
-  reviewedBy              String?
-  createdAt               DateTime                  @default(now())
-  updatedAt               DateTime                  @updatedAt
-
-  applications            FundraisingCampaignApplication[]
-  campaigns               FundraisingCampaign[]
-  syncLogs                FundraisingPlatformSyncLog[]
-  auditEvents             CampaignAuditEvent[]
-
+  @@index([disasterEventId])
+  @@index([regionCode])
+  @@index([category])
   @@index([verificationStatus])
-  @@index([apiAuthorizationStatus])
+  @@index([isSimulation])
 }
 
-model FundraisingCampaignApplication {
-  id                          String                    @id @default(cuid())
-  applicantUserId             String
-  applicantType               ApplicantType
-  organizationId              String?
-  organizationLegalName       String?
-  organizationRegNumber       String?
-  groupName                   String?
-  authorizedRepresentative    String
-  title                       String
-  description                 String
-  purpose                     String
-  disasterContext             String
-  beneficiaryDescription      String
-  relationshipToBeneficiaries String
-  provinceCode                String?
-  regencyCode                 String?
-  externalPlatformId          String
-  externalPlatform            ExternalFundraisingPlatform @relation(fields: [externalPlatformId], references: [id])
-  externalCampaignUrl         String
-  campaignExpiresAt           DateTime
-  accountabilityPlan          String
-  legalBasisNotes             String?
-  applicationStatus           CampaignApplicationStatus @default(SUBMITTED)
-  submittedAt                 DateTime?
-  reviewedAt                  DateTime?
-  createdAt                   DateTime                  @default(now())
-  updatedAt                   DateTime                  @updatedAt
+model AidDelivery {
+  id                   String                @id @default(cuid())
+  disasterEventId      String
+  disasterEvent        DisasterEvent         @relation(fields: [disasterEventId], references: [id], onDelete: Cascade)
+  regionId             String?
+  region               Region?               @relation(fields: [regionId], references: [id], onDelete: SetNull)
+  regionCode           String
+  regionName           String
+  category             AidCategory
+  itemName             String
+  normalizedItemKey    String
+  quantity             Float
+  unit                 String
+  normalizedUnit       String
+  deliveryStage        AidDeliveryStage      @default(PLEDGED)
+  deliveryDate         DateTime
+  receivedDate         DateTime?
+  recipientDescription String
+  providerName         String
+  sourceUrl            String?
+  isSimulation         Boolean               @default(false)
+  reportedByUserId     String
+  reportedByName       String
+  verificationStatus   AidVerificationStatus @default(UNVERIFIED)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
 
-  campaign                    FundraisingCampaign?
-  verifications               CampaignVerification[]
-  auditEvents                 CampaignAuditEvent[]
-  privateEvidence             PrivateEvidenceRecord[]
+  evidences            AidEvidence[]
+  verifications        AidVerificationRecord[]
 
-  @@index([applicantUserId])
-  @@index([applicantType])
-  @@index([applicationStatus])
-  @@index([externalPlatformId])
+  @@index([disasterEventId])
+  @@index([regionCode])
+  @@index([category])
+  @@index([deliveryStage])
+  @@index([verificationStatus])
+  @@index([isSimulation])
 }
 
-model FundraisingCampaign {
-  id                    String                      @id @default(cuid())
-  applicationId         String                      @unique
-  application           FundraisingCampaignApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  title                 String
-  publicDescription     String
-  purpose               String
-  organizerDisplayName  String
-  applicantType         ApplicantType
-  disasterContext       String
-  provinceCode          String?
-  regencyCode           String?
-  externalPlatformId    String
-  externalPlatform      ExternalFundraisingPlatform @relation(fields: [externalPlatformId], references: [id])
-  externalCampaignId    String?
-  externalCampaignUrl   String
-  integrationMethod     CampaignIntegrationMethod   @default(EXTERNAL_LINK)
-  publicStatus          CampaignPublicStatus        @default(ACTIVE)
-  verificationSummary   String
-  verificationBadges    Json
-  syncedFinancials      Json?
-  verifiedAt            DateTime
-  lastCheckedAt         DateTime
-  lastSyncedAt          DateTime?
-  expiresAt             DateTime
-  createdAt             DateTime                    @default(now())
-  updatedAt             DateTime                    @updatedAt
-
-  verifications         CampaignVerification[]
-  auditEvents           CampaignAuditEvent[]
-  syncLogs              FundraisingPlatformSyncLog[]
-  complaints            CampaignComplaint[]
-
-  @@index([publicStatus])
-  @@index([provinceCode])
-  @@index([applicantType])
-  @@index([externalPlatformId])
-  @@index([expiresAt])
-}
-
-model CampaignVerification {
-  id                   String                         @id @default(cuid())
-  applicationId        String
-  application          FundraisingCampaignApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  campaignId           String?
-  campaign             FundraisingCampaign?           @relation(fields: [campaignId], references: [id], onDelete: SetNull)
-  reviewerId           String
-  verificationCategory VerificationCategory
-  decision             VerificationDecision
-  evidenceReferences   String?
-  internalNotes        String?
-  createdAt            DateTime                       @default(now())
-
-  @@index([applicationId])
-  @@index([campaignId])
-  @@index([verificationCategory])
-}
-
-model CampaignAuditEvent {
-  id            String                          @id @default(cuid())
-  campaignId    String?
-  campaign      FundraisingCampaign?            @relation(fields: [campaignId], references: [id], onDelete: SetNull)
-  applicationId String?
-  application   FundraisingCampaignApplication? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
-  platformId    String?
-  platform      ExternalFundraisingPlatform?    @relation(fields: [platformId], references: [id], onDelete: SetNull)
-  actorId       String
-  actorRole     UserRole
-  action        String
-  previousValue String?
-  newValue      String?
-  reason        String
-  createdAt     DateTime                        @default(now())
-
-  @@index([campaignId])
-  @@index([applicationId])
-  @@index([platformId])
-  @@index([createdAt])
-}
-
-model FundraisingPlatformSyncLog {
-  id            String                      @id @default(cuid())
-  platformId    String
-  platform      ExternalFundraisingPlatform @relation(fields: [platformId], references: [id], onDelete: Cascade)
-  campaignId    String
-  campaign      FundraisingCampaign         @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  syncStatus    String
-  syncTimestamp DateTime                    @default(now())
-  errorCode     String?
-  errorSummary  String?
-
-  @@index([platformId])
-  @@index([campaignId])
-  @@index([syncTimestamp])
-}
-
-model CampaignComplaint {
-  id              String              @id @default(cuid())
-  campaignId      String
-  campaign        FundraisingCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  reporterType    String              @default("PUBLIC")
-  category        ComplaintCategory
-  description     String
-  status          ComplaintStatus     @default(OPEN)
-  resolutionNotes String?
-  resolvedBy      String?
-  resolvedAt      DateTime?
-  createdAt       DateTime            @default(now())
-
-  @@index([campaignId])
-  @@index([status])
-}
-
-model PrivateEvidenceRecord {
-  id               String                         @id @default(cuid())
-  applicationId    String
-  application      FundraisingCampaignApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  applicantUserId  String
-  documentType     String
-  originalFilename String
+model AidEvidence {
+  id               String             @id @default(cuid())
+  targetType       AidTargetType
+  needId           String?
+  need             AidNeed?           @relation(fields: [needId], references: [id], onDelete: Cascade)
+  deliveryId       String?
+  delivery         AidDelivery?       @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  fileName         String
   mimeType         String
   sizeBytes        Int
   sha256           String
-  storageKey       String                         @unique
-  retentionUntil   DateTime
-  createdAt        DateTime                       @default(now())
+  storageKey       String             @unique
+  evidenceType     String
+  description      String?
+  privacyLevel     AidEvidencePrivacy @default(RESTRICTED_VERIFIER)
+  uploadedByUserId String
+  uploadedAt       DateTime           @default(now())
 
-  @@index([applicationId])
-  @@index([applicantUserId])
+  @@index([needId])
+  @@index([deliveryId])
+  @@index([uploadedByUserId])
+}
+
+model AidVerificationRecord {
+  id             String                @id @default(cuid())
+  targetType     AidTargetType
+  needId         String?
+  need           AidNeed?              @relation(fields: [needId], references: [id], onDelete: Cascade)
+  deliveryId     String?
+  delivery       AidDelivery?          @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  verifierId     String
+  verifierRole   UserRole
+  previousStatus AidVerificationStatus
+  newStatus      AidVerificationStatus
+  notes          String
+  verifiedAt     DateTime              @default(now())
+  createdAt      DateTime              @default(now())
+
+  @@index([needId])
+  @@index([deliveryId])
+  @@index([verifierId])
+  @@index([createdAt])
 }
 
 // ============================================================================
@@ -710,16 +569,36 @@ model CommunityAccountEnforcement {
 // ============================================================================
 
 model UserAccount {
-  id           String   @id
-  email        String   @unique
-  displayName  String
-  role         UserRole @default(APPLICANT)
-  passwordHash String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id              String    @id
+  email           String    @unique
+  displayName     String
+  role            UserRole  @default(APPLICANT)
+  passwordHash    String
+  emailVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   @@index([email])
   @@index([role])
+}
+
+enum AuthTokenPurpose {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+}
+
+model AuthToken {
+  id         String           @id @default(cuid())
+  email      String
+  purpose    AuthTokenPurpose
+  codeHash   String
+  attempts   Int              @default(0)
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime         @default(now())
+
+  @@index([email, purpose])
+  @@index([expiresAt])
 }
 
 model PrivateFileBlob {

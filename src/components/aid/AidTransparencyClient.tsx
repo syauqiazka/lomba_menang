@@ -1,0 +1,742 @@
+"use client";
+
+import { useEffect, useState, FormEvent } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useAuthSession } from "@/hooks/useAuthSession";
+import { INDONESIAN_PROVINCES } from "@/lib/indonesian-admin-codes";
+import { NO_DATA_NOTICE_ID } from "@/lib/data-quality";
+import {
+  AID_CATEGORY_LABELS,
+  AID_DELIVERY_STAGE_LABELS,
+  AID_PRIORITY_LABELS,
+  type AidCategory,
+  type AidDeliveryStage,
+  type AidPriority,
+  type AidReconciliationSummaryDTO,
+  type DisasterEventSummaryDTO,
+} from "@/types/aid";
+
+const CATEGORIES: AidCategory[] = [
+  "FOOD",
+  "CLEAN_WATER",
+  "SHELTER",
+  "MEDICAL",
+  "SANITATION",
+  "CLOTHING",
+  "LOGISTICS",
+  "ACCESS_EQUIPMENT",
+  "OTHER",
+];
+
+export function AidTransparencyClient() {
+  const searchParams = useSearchParams();
+  const initialEventId = searchParams.get("eventId") ?? "";
+  const { loading: authLoading, authenticated } = useAuthSession();
+
+  const [events, setEvents] = useState<DisasterEventSummaryDTO[]>([]);
+  const [summary, setSummary] = useState<AidReconciliationSummaryDTO | null>(null);
+  const [loadingData, setLoadingData] = useState(true);
+  const [dataError, setDataError] = useState<string | null>(null);
+
+  const [filterEventId, setFilterEventId] = useState(initialEventId);
+  const [filterCategory, setFilterCategory] = useState<"" | AidCategory>("");
+  const [includeSim, setIncludeSim] = useState(false);
+
+  const [formTab, setFormTab] = useState<"need" | "delivery">("need");
+
+  // Need form state
+  const [eventId, setEventId] = useState(initialEventId);
+  const [regionCode, setRegionCode] = useState("53");
+  const [category, setCategory] = useState<AidCategory>("CLEAN_WATER");
+  const [itemName, setItemName] = useState("");
+  const [quantity, setQuantity] = useState("");
+  const [unit, setUnit] = useState("liter");
+  const [priority, setPriority] = useState<AidPriority>("CRITICAL");
+  const [description, setDescription] = useState("");
+  const [sourceName, setSourceName] = useState("");
+  const [sourceUrl, setSourceUrl] = useState("");
+
+  // Delivery extra fields
+  const [deliveryStage, setDeliveryStage] = useState<AidDeliveryStage>("CONFIRMED_RECEIVED");
+  const [deliveryDate, setDeliveryDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [receivedDate, setReceivedDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [evidenceFile, setEvidenceFile] = useState<File | null>(null);
+
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
+
+  async function refreshDashboardData(nextFilterEventId = filterEventId, nextFilterCategory = filterCategory, nextIncludeSim = includeSim) {
+    try {
+      const qs = new URLSearchParams();
+      if (nextFilterEventId) qs.set("eventId", nextFilterEventId);
+      if (nextFilterCategory) qs.set("category", nextFilterCategory);
+      if (nextIncludeSim) qs.set("includeSimulation", "1");
+
+      const [evRes, recRes] = await Promise.all([
+        fetch("/api/events?limit=30", { cache: "no-store" }),
+        fetch(`/api/aid/reconciliation?${qs.toString()}`, { cache: "no-store" }),
+      ]);
+
+      if (!evRes.ok || !recRes.ok) {
+        setDataError("Gagal memuat data rekonsiliasi kebutuhan dan bantuan.");
+        return;
+      }
+
+      const evData = (await evRes.json()) as { events?: DisasterEventSummaryDTO[] };
+      const recData = (await recRes.json()) as {
+        reconciliation?: AidReconciliationSummaryDTO;
+      };
+
+      const loadedEvents = evData.events ?? [];
+      setEvents(loadedEvents);
+      setEventId((prev) => prev || loadedEvents[0]?.id || "");
+      setSummary(recData.reconciliation ?? null);
+      setDataError(null);
+    } catch {
+      setDataError("Terjadi gangguan jaringan saat mengambil data kebutuhan.");
+    } finally {
+      setLoadingData(false);
+    }
+  }
+
+  useEffect(() => {
+    let active = true;
+    const qs = new URLSearchParams();
+    if (filterEventId) qs.set("eventId", filterEventId);
+    if (filterCategory) qs.set("category", filterCategory);
+    if (includeSim) qs.set("includeSimulation", "1");
+
+    Promise.all([
+      fetch("/api/events?limit=30", { cache: "no-store" }),
+      fetch(`/api/aid/reconciliation?${qs.toString()}`, { cache: "no-store" }),
+    ])
+      .then(async ([evRes, recRes]) => {
+        if (!active) return;
+        if (!evRes.ok || !recRes.ok) {
+          setDataError("Gagal memuat data rekonsiliasi kebutuhan dan bantuan.");
+          setLoadingData(false);
+          return;
+        }
+        const evData = (await evRes.json()) as { events?: DisasterEventSummaryDTO[] };
+        const recData = (await recRes.json()) as {
+          reconciliation?: AidReconciliationSummaryDTO;
+        };
+        if (!active) return;
+        const loadedEvents = evData.events ?? [];
+        setEvents(loadedEvents);
+        setEventId((prev) => prev || loadedEvents[0]?.id || "");
+        setSummary(recData.reconciliation ?? null);
+        setDataError(null);
+        setLoadingData(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setDataError("Terjadi gangguan jaringan saat mengambil data kebutuhan.");
+        setLoadingData(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [filterEventId, filterCategory, includeSim]);
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (submitting) return;
+    setSubmitError(null);
+    setSubmitSuccess(null);
+
+    const parsedQty = Number.parseFloat(quantity);
+    if (!Number.isFinite(parsedQty) || parsedQty <= 0) {
+      setSubmitError("Jumlah wajib diisi dengan angka positif.");
+      return;
+    }
+
+    const prov = INDONESIAN_PROVINCES.find((p) => p.code === regionCode);
+    const regionName = prov?.name ?? `Wilayah ${regionCode}`;
+
+    setSubmitting(true);
+    try {
+      let targetId: string | undefined;
+      let targetType: "AID_NEED" | "AID_DELIVERY" = formTab === "need" ? "AID_NEED" : "AID_DELIVERY";
+
+      if (formTab === "need") {
+        const res = await fetch("/api/aid/needs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            disasterEventId: eventId,
+            regionCode,
+            regionName,
+            category,
+            itemName: itemName.trim(),
+            quantity: parsedQty,
+            unit: unit.trim(),
+            priority,
+            description: description.trim(),
+            sourceName: sourceName.trim(),
+            ...(sourceUrl.trim() ? { sourceUrl: sourceUrl.trim() } : {}),
+          }),
+        });
+        const data = (await res.json()) as {
+          need?: { id: string };
+          error?: { message?: string };
+        };
+        if (!res.ok || !data.need) {
+          setSubmitError(data.error?.message ?? "Gagal mencatat kebutuhan bantuan.");
+          return;
+        }
+        targetId = data.need.id;
+      } else {
+        targetType = "AID_DELIVERY";
+        const res = await fetch("/api/aid/deliveries", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            disasterEventId: eventId,
+            regionCode,
+            regionName,
+            category,
+            itemName: itemName.trim(),
+            quantity: parsedQty,
+            unit: unit.trim(),
+            deliveryStage,
+            deliveryDate,
+            ...(deliveryStage === "CONFIRMED_RECEIVED" ? { receivedDate } : {}),
+            recipientDescription: description.trim(),
+            providerName: sourceName.trim(),
+            ...(sourceUrl.trim() ? { sourceUrl: sourceUrl.trim() } : {}),
+          }),
+        });
+        const data = (await res.json()) as {
+          delivery?: { id: string };
+          error?: { message?: string };
+        };
+        if (!res.ok || !data.delivery) {
+          setSubmitError(data.error?.message ?? "Gagal mencatat penyaluran bantuan.");
+          return;
+        }
+        targetId = data.delivery.id;
+      }
+
+      if (evidenceFile && targetId) {
+        const fd = new FormData();
+        fd.set("targetType", targetType);
+        fd.set("targetId", targetId);
+        fd.set("evidenceType", formTab === "need" ? "DOKUMEN_KEBUTUHAN" : "BERITA_ACARA_TERIMA");
+        fd.set("privacyLevel", "PUBLIC_REDACTED");
+        fd.set("file", evidenceFile);
+
+        const evRes = await fetch("/api/aid/evidence", { method: "POST", body: fd });
+        if (!evRes.ok) {
+          const evErr = (await evRes.json()) as { error?: { message?: string } };
+          setSubmitSuccess(
+            `Catatan berhasil tersimpan di antrean verifikasi (ID ${targetId}), namun unggahan bukti gagal: ${evErr.error?.message ?? "format tidak didukung"}.`
+          );
+          return;
+        }
+      }
+
+      setItemName("");
+      setQuantity("");
+      setDescription("");
+      setSourceName("");
+      setSourceUrl("");
+      setEvidenceFile(null);
+      setSubmitSuccess(
+        "Catatan berhasil dikirim dan berstatus Belum Diverifikasi. Petugas verifikator akan memeriksa sebelum masuk ke total rekonsiliasi publik."
+      );
+      await refreshDashboardData();
+    } catch {
+      setSubmitError("Koneksi gagal saat mengirimkan catatan.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="space-y-8">
+      {/* Strict Non-Donation Policy Notice */}
+      <div className="rounded-2xl border border-[#0f3548]/20 bg-[#f0f7fa] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <p className="font-display font-semibold text-sm sm:text-base text-[#0f3548]">
+            Transparansi Kebutuhan vs Bantuan Terkonfirmasi (Bukan Platform Donasi)
+          </p>
+          <p className="text-xs sm:text-sm text-secondary-text">
+            ResQMap tidak mengumpulkan uang, tidak memproses pembayaran, dan hanya menghitung bantuan
+            berstatus <strong>Terkonfirmasi Diterima + Terverifikasi</strong> ke dalam pengurangan
+            selisih kebutuhan.
+          </p>
+        </div>
+        <Link
+          href="/bantu"
+          className="min-h-[40px] flex-shrink-0 inline-flex items-center rounded-full border border-border bg-white px-4 py-2 text-xs font-medium text-primary hover:bg-secondary-background"
+        >
+          Saluran Resmi Pemerintah →
+        </Link>
+      </div>
+
+      {/* Filters & Simulation Toggle */}
+      <section className="rounded-2xl border border-border bg-white p-5 space-y-4">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div>
+            <label htmlFor="filter-event" className="block text-xs font-medium text-secondary-text mb-1">
+              Kejadian Bencana
+            </label>
+            <select
+              id="filter-event"
+              value={filterEventId}
+              onChange={(e) => setFilterEventId(e.target.value)}
+              className="min-h-[42px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+            >
+              <option value="">Semua Kejadian Tercatat</option>
+              {events.map((ev) => (
+                <option key={ev.id} value={ev.id}>
+                  {ev.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="filter-cat" className="block text-xs font-medium text-secondary-text mb-1">
+              Kategori Kebutuhan
+            </label>
+            <select
+              id="filter-cat"
+              value={filterCategory}
+              onChange={(e) => setFilterCategory(e.target.value as "" | AidCategory)}
+              className="min-h-[42px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+            >
+              <option value="">Semua Kategori</option>
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {AID_CATEGORY_LABELS[c]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-end pb-2">
+            <label className="inline-flex items-center gap-2 text-xs font-medium text-secondary-text cursor-pointer">
+              <input
+                type="checkbox"
+                checked={includeSim}
+                onChange={(e) => setIncludeSim(e.target.checked)}
+                className="h-4 w-4 rounded border-border"
+              />
+              <span>Tampilkan Data Demo [SIMULASI]</span>
+            </label>
+          </div>
+        </div>
+
+        {loadingData ? (
+          <div className="h-36 rounded-xl border border-border bg-secondary-background/50 animate-pulse" />
+        ) : dataError ? (
+          <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900">
+            {dataError}
+          </p>
+        ) : !summary || summary.rows.length === 0 ? (
+          <div className="rounded-xl border border-border bg-[#faf8f2] p-6 text-center space-y-2">
+            <p className="font-display font-semibold text-base text-primary">
+              Belum cukup data terverifikasi
+            </p>
+            <p className="text-xs text-secondary-text max-w-xl mx-auto">{NO_DATA_NOTICE_ID}</p>
+            {summary && (
+              <p className="font-mono text-[11px] text-secondary-text">
+                Antrean menunggu verifikasi: {summary.unverifiedNeedCount} kebutuhan,{" "}
+                {summary.unverifiedDeliveryCount} bantuan · Ditolak: {summary.rejectedCount}
+              </p>
+            )}
+          </div>
+        ) : (
+          <div className="overflow-x-auto border border-border rounded-xl">
+            <table className="w-full text-left text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr className="border-b border-border bg-secondary-background/50 text-secondary-text">
+                  <th className="py-3 px-4 font-semibold">Item &amp; Wilayah</th>
+                  <th className="py-3 px-4 font-semibold text-right">Kebutuhan Valid</th>
+                  <th className="py-3 px-4 font-semibold text-right">Diterima (Verified)</th>
+                  <th className="py-3 px-4 font-semibold text-right">Dijanjikan / Jalan</th>
+                  <th className="py-3 px-4 font-semibold text-right">Sisa Kebutuhan</th>
+                  <th className="py-3 px-4 font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {summary.rows.map((row) => (
+                  <tr key={row.key}>
+                    <td className="py-3 px-4">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Link
+                          href={`/kejadian/${encodeURIComponent(row.disasterEventId)}`}
+                          className="font-semibold text-primary hover:underline"
+                        >
+                          {row.itemName}
+                        </Link>
+                        {row.containsSimulation && (
+                          <span className="rounded bg-amber-100 border border-amber-300 px-1.5 py-0.5 font-mono text-[10px] text-amber-950">
+                            SIMULASI
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs text-secondary-text">
+                        {row.regionName} · {AID_CATEGORY_LABELS[row.category]}
+                      </div>
+                    </td>
+                    <td className="py-3 px-4 text-right font-mono">
+                      {row.totalVerifiedNeed.toLocaleString("id-ID")} {row.normalizedUnit}
+                    </td>
+                    <td className="py-3 px-4 text-right font-mono font-semibold text-emerald-800">
+                      {row.totalConfirmedReceived.toLocaleString("id-ID")} {row.normalizedUnit}
+                    </td>
+                    <td className="py-3 px-4 text-right font-mono text-secondary-text">
+                      {row.pledgedOrInTransitQuantity.toLocaleString("id-ID")} {row.normalizedUnit}
+                    </td>
+                    <td className="py-3 px-4 text-right font-mono font-bold text-[#b91c1c]">
+                      {row.totalVerifiedNeed > 0
+                        ? `${row.remainingQuantity.toLocaleString("id-ID")} ${row.normalizedUnit}`
+                        : "Belum cukup data"}
+                    </td>
+                    <td className="py-3 px-4 text-xs font-mono">
+                      {row.fulfillmentPct !== null
+                        ? `${row.statusLabel} (${row.fulfillmentPct}%)`
+                        : "Belum cukup data"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {/* Submission Section */}
+      <section className="rounded-2xl border border-border bg-white p-6 space-y-5">
+        <div className="space-y-1">
+          <h2 className="font-display text-xl font-semibold text-primary">
+            Catat Kebutuhan Masyarakat atau Penyaluran Bantuan
+          </h2>
+          <p className="text-xs text-secondary-text">
+            Setiap catatan masuk sebagai <strong>Belum Diverifikasi</strong> dan baru memengaruhi
+            selisih kebutuhan publik setelah diperiksa oleh verifikator ResQMap.
+          </p>
+        </div>
+
+        {authLoading ? (
+          <div className="h-24 rounded-xl bg-secondary-background/50 animate-pulse" />
+        ) : !authenticated ? (
+          <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs sm:text-sm text-amber-950">
+              Masuk terlebih dahulu untuk mencatat kebutuhan warga atau melaporkan bantuan diterima
+              dengan lampiran bukti pendukung.
+            </p>
+            <Link
+              href="/login?next=/kebutuhan"
+              className="min-h-[42px] inline-flex items-center rounded-full bg-primary px-5 py-2 text-xs font-medium text-white"
+            >
+              Masuk / Daftar Akun →
+            </Link>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="inline-flex rounded-lg border border-border bg-secondary-background/60 p-1 gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setFormTab("need");
+                  setSubmitError(null);
+                  setSubmitSuccess(null);
+                }}
+                className={`min-h-[38px] rounded-md px-4 py-1.5 text-xs font-medium cursor-pointer ${
+                  formTab === "need" ? "bg-primary text-white" : "text-secondary-text"
+                }`}
+              >
+                1. Catat Kebutuhan Warga
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setFormTab("delivery");
+                  setSubmitError(null);
+                  setSubmitSuccess(null);
+                }}
+                className={`min-h-[38px] rounded-md px-4 py-1.5 text-xs font-medium cursor-pointer ${
+                  formTab === "delivery" ? "bg-primary text-white" : "text-secondary-text"
+                }`}
+              >
+                2. Catat Bantuan Disalurkan / Diterima
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="form-event" className="block text-xs font-medium text-secondary-text mb-1">
+                  Kejadian Bencana *
+                </label>
+                <select
+                  id="form-event"
+                  required
+                  value={eventId}
+                  onChange={(e) => setEventId(e.target.value)}
+                  className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+                >
+                  {events.map((ev) => (
+                    <option key={ev.id} value={ev.id}>
+                      {ev.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="form-region" className="block text-xs font-medium text-secondary-text mb-1">
+                  Wilayah Provinsi *
+                </label>
+                <select
+                  id="form-region"
+                  required
+                  value={regionCode}
+                  onChange={(e) => setRegionCode(e.target.value)}
+                  className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+                >
+                  {INDONESIAN_PROVINCES.map((p) => (
+                    <option key={p.code} value={p.code}>
+                      {p.code} — {p.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="form-cat" className="block text-xs font-medium text-secondary-text mb-1">
+                  Kategori *
+                </label>
+                <select
+                  id="form-cat"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value as AidCategory)}
+                  className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+                >
+                  {CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {AID_CATEGORY_LABELS[c]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="form-item" className="block text-xs font-medium text-secondary-text mb-1">
+                  Nama Barang / Kebutuhan *
+                </label>
+                <input
+                  id="form-item"
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={120}
+                  value={itemName}
+                  onChange={(e) => setItemName(e.target.value)}
+                  placeholder="Contoh: Air Mineral Kemasan"
+                  className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="form-qty" className="block text-xs font-medium text-secondary-text mb-1">
+                  Jumlah *
+                </label>
+                <input
+                  id="form-qty"
+                  type="number"
+                  required
+                  min={0.01}
+                  step="any"
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                  placeholder="Contoh: 500"
+                  className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="form-unit" className="block text-xs font-medium text-secondary-text mb-1">
+                  Satuan *
+                </label>
+                <input
+                  id="form-unit"
+                  type="text"
+                  required
+                  minLength={1}
+                  maxLength={32}
+                  value={unit}
+                  onChange={(e) => setUnit(e.target.value)}
+                  placeholder="Contoh: liter, paket, kg, dus, tenda"
+                  className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+                />
+              </div>
+
+              {formTab === "need" ? (
+                <div>
+                  <label htmlFor="form-prio" className="block text-xs font-medium text-secondary-text mb-1">
+                    Tingkat Prioritas *
+                  </label>
+                  <select
+                    id="form-prio"
+                    value={priority}
+                    onChange={(e) => setPriority(e.target.value as AidPriority)}
+                    className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+                  >
+                    {(Object.keys(AID_PRIORITY_LABELS) as AidPriority[]).map((p) => (
+                      <option key={p} value={p}>
+                        {AID_PRIORITY_LABELS[p]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <label htmlFor="form-stage" className="block text-xs font-medium text-secondary-text mb-1">
+                      Tahap Penyaluran *
+                    </label>
+                    <select
+                      id="form-stage"
+                      value={deliveryStage}
+                      onChange={(e) => setDeliveryStage(e.target.value as AidDeliveryStage)}
+                      className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+                    >
+                      {(Object.keys(AID_DELIVERY_STAGE_LABELS) as AidDeliveryStage[]).map((st) => (
+                        <option key={st} value={st}>
+                          {AID_DELIVERY_STAGE_LABELS[st]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="form-ddate" className="block text-xs font-medium text-secondary-text mb-1">
+                      Tanggal Penyaluran *
+                    </label>
+                    <input
+                      id="form-ddate"
+                      type="date"
+                      required
+                      value={deliveryDate}
+                      onChange={(e) => setDeliveryDate(e.target.value)}
+                      className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+                    />
+                  </div>
+                  {deliveryStage === "CONFIRMED_RECEIVED" && (
+                    <div>
+                      <label htmlFor="form-rdate" className="block text-xs font-medium text-secondary-text mb-1">
+                        Tanggal Diterima di Lokasi *
+                      </label>
+                      <input
+                        id="form-rdate"
+                        type="date"
+                        required
+                        value={receivedDate}
+                        onChange={(e) => setReceivedDate(e.target.value)}
+                        className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+                      />
+                    </div>
+                  )}
+                </>
+              )}
+
+              <div>
+                <label htmlFor="form-source" className="block text-xs font-medium text-secondary-text mb-1">
+                  {formTab === "need" ? "Sumber Informasi Kebutuhan *" : "Pihak Penyalur / Instansi *"}
+                </label>
+                <input
+                  id="form-source"
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={160}
+                  value={sourceName}
+                  onChange={(e) => setSourceName(e.target.value)}
+                  placeholder="Contoh: Posko BPBD Kecamatan / PMI Cabang"
+                  className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="form-url" className="block text-xs font-medium text-secondary-text mb-1">
+                  Tautan Dokumen / Berita Resmi (Opsional)
+                </label>
+                <input
+                  id="form-url"
+                  type="url"
+                  value={sourceUrl}
+                  onChange={(e) => setSourceUrl(e.target.value)}
+                  placeholder="https://..."
+                  className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label htmlFor="form-desc" className="block text-xs font-medium text-secondary-text mb-1">
+                  {formTab === "need"
+                    ? "Keterangan Kondisi & Kebutuhan Lapangan *"
+                    : "Keterangan Penerima & Berita Acara *"}
+                </label>
+                <textarea
+                  id="form-desc"
+                  required
+                  minLength={10}
+                  maxLength={800}
+                  rows={3}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Jelaskan kondisi di titik pengungsian / penerima bantuan (tanpa data pribadi sensitif)."
+                  className="w-full rounded-lg border border-border bg-white p-3 text-sm"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label htmlFor="form-file" className="block text-xs font-medium text-secondary-text mb-1">
+                  Lampiran Bukti (JPEG/PNG/PDF, maks. 5 MB — metadata EXIF dihapus otomatis)
+                </label>
+                <input
+                  id="form-file"
+                  type="file"
+                  accept="image/jpeg,image/png,application/pdf"
+                  onChange={(e) => setEvidenceFile(e.target.files?.[0] ?? null)}
+                  className="block w-full text-xs text-secondary-text"
+                />
+              </div>
+
+              {submitError && (
+                <p role="alert" className="sm:col-span-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900">
+                  {submitError}
+                </p>
+              )}
+              {submitSuccess && (
+                <p role="status" className="sm:col-span-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
+                  {submitSuccess}
+                </p>
+              )}
+
+              <div className="sm:col-span-2">
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="min-h-[44px] rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-white hover:bg-accent disabled:opacity-40 cursor-pointer"
+                >
+                  {submitting
+                    ? "Menyimpan Catatan..."
+                    : formTab === "need"
+                      ? "Kirim Catatan Kebutuhan"
+                      : "Kirim Catatan Penyaluran"}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

@@ -7,11 +7,11 @@ import { ProcessSteps } from "@/components/ui/ProcessSteps";
 import { FaqAccordion } from "@/components/ui/FaqAccordion";
 
 export const metadata: Metadata = {
-  title: "Metodologi | Transparansi Bantuan Bencana",
+  title: "Metodologi & Standar Data | ResQMap",
   description:
-    "Metodologi pengumpulan, validasi, dan penyajian data bencana serta bantuan: telemetri realtime, standar bukti, kategori sumber, dan keterbatasan data.",
+    "Metodologi pengumpulan, validasi, rekonsiliasi kebutuhan vs bantuan terkonfirmasi, kesegaran sumber, dan keterbatasan data ResQMap.",
   openGraph: {
-    title: "Metodologi | Transparansi Bantuan Bencana",
+    title: "Metodologi & Standar Data | ResQMap",
     description: "Metodologi pengumpulan, validasi, dan penyajian data bencana dan bantuan.",
     type: "website",
     locale: "id_ID",
@@ -93,8 +93,8 @@ export default function MethodologyPage() {
         eyebrow="Transparansi & Standar Bukti"
         title="Metodologi"
         description="Pedoman standar dalam mengumpulkan, memvalidasi, memproses, dan menyajikan data bencana serta informasi distribusi bantuan secara akuntabel."
-        imageSrc="/images/detail-glass-contours.jpg"
-        imageAlt="Lapisan kaca topografi standar metodologi"
+        imageSrc="/images/verification-desk-audit.jpg"
+        imageAlt="Peta topografi dan kompas standar metodologi"
       />
       <section className="py-12 md:py-16 bg-background" aria-label="Metodologi platform">
         <div className="container-main space-y-12">

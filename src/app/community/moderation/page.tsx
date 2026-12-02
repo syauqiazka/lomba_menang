@@ -4,7 +4,7 @@ import { MainLayout, PageHero } from "@/components/layout";
 import { CommunityModerationClient } from "@/components/community/CommunityModerationClient";
 
 export const metadata: Metadata = {
-  title: "Moderasi Laporan Komunitas | Transparansi Bantuan Bencana",
+  title: "Moderasi Laporan Komunitas | ResQMap",
   description:
     "Dashboard moderasi human-in-the-loop untuk meninjau laporan warga, verifikasi klaim, banding, pelanggaran, dan metrik kualitas.",
 };
@@ -17,8 +17,8 @@ export default function CommunityModerationPage() {
         eyebrow="Panel Staff · Trust & Safety"
         title="Dashboard Moderasi Laporan Komunitas"
         description="Tinjau laporan tertunda, antrean terbatas indikasi penggalangan dana, verifikasi per klaim, banding pelapor, penegakan proporsional, serta metrik kualitas non-popularitas."
-        imageSrc="/images/detail-glass-contours.jpg"
-        imageAlt="Latar kontrol moderasi laporan komunitas"
+        imageSrc="/images/verification-desk-audit.jpg"
+        imageAlt="Peta dan perangkat audit moderasi laporan komunitas"
       />
       <div className="container-main py-8 md:py-12">
         <div className="max-w-6xl mx-auto">

@@ -1,18 +1,18 @@
 import type { MetadataRoute } from "next";
 
-const BASE_URL = "https://bismillah-menang.vercel.app";
+const BASE_URL = "https://lombamenang.vercel.app";
 const LAST_MODIFIED = new Date("2026-12-02T00:00:00.000Z");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     "",
     "/peta",
+    "/kejadian",
+    "/kebutuhan",
     "/tren",
     "/asisten",
     "/community",
     "/community/guidelines",
-    "/bantuan/donasi",
-    "/bantuan/ajukan-kampanye",
     "/bantu",
     "/kasus",
     "/kasus/aceh-2026",

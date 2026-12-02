@@ -4,6 +4,11 @@ import { getDisasterIncidentsFeed } from '@/lib/live-incidents';
 import { getDisasterTrends } from '@/lib/trends-data';
 import { getRegionDetail } from '@/lib/map-data';
 import { getFallbackSourcesRegistry } from '@/lib/local-db-fallback';
+import {
+  getReconciliationOverview,
+  listDisasterEventsWithSummary,
+} from '@/lib/aid-store';
+import type { AidCategory } from '@/types/aid';
 import type { IncidentCategory } from '@/types/map';
 import type { TrendCategory, TrendRange } from '@/types/trends';
 
@@ -181,7 +186,7 @@ export function createDisasterDataMcpServer(): McpServer {
 
   server.tool(
     'list_official_sources',
-    'Menampilkan daftar sumber data resmi dan terverifikasi yang digunakan oleh platform Transparansi Bantuan Bencana Indonesia.',
+    'Menampilkan daftar sumber data resmi dan terverifikasi yang digunakan oleh platform ResQMap.',
     {},
     async () => {
       const sources = await getFallbackSourcesRegistry();
@@ -198,6 +203,69 @@ export function createDisasterDataMcpServer(): McpServer {
                 url: s.url,
                 publicationDate: s.publicationDate,
               })),
+            }),
+          },
+        ],
+      };
+    }
+  );
+
+  server.tool(
+    'get_aid_reconciliation',
+    'Mengambil ringkasan kebutuhan masyarakat terverifikasi, bantuan terkonfirmasi diterima, dan selisih kebutuhan per kejadian bencana (baca-saja).',
+    {
+      eventId: z.string().optional().describe('ID kejadian bencana opsional dari ResQMap.'),
+      regionCode: z.string().optional().describe('Kode BPS wilayah opsional (misal 5308 atau 53).'),
+      category: z
+        .enum([
+          'FOOD',
+          'CLEAN_WATER',
+          'SHELTER',
+          'MEDICAL',
+          'SANITATION',
+          'CLOTHING',
+          'LOGISTICS',
+          'ACCESS_EQUIPMENT',
+          'OTHER',
+        ])
+        .optional(),
+      includeSimulation: z
+        .boolean()
+        .optional()
+        .describe('Sertakan data demo berlabel [SIMULASI] jika diminta secara eksplisit (default false).'),
+    },
+    async ({ eventId, regionCode, category, includeSimulation }) => {
+      const [reconciliation, eventsRes] = await Promise.all([
+        getReconciliationOverview({
+          eventId,
+          regionCode,
+          category: category as AidCategory | undefined,
+          includeSimulation: Boolean(includeSimulation),
+        }),
+        listDisasterEventsWithSummary({
+          includeSimulation: Boolean(includeSimulation),
+          page: 1,
+          limit: 10,
+        }),
+      ]);
+
+      return {
+        content: [
+          {
+            type: 'text' as const,
+            text: JSON.stringify({
+              updatedAt: new Date().toISOString(),
+              policyNotice:
+                'AI bersifat baca-saja, tidak menetapkan status VERIFIED, dan tidak mengarang angka kebutuhan maupun bantuan.',
+              eventsCount: eventsRes.events.length,
+              events: eventsRes.events.map((e) => ({
+                id: e.id,
+                name: e.name,
+                occurredAt: e.occurredAt,
+                verifiedNeedsCount: e.verifiedNeedsCount,
+                confirmedDeliveriesCount: e.confirmedDeliveriesCount,
+              })),
+              reconciliation,
             }),
           },
         ],

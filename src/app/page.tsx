@@ -22,15 +22,16 @@ import {
 } from "@/lib/map-utils";
 
 export const metadata: Metadata = {
-  title: "Transparansi Bantuan Bencana Indonesia",
+  title: "ResQMap — Transparansi Kebencanaan, Kebutuhan & Bantuan Terkonfirmasi",
   description:
-    "Platform transparansi informasi bencana dan distribusi bantuan di Indonesia. Pantau lokasi bencana, tren harian, status akses bantuan, dan sumber informasi resmi.",
+    "ResQMap membantu memetakan lokasi bencana, dampak wilayah, kebutuhan warga terdampak, bantuan yang terkonfirmasi diterima, dan selisih kebutuhan berbasis bukti resmi.",
   openGraph: {
-    title: "Transparansi Bantuan Bencana Indonesia",
-    description: "Platform transparansi informasi bencana dan distribusi bantuan di Indonesia.",
+    title: "ResQMap — Transparansi Kebencanaan & Bantuan Terkonfirmasi",
+    description:
+      "Transparansi kebutuhan bencana dan bantuan terkonfirmasi diterima berbasis bukti resmi Indonesia.",
     type: "website",
     locale: "id_ID",
-    siteName: "Transparansi Bantuan Bencana",
+    siteName: "ResQMap",
   },
 };
 
@@ -419,8 +420,8 @@ const disasterContext = [
     title: "Lingkungan & Karhutla",
     badge: "Lingkungan",
     variant: "warning" as const,
-    image: "/images/detail-glass-contours.jpg",
-    imageAlt: "Lapisan kontur pemantauan risiko lingkungan",
+    image: "/images/karhutla-forest-haze.jpg",
+    imageAlt: "Kanopi hutan rawa gambut dan sungai Kalimantan di bawah kabut tipis",
     description:
       "Titik panas kebakaran hutan & lahan serta risiko pesisir — dipantau harian lewat satelit NASA FIRMS & BNPB.",
   },
@@ -433,7 +434,7 @@ export default function HomePage() {
       <section className="relative min-h-[92vh] flex flex-col justify-between pt-28 pb-10 md:pt-36 md:pb-12 overflow-hidden bg-[#143d4d] text-white">
         <Image
           src="/images/hero-indonesia-map.jpg"
-          alt="Peta relief topografi Kepulauan Indonesia dari Aceh hingga Papua"
+          alt="Citra satelit Kepulauan Indonesia dan Laut Flores dari NASA MODIS"
           fill
           priority
           sizes="100vw"
@@ -454,19 +455,13 @@ export default function HomePage() {
               <h1 className="font-display font-semibold uppercase tracking-[-0.025em] leading-[1.03] text-4xl sm:text-6xl lg:text-[4.4rem] text-white">
                 PANTAU BENCANA,
                 <span className="block mt-1">
-                  <span
-                    className="inline-flex items-center justify-center align-middle mr-3 mb-2 h-10 w-10 sm:h-12 sm:w-12 rounded-2xl border border-white/40 bg-white/15 backdrop-blur-md"
-                    aria-hidden="true"
-                  >
-                    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                      />
-                    </svg>
-                  </span>
+                  <Image
+                    src="/images/resqmap-logo.jpg"
+                    alt=""
+                    width={48}
+                    height={48}
+                    className="inline-block align-middle mr-3 mb-2 h-10 w-10 sm:h-12 sm:w-12 rounded-2xl border border-white/35 object-cover shadow-md"
+                  />
                   BANTUAN
                 </span>
                 <span className="block">TRANSPARAN</span>
@@ -533,8 +528,8 @@ export default function HomePage() {
 
               <div className="sm:text-right space-y-3 max-w-xs sm:ml-auto">
                 <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
-                  Akses peta sebaran bencana, tren nasional, asisten AI berbasis MCP, dan direktori
-                  donasi eksternal yang teraudit dalam satu platform.
+                  Akses peta sebaran bencana, tren nasional, asisten AI berbasis MCP, pelacakan
+                  kebutuhan warga, dan bantuan terkonfirmasi diterima dalam satu platform.
                 </p>
                 <div className="flex sm:justify-end items-center gap-2">
                   <Link
@@ -590,8 +585,8 @@ export default function HomePage() {
               className="bento-card group relative md:col-span-4 h-72 rounded-3xl overflow-hidden bg-[#1a2e36] border border-border"
             >
               <Image
-                src="/images/case-aceh-hydro.jpg"
-                alt="Peta wilayah bencana Indonesia bagian barat"
+                src="/images/hero-indonesia-map.jpg"
+                alt="Citra satelit kepulauan Indonesia"
                 fill
                 sizes="(max-width: 768px) 100vw, 33vw"
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
@@ -619,11 +614,11 @@ export default function HomePage() {
 
             <Link
               href="/tren"
-              className="bento-card group relative md:col-span-4 h-72 rounded-3xl overflow-hidden bg-[#d8d4c8] border border-border"
+              className="bento-card group relative md:col-span-4 h-72 rounded-3xl overflow-hidden bg-[#1e2c26] border border-border"
             >
               <Image
-                src="/images/editorial-topo-glass.jpg"
-                alt="Lapisan kaca topografi analisis tren bencana"
+                src="/images/karhutla-forest-haze.jpg"
+                alt="Pantauan hutan rawa gambut Kalimantan untuk analisis tren"
                 fill
                 sizes="(max-width: 768px) 100vw, 33vw"
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
@@ -654,8 +649,8 @@ export default function HomePage() {
               className="bento-card group relative md:col-span-4 h-72 rounded-3xl overflow-hidden bg-[#0f3548] border border-border"
             >
               <Image
-                src="/images/editorial-obsidian-globe.jpg"
-                alt="Meja obsidian dan bola dunia analisis AI"
+                src="/images/ops-command-desk.jpg"
+                alt="Ruang kendali pemantauan data situasi darurat"
                 fill
                 sizes="(max-width: 768px) 100vw, 33vw"
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
@@ -692,8 +687,8 @@ export default function HomePage() {
               className="bento-card-2 group relative md:col-span-4 h-64 rounded-3xl overflow-hidden bg-[#1e2e34] border border-border"
             >
               <Image
-                src="/images/case-ntt-volcano.jpg"
-                alt="Wilayah Flores Nusa Tenggara dan Papua"
+                src="/images/community-field-report.jpg"
+                alt="Peninjauan lapangan kondisi banjir bersama masyarakat dan petugas"
                 fill
                 sizes="(max-width: 768px) 100vw, 33vw"
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
@@ -720,48 +715,68 @@ export default function HomePage() {
             </Link>
 
             <Link
-              href="/bantuan/donasi"
-              className="bento-card-2 group relative md:col-span-4 h-64 rounded-3xl overflow-hidden bg-gradient-to-br from-[#0c2d3e] via-[#13465d] to-[#1a5f78] text-white border border-sky-200/20 p-6 flex flex-col justify-between hover:border-[#f5b731]/60 transition-colors"
+              href="/kebutuhan"
+              className="bento-card-2 group relative md:col-span-4 h-64 rounded-3xl overflow-hidden bg-[#0c2d3e] text-white border border-sky-200/20 hover:border-[#f5b731]/60 transition-colors"
             >
-              <div className="space-y-2">
-                <span className="inline-block rounded-full border border-[#f5b731]/40 bg-[#f5b731]/15 px-3 py-0.5 font-mono text-[10px] uppercase tracking-widest text-[#fde047]">
-                  05 · 0% Perantara Dana
-                </span>
-                <h3 className="font-display font-semibold text-2xl text-white leading-snug">
-                  Direktori Donasi Eksternal Terverifikasi
-                </h3>
-              </div>
-              <div className="flex items-end justify-between gap-3">
-                <p className="text-xs text-sky-100/80 max-w-[220px]">
-                  Kampanye kemanusiaan eksternal yang telah lulus verifikasi identitas dan izin PUB.
-                </p>
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#f5b731] text-[#092230] font-bold group-hover:scale-110 transition-transform flex-shrink-0">
-                  →
-                </span>
+              <Image
+                src="/images/aid-logistics-relief.jpg"
+                alt="Distribusi logistik bantuan bencana di lapangan"
+                fill
+                sizes="(max-width: 768px) 100vw, 33vw"
+                className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#092230]/70 via-[#0f3548]/35 to-[#092230]/85" aria-hidden="true" />
+              <div className="relative z-10 h-full p-6 flex flex-col justify-between">
+                <div className="space-y-2">
+                  <span className="inline-block rounded-full border border-[#f5b731]/50 bg-[#092230]/60 backdrop-blur-xs px-3 py-0.5 font-mono text-[10px] uppercase tracking-widest text-[#fde047]">
+                    05 · Rekonsiliasi Bukti
+                  </span>
+                  <h3 className="font-display font-semibold text-2xl text-white leading-snug">
+                    Kebutuhan &amp; Bantuan Terkonfirmasi
+                  </h3>
+                </div>
+                <div className="flex items-end justify-between gap-3">
+                  <p className="text-xs text-sky-100/90 max-w-[220px]">
+                    Hitung selisih antara kebutuhan valid warga dengan bantuan yang benar-benar diterima.
+                  </p>
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#f5b731] text-[#092230] font-bold group-hover:scale-110 transition-transform flex-shrink-0">
+                    →
+                  </span>
+                </div>
               </div>
             </Link>
 
-            <div className="bento-card-2 md:col-span-4 h-64 rounded-3xl border border-[#e8dec7] bg-[#fbf8f1] p-6 flex flex-col justify-between">
-              <div className="space-y-2">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-accent">
-                  06 · Metodologi &amp; Tata Kelola
-                </p>
-                <h3 className="font-display font-semibold text-xl text-primary">
-                  Pelajari Standar Data &amp; Saluran Darurat Resmi
-                </h3>
-              </div>
-              <div className="flex items-end justify-between gap-4">
-                <p className="text-xs text-secondary-text leading-relaxed">
-                  Audit sumber data instansi resmi, normalisasi kode BIG 514, dan kontak BNPB 117 / Basarnas 115.
-                </p>
-                <div className="flex gap-2 flex-shrink-0">
-                  <Link
-                    href="/metodologi"
-                    aria-label="Baca Metodologi"
-                    className="inline-flex h-10 px-4 items-center justify-center rounded-full bg-[#0f3548] text-xs font-medium text-white hover:bg-[#16697a] transition-colors"
-                  >
-                    Metodologi →
-                  </Link>
+            <div className="bento-card-2 group relative md:col-span-4 h-64 rounded-3xl overflow-hidden border border-border bg-[#0f3548] text-white">
+              <Image
+                src="/images/verification-desk-audit.jpg"
+                alt="Peta dan kompas verifikasi metodologi data"
+                fill
+                sizes="(max-width: 768px) 100vw, 33vw"
+                className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#092230]/75 via-[#0f3548]/45 to-[#092230]/90" aria-hidden="true" />
+              <div className="relative z-10 h-full p-6 flex flex-col justify-between">
+                <div className="space-y-2">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#fde047]">
+                    06 · Metodologi &amp; Tata Kelola
+                  </p>
+                  <h3 className="font-display font-semibold text-xl text-white">
+                    Pelajari Standar Data &amp; Saluran Darurat Resmi
+                  </h3>
+                </div>
+                <div className="flex items-end justify-between gap-4">
+                  <p className="text-xs text-sky-100/85 leading-relaxed">
+                    Audit sumber data instansi resmi, normalisasi kode BIG 514, dan kontak BNPB 117 / Basarnas 115.
+                  </p>
+                  <div className="flex gap-2 flex-shrink-0">
+                    <Link
+                      href="/metodologi"
+                      aria-label="Baca Metodologi"
+                      className="inline-flex h-10 px-4 items-center justify-center rounded-full bg-white text-xs font-semibold text-[#0f3548] hover:bg-sky-100 transition-colors"
+                    >
+                      Metodologi →
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
@@ -780,8 +795,8 @@ export default function HomePage() {
               <span className="text-white/95">Data Resmi</span>
               <span className="relative inline-block w-14 h-9 sm:w-16 sm:h-10 rounded-xl overflow-hidden border border-sky-200/35 align-middle">
                 <Image
-                  src="/images/detail-glass-contours.jpg"
-                  alt="Tekstur kontur kaca"
+                  src="/images/verification-desk-audit.jpg"
+                  alt="Kompas dan peta topografi audit data"
                   fill
                   sizes="64px"
                   className="object-cover"
@@ -808,8 +823,8 @@ export default function HomePage() {
               </span>
               <span className="relative inline-block w-14 h-9 sm:w-16 sm:h-10 rounded-xl overflow-hidden border border-sky-200/35 align-middle">
                 <Image
-                  src="/images/detail-globe-glow.jpg"
-                  alt="Bola dunia pemantauan bencana"
+                  src="/images/satellite-telemetry-station.jpg"
+                  alt="Stasiun pemantauan meteorologi"
                   fill
                   sizes="64px"
                   className="object-cover"
@@ -847,8 +862,8 @@ export default function HomePage() {
 
             <div className="group relative h-[380px] sm:h-[440px] rounded-3xl overflow-hidden border border-sky-200/20">
               <Image
-                src="/images/editorial-topo-glass.jpg"
-                alt="Direktori donasi eksternal terkurasi"
+                src="/images/aid-logistics-relief.jpg"
+                alt="Dokumentasi distribusi logistik bantuan di lapangan"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
@@ -856,16 +871,16 @@ export default function HomePage() {
               <div className="absolute inset-0 bg-gradient-to-t from-[#081d29]/92 via-[#0f3548]/30 to-transparent" aria-hidden="true" />
               <div className="relative z-10 h-full p-7 sm:p-9 flex flex-col justify-end items-start gap-3">
                 <span className="font-mono text-xs uppercase tracking-widest text-white/75">
-                  Ekosistem Eksternal Terkurasi
+                  Rekonsiliasi Berbasis Bukti
                 </span>
                 <h3 className="font-display font-semibold text-2xl sm:text-3xl text-white">
-                  Donasi Terverifikasi di Luar Platform
+                  Pelacakan Kebutuhan &amp; Bantuan Terkonfirmasi
                 </h3>
                 <p className="text-xs sm:text-sm text-white/80 max-w-md">
-                  Seluruh rekening &amp; pembayaran diproses pada lembaga kemanusiaan atau platform eksternal teraudit.
+                  Pantau kebutuhan warga terdampak, bantuan yang terkonfirmasi diterima, bukti lapangan, dan selisih pemenuhan.
                 </p>
-                <LinkButton variant="inverted" size="md" href="/bantuan/donasi">
-                  DIREKTORI DONASI →
+                <LinkButton variant="inverted" size="md" href="/kebutuhan">
+                  BUKA PELACAK KEBUTUHAN →
                 </LinkButton>
               </div>
             </div>
@@ -881,7 +896,7 @@ export default function HomePage() {
               <div>
                 <p className="text-lg sm:text-xl text-secondary-text">Tentang</p>
                 <h2 id="about-heading" className="font-display font-bold text-3xl sm:text-4xl text-primary mt-1">
-                  Bismillah Menang
+                  ResQMap Indonesia
                 </h2>
               </div>
 
@@ -893,10 +908,11 @@ export default function HomePage() {
             <ScrollReveal className="lg:col-span-7 space-y-7" delay={0.08} y={24}>
               <div className="space-y-4 max-w-2xl">
                 <p className="text-base sm:text-lg text-primary-text leading-relaxed">
-                  Di Bismillah Menang, setiap data bencana disajikan dengan prinsip{" "}
-                  <strong>evidence-first</strong>. Kami menyelaraskan telemetri resmi BMKG InaTEWS,
-                  BNPB Geoportal, PVMBG MAGMA, SITABA Kementerian PU, serta NASA FIRMS agar publik
-                  melihat fakta wilayah terdampak secara akurat tanpa sensasionalisme.
+                  Di ResQMap, setiap data bencana disajikan dengan prinsip{" "}
+                  <strong>Transparency of Disaster Needs and Confirmed Assistance</strong>. Kami
+                  menyelaraskan telemetri resmi BMKG InaTEWS, BNPB Geoportal, PVMBG MAGMA, SITABA
+                  Kementerian PU, serta NASA FIRMS untuk menautkan kejadian, dampak, kebutuhan, dan
+                  bantuan yang benar-benar terkonfirmasi diterima.
                 </p>
                 <p className="text-sm sm:text-base text-secondary-text leading-relaxed">
                   Platform ini bukan penampung dana atau pemroses pembayaran. Laporan komunitas dimoderasi
@@ -915,8 +931,8 @@ export default function HomePage() {
 
               <div className="relative h-72 sm:h-96 rounded-3xl overflow-hidden border border-border shadow-md">
                 <Image
-                  src="/images/editorial-obsidian-globe.jpg"
-                  alt="Ruang analisis informasi kebencanaan terpadu"
+                  src="/images/ops-command-desk.jpg"
+                  alt="Ruang kendali operasi informasi kebencanaan terpadu"
                   fill
                   sizes="(max-width: 1024px) 100vw, 58vw"
                   className="object-cover object-center"
@@ -1003,8 +1019,8 @@ export default function HomePage() {
             <div className="band6-card rounded-3xl border border-sky-200/20 bg-[#0d2a3a] overflow-hidden flex flex-col shadow-lg">
               <div className="relative h-72 w-full overflow-hidden">
                 <Image
-                  src="/images/detail-globe-glow.jpg"
-                  alt="Bola dunia analitik Google ADK dan MCP"
+                  src="/images/ops-command-desk.jpg"
+                  alt="Pusat pemantauan analitik Google ADK dan MCP"
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"
                   className="object-cover object-center"
@@ -1038,8 +1054,8 @@ export default function HomePage() {
             <div className="band6-card rounded-3xl border border-sky-200/20 bg-[#0d2a3a] overflow-hidden flex flex-col shadow-lg">
               <div className="relative h-72 w-full overflow-hidden">
                 <Image
-                  src="/images/detail-glass-contours.jpg"
-                  alt="Lapisan verifikasi moderasi Trust and Safety"
+                  src="/images/verification-desk-audit.jpg"
+                  alt="Audit peta dan verifikasi dokumen bukti lapangan"
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"
                   className="object-cover object-center"
@@ -1055,10 +1071,10 @@ export default function HomePage() {
                     <span className="font-mono text-[11px] text-sky-100/65">Moderasi Manusia</span>
                   </div>
                   <h3 className="font-display font-semibold text-2xl text-white">
-                    Laporan Warga &amp; Verifikasi Kampanye
+                    Laporan Warga &amp; Verifikasi Bantuan
                   </h3>
                   <p className="text-sm text-sky-100/75 leading-relaxed">
-                    Wajib login sebelum melapor atau mengajukan kampanye eksternal. Pemisahan peran antara
+                    Wajib login sebelum melapor atau mencatat kebutuhan atau bantuan diterima. Pemisahan peran antara
                     Pengguna Biasa, Moderator, dan Admin memastikan akuntabilitas penuh serta proteksi PII.
                   </p>
                 </div>

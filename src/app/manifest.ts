@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Bismillah Menang — Transparansi Bantuan Bencana Indonesia",
-    short_name: "Bismillah Menang",
+    name: "ResQMap — Transparansi Kebencanaan & Bantuan Terkonfirmasi",
+    short_name: "ResQMap",
     description:
-      "Platform transparansi informasi kebencanaan 38 provinsi, telemetri resmi BMKG/BNPB, asisten AI read-only, dan kurasi kampanye eksternal.",
+      "Platform transparansi kebencanaan berbasis peta: kejadian bencana, dampak, kebutuhan warga, dan bantuan terkonfirmasi diterima.",
     start_url: "/",
     display: "standalone",
     background_color: "#f3f7f9",
@@ -16,6 +16,11 @@ export default function manifest(): MetadataRoute.Manifest {
         src: "/favicon.ico",
         sizes: "48x48",
         type: "image/x-icon",
+      },
+      {
+        src: "/images/resqmap-logo.jpg",
+        sizes: "512x512",
+        type: "image/jpeg",
       },
     ],
   };

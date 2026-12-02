@@ -8,11 +8,11 @@ import type { PublicStatus } from "@/types/map";
 import { DisasterMapClient } from "./DisasterMapClient";
 
 export const metadata: Metadata = {
-  title: "Peta Nasional Bencana | Transparansi Bantuan Bencana",
+  title: "Peta Kebencanaan Indonesia | ResQMap",
   description:
-    "Peta interaktif sebaran bencana dan status distribusi bantuan di seluruh Indonesia. Data bersumber dari instansi resmi dan terverifikasi.",
+    "Peta interaktif kejadian bencana, wilayah terdampak, kebutuhan warga, dan bantuan terkonfirmasi di seluruh Indonesia.",
   openGraph: {
-    title: "Peta Nasional Bencana | Transparansi Bantuan Bencana",
+    title: "Peta Kebencanaan Indonesia | ResQMap",
     description: "Peta interaktif sebaran bencana dan status distribusi bantuan di seluruh Indonesia.",
     type: "website",
     locale: "id_ID",

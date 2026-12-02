@@ -8,11 +8,11 @@ import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { getAllCaseStudySummaries } from "@/lib/case-studies";
 
 export const metadata: Metadata = {
-  title: "Studi Kasus Bencana | Transparansi Bantuan Bencana",
+  title: "Studi Kasus Bencana | ResQMap",
   description:
     "Daftar studi kasus bencana di Indonesia dengan data dampak resmi BNPB & Kementerian PU, status akses bantuan per kabupaten/kota, serta jejak sumber terverifikasi.",
   openGraph: {
-    title: "Studi Kasus Bencana | Transparansi Bantuan Bencana",
+    title: "Studi Kasus Bencana | ResQMap",
     description: "Kumpulan studi kasus bencana di Indonesia dengan data terverifikasi.",
     type: "website",
     locale: "id_ID",

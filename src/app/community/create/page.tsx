@@ -5,7 +5,7 @@ import { ProcessSteps } from "@/components/ui/ProcessSteps";
 import { CommunityCreateClient } from "@/components/community/CommunityCreateClient";
 
 export const metadata: Metadata = {
-  title: "Kirim Laporan Komunitas | Transparansi Bantuan Bencana",
+  title: "Kirim Laporan Komunitas | ResQMap",
   description:
     "Kirim laporan kondisi bencana, akses jalan, dan kebutuhan warga secara terstruktur dengan perlindungan privasi dan moderasi manusia.",
 };
@@ -45,8 +45,8 @@ export default function CommunityCreatePage() {
         eyebrow="Community Trust & Safety"
         title="Kirim Laporan Lapangan Komunitas"
         description="Setiap laporan melewati pemeriksaan keamanan otomatis, perlindungan privasi UU PDP, dan tinjauan moderator manusia sebelum tampil di umpan publik."
-        imageSrc="/images/case-ntt-volcano.jpg"
-        imageAlt="Topografi wilayah pelaporan komunitas"
+        imageSrc="/images/community-field-report.jpg"
+        imageAlt="Koordinasi pelaporan kondisi lapangan komunitas"
       />
       <div className="container-main py-8 md:py-12">
         <div className="max-w-5xl mx-auto space-y-10">

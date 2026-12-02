@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/donation-auth';
+import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/session-auth';
 import {
   hydrateCommunityStoreFromDb,
   persistCommunityStateToDb,

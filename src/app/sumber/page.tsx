@@ -7,11 +7,11 @@ import { getSourcesRegistry } from "@/lib/site-data";
 import { SourcesRegistryClient, type SourceRegistryItem } from "./SourcesRegistryClient";
 
 export const metadata: Metadata = {
-  title: "Sumber Data | Transparansi Bantuan Bencana",
+  title: "Registri Sumber Data Resmi | ResQMap",
   description:
-    "Daftar lengkap sumber data bencana dan bantuan: instansi resmi, media, penelitian, dan editorial. Setiap sumber memiliki kategori, tanggal publikasi, dan akses.",
+    "Daftar lengkap sumber data kebencanaan ResQMap: instansi resmi, media, penelitian, dan editorial dengan status kesegaran, kategori, dan tanggal akses.",
   openGraph: {
-    title: "Sumber Data | Transparansi Bantuan Bencana",
+    title: "Registri Sumber Data Resmi | ResQMap",
     description: "Daftar lengkap sumber data bencana dan bantuan dengan kategori dan tanggal.",
     type: "website",
     locale: "id_ID",
@@ -61,8 +61,8 @@ export default function SourcesPage() {
         eyebrow="Audit & Provenansi Data"
         title="Sumber Data"
         description="Daftar lengkap sumber informasi yang terdaftar pada basis data platform beserta endpoint telemetri realtime yang digunakan pada Peta Nasional dan Analisis Tren."
-        imageSrc="/images/detail-globe-glow.jpg"
-        imageAlt="Latar bola dunia registri sumber data"
+        imageSrc="/images/satellite-telemetry-station.jpg"
+        imageAlt="Stasiun pemantauan meteorologi dan geofisika resmi Indonesia"
       />
       <section className="py-12 md:py-16 bg-background" aria-label="Registri sumber data">
         <div className="container-main">

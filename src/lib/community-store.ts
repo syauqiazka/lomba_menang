@@ -7,9 +7,10 @@ import {
   scanEvidenceBufferForSafety,
 } from '@/lib/community-safety';
 import { stripImageMetadataForPrivacy } from '@/lib/image-privacy';
+import { getPrivateObject, putPrivateObject } from '@/lib/object-storage';
 import { isDbCircuitOpen, prisma } from '@/lib/prisma';
 import { isSafePublicHttpUrl } from '@/lib/security';
-import type { SessionUser } from '@/lib/donation-auth';
+import type { SessionUser } from '@/lib/session-auth';
 import type {
   AccountEnforcementAction,
   CommunityAbuseCategory,
@@ -33,7 +34,7 @@ import type {
   PublicCommunityReportDTO,
   SafetyRiskLevel,
 } from '@/types/community';
-import type { UserRole } from '@/types/donation';
+import type { UserRole } from '@/types/auth';
 
 interface CommunityStoreState {
   reports: CommunityReportRecord[];
@@ -377,16 +378,21 @@ export async function persistCommunityStateToDb(): Promise<void> {
 
       const buf = EVIDENCE_MEMORY_BUFFERS.get(ev.storageKey);
       if (buf) {
+        const stored = await putPrivateObject({
+          storageKey: ev.storageKey,
+          mimeType: ev.mimeType,
+          bytes: buf,
+        });
         await prisma.privateFileBlob.upsert({
           where: { storageKey: ev.storageKey },
           create: {
             storageKey: ev.storageKey,
             mimeType: ev.mimeType,
-            bytes: Uint8Array.from(buf),
+            bytes: Uint8Array.from(stored.bytesForDbPointer),
           },
           update: {
             mimeType: ev.mimeType,
-            bytes: Uint8Array.from(buf),
+            bytes: Uint8Array.from(stored.bytesForDbPointer),
           },
         });
       }
@@ -495,8 +501,8 @@ export async function loadCommunityEvidenceBytesFromDb(storageKey: string): Prom
 
   try {
     const blob = await prisma.privateFileBlob.findUnique({ where: { storageKey } });
-    if (!blob) return null;
-    const buf = Buffer.from(blob.bytes);
+    const buf = await getPrivateObject(storageKey, blob?.bytes ?? null);
+    if (!buf) return null;
     EVIDENCE_MEMORY_BUFFERS.set(storageKey, buf);
     return buf;
   } catch {
@@ -1843,6 +1849,172 @@ export function listCommunityReportsForUser(userId: string): CommunityReportReco
   return loadCommunityState()
     .reports.filter((r) => r.submitterUserId === userId)
     .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
+}
+
+export interface CommunityPaginationMeta {
+  page: number;
+  limit: number;
+  totalCount: number;
+  totalPages: number;
+  hasMore: boolean;
+}
+
+export interface PaginatedCommunityResult<T> {
+  items: T[];
+  pagination: CommunityPaginationMeta;
+}
+
+function clampCommunityPagination(page?: number, limit?: number): { page: number; limit: number } {
+  const safePage = typeof page === 'number' && Number.isFinite(page) ? Math.max(1, Math.floor(page)) : 1;
+  const safeLimit =
+    typeof limit === 'number' && Number.isFinite(limit)
+      ? Math.min(50, Math.max(1, Math.floor(limit)))
+      : 20;
+  return { page: safePage, limit: safeLimit };
+}
+
+function buildPaginationMeta(page: number, limit: number, totalCount: number): CommunityPaginationMeta {
+  const totalPages = Math.max(1, Math.ceil(totalCount / limit));
+  return {
+    page,
+    limit,
+    totalCount,
+    totalPages,
+    hasMore: page * limit < totalCount,
+  };
+}
+
+export async function queryPublicCommunityReportsPaginated(filters?: {
+  category?: CommunityReportCategory;
+  provinceCode?: string;
+  page?: number;
+  limit?: number;
+}): Promise<PaginatedCommunityResult<PublicCommunityReportDTO>> {
+  const { page, limit } = clampCommunityPagination(filters?.page, filters?.limit);
+
+  if (shouldUseCommunityDb() && !isDbCircuitOpen()) {
+    try {
+      const where = {
+        moderationStatus: 'APPROVED' as const,
+        ...(filters?.category ? { category: filters.category } : {}),
+        ...(filters?.provinceCode ? { provinceCode: filters.provinceCode } : {}),
+      };
+      const [totalCount, rows] = await Promise.all([
+        prisma.communityReport.count({ where }),
+        prisma.communityReport.findMany({
+          where,
+          orderBy: [{ publishedAt: 'desc' }, { updatedAt: 'desc' }],
+          skip: (page - 1) * limit,
+          take: limit,
+          include: {
+            _count: {
+              select: {
+                evidence: {
+                  where: {
+                    isPublicApproved: true,
+                    privacyRedactionRequired: false,
+                    hasQrisMarker: false,
+                  },
+                },
+              },
+            },
+          },
+        }),
+      ]);
+
+      const items: PublicCommunityReportDTO[] = rows.map((r) => ({
+        id: r.id,
+        sourceKind: 'COMMUNITY_SUBMITTED' as const,
+        sourceBadgeLabel: 'Laporan Komunitas (Terverifikasi Moderator)',
+        category: r.category,
+        title: r.title,
+        description: r.description,
+        generalLocation: [r.villageName, r.regencyName, r.provinceName].filter(Boolean).join(', '),
+        provinceCode: r.provinceCode,
+        provinceName: r.provinceName,
+        observedAt: r.observedAt ? r.observedAt.toISOString() : undefined,
+        publishedAt: (r.publishedAt ?? r.updatedAt).toISOString(),
+        updatedAt: r.updatedAt.toISOString(),
+        verificationLabel: r.verificationLabel,
+        hasApprovedEvidence: r._count.evidence > 0,
+        approvedEvidenceCount: r._count.evidence,
+        verificationSummary: r.verificationSummary ?? undefined,
+        correctionNotice: r.correctionNotice ?? undefined,
+      }));
+
+      return { items, pagination: buildPaginationMeta(page, limit, totalCount) };
+    } catch {
+      await hydrateCommunityStoreFromDb();
+    }
+  }
+
+  const all = listPublicCommunityReports({
+    category: filters?.category,
+    provinceCode: filters?.provinceCode,
+  });
+  const start = (page - 1) * limit;
+  return {
+    items: all.slice(start, start + limit),
+    pagination: buildPaginationMeta(page, limit, all.length),
+  };
+}
+
+export async function queryUserCommunityReportsPaginated(
+  userId: string,
+  options?: { page?: number; limit?: number }
+): Promise<PaginatedCommunityResult<CommunityReportRecord>> {
+  const { page, limit } = clampCommunityPagination(options?.page, options?.limit);
+
+  if (shouldUseCommunityDb() && !isDbCircuitOpen()) {
+    try {
+      const where = { submitterUserId: userId };
+      const [totalCount, rows] = await Promise.all([
+        prisma.communityReport.count({ where }),
+        prisma.communityReport.findMany({
+          where,
+          orderBy: { submittedAt: 'desc' },
+          skip: (page - 1) * limit,
+          take: limit,
+        }),
+      ]);
+      const items: CommunityReportRecord[] = rows.map((r) => ({
+        id: r.id,
+        submitterUserId: r.submitterUserId,
+        category: r.category,
+        title: r.title,
+        description: r.description,
+        provinceCode: r.provinceCode,
+        provinceName: r.provinceName,
+        regencyName: r.regencyName,
+        districtName: r.districtName ?? undefined,
+        villageName: r.villageName ?? undefined,
+        observedAt: r.observedAt ? r.observedAt.toISOString() : undefined,
+        submittedAt: r.submittedAt.toISOString(),
+        publishedAt: r.publishedAt ? r.publishedAt.toISOString() : undefined,
+        updatedAt: r.updatedAt.toISOString(),
+        optionalReferenceUrl: r.optionalReferenceUrl ?? undefined,
+        moderationStatus: r.moderationStatus,
+        verificationLabel: r.verificationLabel,
+        overallRiskLevel: r.overallRiskLevel,
+        restrictedQueue: r.restrictedQueue,
+        privacyRedactionApplied: r.privacyRedactionApplied,
+        contentHash: r.contentHash,
+        verificationSummary: r.verificationSummary ?? undefined,
+        correctionNotice: r.correctionNotice ?? undefined,
+        honestyConfirmed: r.honestyConfirmed,
+      }));
+      return { items, pagination: buildPaginationMeta(page, limit, totalCount) };
+    } catch {
+      await hydrateCommunityStoreFromDb();
+    }
+  }
+
+  const all = listCommunityReportsForUser(userId);
+  const start = (page - 1) * limit;
+  return {
+    items: all.slice(start, start + limit),
+    pagination: buildPaginationMeta(page, limit, all.length),
+  };
 }
 
 export function getCommunityModerationOverview(filters?: {

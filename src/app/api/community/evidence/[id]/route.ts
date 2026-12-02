@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getSessionFromRequest } from '@/lib/donation-auth';
+import { getSessionFromRequest } from '@/lib/session-auth';
 import { getCommunityEvidenceForDownloadWithDb } from '@/lib/community-store';
 
 export async function GET(

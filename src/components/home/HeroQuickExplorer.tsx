@@ -25,10 +25,10 @@ const ACCESS_STATUSES = [
 ];
 
 const DESTINATIONS = [
-  { value: "/peta", label: "Peta Nasional Live" },
-  { value: "/tren", label: "Tren 38 Provinsi" },
+  { value: "/peta", label: "Peta Kebencanaan" },
+  { value: "/kejadian", label: "Daftar Kejadian & Dampak" },
+  { value: "/kebutuhan", label: "Kebutuhan & Bantuan" },
   { value: "/asisten", label: "Asisten Analis AI" },
-  { value: "/bantuan/donasi", label: "Direktori Donasi" },
 ];
 
 export function HeroQuickExplorer() {

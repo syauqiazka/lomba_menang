@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { validateEvidenceUpload } from '@/lib/donation-policy';
+import { validateEvidenceUpload } from '@/lib/evidence-validation';
 import type {
   CommunitySafetyCheckName,
   CommunitySafetyOutcome,

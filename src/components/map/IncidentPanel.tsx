@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import Link from 'next/link';
 import type { DisasterIncidentDTO, IncidentCategory } from '@/types/map';
 import { Button } from '@/components/ui/Button';
 import {
@@ -74,7 +75,7 @@ export function IncidentPanel({
               {incident.categoryLabel}
             </span>
             <span className="px-2 py-0.5 rounded text-[11px] font-mono border border-border bg-secondary-background text-secondary-text">
-              {incident.source.isLive ? 'Feed Resmi Live' : 'Snapshot Resmi'}
+              {incident.source.isLive ? 'LIVE · Sumber Resmi' : 'SNAPSHOT · Tersimpan'}
             </span>
           </div>
           <h2 className="font-display font-semibold text-base text-primary leading-snug">
@@ -448,7 +449,7 @@ export function IncidentPanel({
               {formatDateTimeWIB(incident.source.updatedAt)}
             </time>
           </p>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 pt-1">
             {isSafeHttpUrl(incident.source.url) && (
               <a
                 href={incident.source.url}
@@ -459,6 +460,12 @@ export function IncidentPanel({
                 Buka sumber resmi →
               </a>
             )}
+            <Link href="/kejadian" className="inline-block text-primary underline hover:text-black">
+              Detail Kejadian &amp; Kebutuhan →
+            </Link>
+            <Link href="/kebutuhan" className="inline-block text-primary underline hover:text-black">
+              Selisih Bantuan →
+            </Link>
             {isSafeHttpUrl(incident.metrics?.shakemapUrl) && (
               <a
                 href={incident.metrics.shakemapUrl}

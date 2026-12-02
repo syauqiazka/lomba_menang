@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 
@@ -13,21 +14,21 @@ export function Footer() {
           {/* Brand Column */}
           <div className="footer-col lg:col-span-4 space-y-4">
             <Link href="/" className="inline-flex items-center gap-2.5 font-display font-bold text-2xl text-white">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#f5b731] text-[#092230]">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                  />
-                </svg>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full overflow-hidden ring-1 ring-[#f5b731]/65 bg-[#0f3548]">
+                <Image
+                  src="/images/resqmap-logo.jpg"
+                  alt=""
+                  width={32}
+                  height={32}
+                  className="h-8 w-8 object-cover"
+                />
               </span>
-              <span>Transparansi Bencana</span>
+              <span>ResQMap</span>
             </Link>
             <p className="text-sky-100/75 text-xs md:text-sm leading-relaxed max-w-sm">
-              Platform transparansi informasi bencana, telemetri BMKG &amp; BNPB, serta kurasi
-              kampanye kemanusiaan eksternal Indonesia — tanpa pengumpulan donasi internal.
+              Platform transparansi informasi kebencanaan Indonesia: memetakan lokasi kejadian,
+              dampak wilayah, kebutuhan warga, dan bantuan terkonfirmasi diterima secara terbuka —
+              tanpa penggalangan dana maupun donasi.
             </p>
           </div>
 
@@ -38,24 +39,24 @@ export function Footer() {
             </h4>
             <ul className="space-y-2.5 text-sm text-sky-100/75">
               <li><Link href="/" className="hover:text-white transition-colors">Beranda</Link></li>
-              <li><Link href="/peta" className="hover:text-white transition-colors">Peta Nasional Live</Link></li>
+              <li><Link href="/peta" className="hover:text-white transition-colors">Peta Kebencanaan</Link></li>
+              <li><Link href="/kejadian" className="hover:text-white transition-colors">Daftar Kejadian &amp; Dampak</Link></li>
+              <li><Link href="/kebutuhan" className="hover:text-white transition-colors">Kebutuhan &amp; Bantuan</Link></li>
               <li><Link href="/tren" className="hover:text-white transition-colors">Tren Bencana 38 Provinsi</Link></li>
-              <li><Link href="/asisten" className="hover:text-white transition-colors">Asisten Analis AI</Link></li>
-              <li><Link href="/kasus" className="hover:text-white transition-colors">Studi Kasus Prioritas</Link></li>
             </ul>
           </nav>
 
-          {/* Komunitas & Bantuan */}
-          <nav aria-label="Komunitas dan bantuan" className="footer-col lg:col-span-3">
+          {/* Komunitas & Verifikasi */}
+          <nav aria-label="Komunitas dan verifikasi" className="footer-col lg:col-span-3">
             <h4 className="font-mono text-xs uppercase tracking-widest text-[#f5b731] mb-4">
-              Komunitas &amp; Bantuan
+              Komunitas &amp; Verifikasi
             </h4>
             <ul className="space-y-2.5 text-sm text-sky-100/75">
-              <li><Link href="/community" className="hover:text-white transition-colors">Komunitas Terverifikasi</Link></li>
-              <li><Link href="/community/guidelines" className="hover:text-white transition-colors">Pedoman Komunitas</Link></li>
-              <li><Link href="/bantuan/donasi" className="hover:text-white transition-colors">Direktori Donasi Eksternal</Link></li>
-              <li><Link href="/bantuan/ajukan-kampanye" className="hover:text-white transition-colors">Ajukan Kampanye</Link></li>
-              <li><Link href="/bantu" className="hover:text-white transition-colors">Saluran Bantuan Resmi</Link></li>
+              <li><Link href="/community" className="hover:text-white transition-colors">Laporan Masyarakat</Link></li>
+              <li><Link href="/community/guidelines" className="hover:text-white transition-colors">Pedoman Verifikasi</Link></li>
+              <li><Link href="/asisten" className="hover:text-white transition-colors">Asisten Analis AI</Link></li>
+              <li><Link href="/kasus" className="hover:text-white transition-colors">Studi Kasus Prioritas</Link></li>
+              <li><Link href="/bantu" className="hover:text-white transition-colors">Saluran Resmi Pemerintah</Link></li>
             </ul>
           </nav>
 
@@ -68,7 +69,7 @@ export function Footer() {
               <li><Link href="/metodologi" className="hover:text-white transition-colors">Metodologi</Link></li>
               <li><Link href="/sumber" className="hover:text-white transition-colors">Sumber Data Resmi</Link></li>
               <li><Link href="/akun" className="hover:text-white transition-colors">Dasbor Akun</Link></li>
-              <li><Link href="/login" className="hover:text-white transition-colors">Masuk / Portal Staff</Link></li>
+              <li><Link href="/login" className="hover:text-white transition-colors">Masuk / Portal Verifikator</Link></li>
             </ul>
           </nav>
         </ScrollReveal>
@@ -77,11 +78,11 @@ export function Footer() {
         <div className="mt-10 pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-3 text-xs text-white/85">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-4 py-1.5 font-mono text-[11px]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80]" aria-hidden="true" />
-            0% Penampungan Dana Internal
+            0% Penggalangan Dana &amp; Pembayaran
           </span>
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-4 py-1.5 font-mono text-[11px]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" aria-hidden="true" />
-            Data Resmi BMKG · BNPB · PU
+            Data Resmi BMKG · BNPB · PVMBG
           </span>
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-4 py-1.5 font-mono text-[11px]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#f5b731]" aria-hidden="true" />
@@ -92,12 +93,12 @@ export function Footer() {
         {/* Monumental Edge-to-Edge Architectural Wordmark */}
         <div className="mt-8 mb-6 overflow-hidden" aria-hidden="true">
           <p className="text-[clamp(2.25rem,8.5vw,7.5rem)] font-display font-extrabold tracking-[-0.04em] leading-none text-sky-200/[0.08] select-none text-center uppercase whitespace-nowrap">
-            BISMILLAH MENANG
+            RESQMAP
           </p>
         </div>
 
         <div className="pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/55">
-          <p>© {currentYear} Bismillah Menang — Transparansi Bantuan Bencana Indonesia.</p>
+          <p>© {currentYear} ResQMap — Transparency of Disaster Needs and Confirmed Assistance.</p>
           <div className="flex items-center gap-4">
             <Link href="/metodologi" className="hover:text-white transition-colors">
               Standar Metodologi

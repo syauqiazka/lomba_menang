@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
@@ -8,17 +9,18 @@ import { useAuthSession } from "@/hooks/useAuthSession";
 const primaryNav = [
   { name: "Beranda", href: "/" },
   { name: "Peta", href: "/peta" },
+  { name: "Kejadian", href: "/kejadian" },
+  { name: "Kebutuhan", href: "/kebutuhan" },
   { name: "Tren", href: "/tren" },
-  { name: "Asisten AI", href: "/asisten" },
   { name: "Komunitas", href: "/community" },
-  { name: "Donasi", href: "/bantuan/donasi" },
-  { name: "Studi Kasus", href: "/kasus" },
+  { name: "Asisten AI", href: "/asisten" },
 ];
 
 const secondaryInfoNav = [
+  { name: "Studi Kasus", href: "/kasus" },
   { name: "Metodologi", href: "/metodologi" },
   { name: "Sumber Data", href: "/sumber" },
-  { name: "Saluran Bantuan", href: "/bantu" },
+  { name: "Saluran Resmi", href: "/bantu" },
 ];
 
 const allMobileNav = [...primaryNav, ...secondaryInfoNav];
@@ -86,32 +88,24 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
             className={`flex items-center gap-2.5 font-display font-bold text-base sm:text-lg tracking-tight whitespace-nowrap min-w-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-full px-1 py-1 flex-shrink-0 ${
               useDarkOverlayHeader ? "text-white" : "text-primary"
             }`}
-            aria-label="Transparansi Bantuan Bencana - Beranda"
+            aria-label="ResQMap - Beranda"
           >
             <span
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-full overflow-hidden border transition-colors ${
                 useDarkOverlayHeader
-                  ? "border-white/30 bg-white/15 backdrop-blur-md text-white"
-                  : "border-primary/15 bg-primary text-white"
+                  ? "border-white/35 ring-1 ring-white/20"
+                  : "border-primary/20 ring-1 ring-primary/10"
               }`}
             >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                />
-              </svg>
+              <Image
+                src="/images/resqmap-logo.jpg"
+                alt=""
+                width={32}
+                height={32}
+                className="h-8 w-8 object-cover"
+              />
             </span>
-            <span className="hidden sm:inline">Transparansi Bencana</span>
-            <span className="sm:hidden">Transparansi</span>
+            <span>ResQMap</span>
           </Link>
 
           {/* Center Floating Frosted Glass Pill Container */}
@@ -327,12 +321,12 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                 Moderasi Komunitas
               </Link>
               <Link
-                href="/moderasi"
+                href="/verifikasi"
                 className={`underline hover:text-white ${
-                  pathname.startsWith("/moderasi") ? "font-semibold text-white" : "text-white/75"
+                  pathname.startsWith("/verifikasi") ? "font-semibold text-white" : "text-white/75"
                 }`}
               >
-                Moderasi Donasi Eksternal
+                Verifikasi Kebutuhan &amp; Bantuan
               </Link>
               <Link
                 href="/akun"
@@ -412,11 +406,11 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                       [{user.role}] Panel Moderasi Komunitas
                     </Link>
                     <Link
-                      href="/moderasi"
+                      href="/verifikasi"
                       className="px-4 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-sm font-medium"
                       onClick={() => setIsMobileMenuOpen(false)}
                     >
-                      [{user.role}] Moderasi Donasi Eksternal
+                      [{user.role}] Verifikasi Kebutuhan &amp; Bantuan
                     </Link>
                     <button
                       type="button"

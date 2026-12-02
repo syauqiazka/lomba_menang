@@ -136,7 +136,8 @@ export interface ApiSecurityDecision {
   signals: string[];
 }
 
-const WINDOW_MS = 60_000;
+export const RATE_LIMIT_WINDOW_MS = 60_000;
+const WINDOW_MS = RATE_LIMIT_WINDOW_MS;
 const MAX_BUCKETS = 2_000;
 const rateLimitStore = new Map<string, number[]>();
 
@@ -144,7 +145,7 @@ export function resetRateLimitStore(): void {
   rateLimitStore.clear();
 }
 
-function getBucketConfig(pathname: string, search: string): { bucket: string; limit: number } {
+export function getApiRateLimitBucket(pathname: string, search: string): { bucket: string; limit: number } {
   if (pathname.startsWith('/api/community/moderation/')) {
     return { bucket: 'community_moderation', limit: 40 };
   }
@@ -154,14 +155,23 @@ function getBucketConfig(pathname: string, search: string): { bucket: string; li
   if (pathname.startsWith('/api/community/')) {
     return { bucket: 'community', limit: 15 };
   }
+  if (pathname.startsWith('/api/auth/password-reset')) {
+    return { bucket: 'auth_password_reset', limit: 5 };
+  }
+  if (pathname.startsWith('/api/auth/verify-email')) {
+    return { bucket: 'auth_verify_email', limit: 8 };
+  }
   if (pathname.startsWith('/api/auth/session')) {
     return { bucket: 'auth_session', limit: 15 };
   }
-  if (pathname.startsWith('/api/donations/')) {
-    return { bucket: 'donations', limit: 20 };
+  if (pathname.startsWith('/api/aid/verify')) {
+    return { bucket: 'aid_verify', limit: 40 };
   }
-  if (pathname.startsWith('/api/moderation/')) {
-    return { bucket: 'moderation', limit: 40 };
+  if (pathname.startsWith('/api/aid/')) {
+    return { bucket: 'aid', limit: 25 };
+  }
+  if (pathname.startsWith('/api/events/')) {
+    return { bucket: 'events', limit: 60 };
   }
   if (pathname.startsWith('/api/agent')) {
     return { bucket: 'agent', limit: 12 };
@@ -181,6 +191,10 @@ function getBucketConfig(pathname: string, search: string): { bucket: string; li
   return { bucket: 'api_default', limit: 60 };
 }
 
+function getBucketConfig(pathname: string, search: string): { bucket: string; limit: number } {
+  return getApiRateLimitBucket(pathname, search);
+}
+
 function isAllowedMethodForPath(pathname: string, method: string): boolean {
   if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') {
     return true;
@@ -191,7 +205,12 @@ function isAllowedMethodForPath(pathname: string, method: string): boolean {
   if (method === 'DELETE' && pathname.startsWith('/api/mcp/')) {
     return true;
   }
-  if (method === 'POST' && pathname === '/api/auth/session') {
+  if (
+    method === 'POST' &&
+    (pathname === '/api/auth/session' ||
+      pathname === '/api/auth/verify-email' ||
+      pathname === '/api/auth/password-reset')
+  ) {
     return true;
   }
   if (method === 'DELETE' && pathname === '/api/auth/session') {
@@ -199,14 +218,14 @@ function isAllowedMethodForPath(pathname: string, method: string): boolean {
   }
   if (
     method === 'POST' &&
-    (pathname === '/api/donations/applications' ||
-      pathname === '/api/donations/evidence' ||
-      pathname === '/api/donations/reports' ||
-      pathname.startsWith('/api/moderation/'))
+    (pathname === '/api/aid/needs' ||
+      pathname === '/api/aid/deliveries' ||
+      pathname === '/api/aid/evidence' ||
+      pathname === '/api/aid/verify')
   ) {
     return true;
   }
-  if (method === 'PATCH' && pathname.startsWith('/api/moderation/')) {
+  if (method === 'PATCH' && pathname.startsWith('/api/aid/verify')) {
     return true;
   }
   if (
