@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState, FormEvent } from "react";
-import { useRippleTransition } from "@/components/transition/RippleTransitionProvider";
+import { useState, FormEvent } from "react";
+import { useRouter } from "next/navigation";
 
 const PROVINCES = [
   { code: "", label: "Seluruh Indonesia (38 Prov)" },
@@ -31,29 +31,23 @@ const DESTINATIONS = [
 ];
 
 export function HeroQuickExplorer() {
-  const { navigateWithRipple } = useRippleTransition();
-  const submitBtnRef = useRef<HTMLButtonElement>(null);
+  const router = useRouter();
   const [provinceCode, setProvinceCode] = useState("");
   const [status, setStatus] = useState("");
   const [targetRoute, setTargetRoute] = useState("/peta");
 
   function handleNavigate(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const rect = submitBtnRef.current?.getBoundingClientRect();
-    const origin = rect
-      ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
-      : null;
-
     if (targetRoute === "/peta") {
       const qs = new URLSearchParams();
       if (provinceCode) qs.set("prov", provinceCode);
       if (status) qs.set("status", status);
       const query = qs.toString();
       const destUrl = query ? `/peta?${query}` : "/peta";
-      navigateWithRipple(destUrl, origin);
+      router.push(destUrl);
       return;
     }
-    navigateWithRipple(targetRoute, origin);
+    router.push(targetRoute);
   }
 
   return (
@@ -128,7 +122,6 @@ export function HeroQuickExplorer() {
 
         <div className="lg:col-span-2">
           <button
-            ref={submitBtnRef}
             type="submit"
             className="w-full min-h-[48px] rounded-xl bg-[#0f3548] px-4 py-2.5 text-xs sm:text-sm font-medium text-white hover:bg-[#16697a] transition-colors cursor-pointer"
           >
