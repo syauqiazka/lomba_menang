@@ -10,6 +10,7 @@ import {
   type DisasterEventDetailDTO,
 } from "@/types/aid";
 import { NO_DATA_NOTICE_ID } from "@/lib/data-quality";
+import { ArrowRightIcon } from "@/components/ui/DirectionIcon";
 
 function formatWib(iso?: string): string {
   if (!iso) return "—";
@@ -93,7 +94,7 @@ export function EventDetailClient({
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 w-full lg:w-auto">
             <label className="inline-flex items-center gap-2 text-xs font-medium text-secondary-text cursor-pointer select-none">
               <input
                 type="checkbox"
@@ -106,7 +107,7 @@ export function EventDetailClient({
             </label>
             <Link
               href={`/kebutuhan?eventId=${encodeURIComponent(event.id)}`}
-              className="min-h-[40px] inline-flex items-center rounded-full bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-accent transition-colors"
+              className="min-h-[42px] w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-accent transition-colors"
             >
               + Catat Kebutuhan / Bantuan
             </Link>
@@ -132,54 +133,57 @@ export function EventDetailClient({
 
         {/* Core KPI Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
-          <div className="rounded-xl border border-border bg-[#faf8f2] p-4">
+          <div className="min-w-0 rounded-xl border border-border bg-[#faf8f2] p-3.5 sm:p-4">
             <p className="text-[11px] font-mono uppercase tracking-wider text-secondary-text">
               Wilayah Terdampak
             </p>
-            <p className="font-display text-2xl font-bold text-primary mt-1">
-              {event.impactedRegionsCount} Kab/Kota
+            <p className="font-display text-xl sm:text-2xl font-bold text-primary mt-1 tabular-nums leading-tight break-words">
+              <span>{event.impactedRegionsCount}</span>{" "}
+              <span className="text-xs sm:text-sm font-medium text-secondary-text">Kab/Kota</span>
             </p>
-            <p className="text-[11px] text-secondary-text mt-0.5">
+            <p className="text-[11px] text-secondary-text mt-1">
               {event.statsCount} metrik sumber resmi
             </p>
           </div>
 
-          <div className="rounded-xl border border-border bg-[#faf8f2] p-4">
+          <div className="min-w-0 rounded-xl border border-border bg-[#faf8f2] p-3.5 sm:p-4">
             <p className="text-[11px] font-mono uppercase tracking-wider text-secondary-text">
               Kebutuhan Terverifikasi
             </p>
-            <p className="font-display text-2xl font-bold text-primary mt-1">
-              {reconciliation.verifiedNeedCount} Catatan
+            <p className="font-display text-xl sm:text-2xl font-bold text-primary mt-1 tabular-nums leading-tight break-words">
+              <span>{reconciliation.verifiedNeedCount}</span>{" "}
+              <span className="text-xs sm:text-sm font-medium text-secondary-text">Catatan</span>
             </p>
-            <p className="text-[11px] text-secondary-text mt-0.5">
+            <p className="text-[11px] text-secondary-text mt-1">
               {reconciliation.unverifiedNeedCount} menunggu verifikasi
             </p>
           </div>
 
-          <div className="rounded-xl border border-border bg-[#faf8f2] p-4">
+          <div className="min-w-0 rounded-xl border border-border bg-[#faf8f2] p-3.5 sm:p-4">
             <p className="text-[11px] font-mono uppercase tracking-wider text-secondary-text">
               Bantuan Diterima (Verified)
             </p>
-            <p className="font-display text-2xl font-bold text-emerald-800 mt-1">
-              {reconciliation.confirmedDeliveryCount} Pengiriman
+            <p className="font-display text-xl sm:text-2xl font-bold text-emerald-800 mt-1 tabular-nums leading-tight break-words">
+              <span>{reconciliation.confirmedDeliveryCount}</span>{" "}
+              <span className="text-xs sm:text-sm font-medium text-emerald-700">Pengiriman</span>
             </p>
-            <p className="text-[11px] text-secondary-text mt-0.5">
+            <p className="text-[11px] text-secondary-text mt-1">
               {reconciliation.unverifiedDeliveryCount} menunggu · {reconciliation.rejectedCount} ditolak
             </p>
           </div>
 
-          <div className="rounded-xl border border-border bg-[#faf8f2] p-4">
+          <div className="min-w-0 rounded-xl border border-border bg-[#faf8f2] p-3.5 sm:p-4">
             <p className="text-[11px] font-mono uppercase tracking-wider text-secondary-text">
               Status Selisih Kebutuhan
             </p>
-            <p className="font-display text-lg font-bold text-primary mt-1 leading-snug">
+            <p className="font-display text-lg font-bold text-primary mt-1 leading-snug break-words">
               {reconciliation.summaryStatus === "INSUFFICIENT_DATA"
                 ? "Belum cukup data"
                 : reconciliation.overallFulfillmentPct !== null
                   ? `${reconciliation.overallFulfillmentPct}% Terpenuhi`
                   : "Terhitung per Satuan"}
             </p>
-            <p className="text-[11px] text-secondary-text mt-0.5">
+            <p className="text-[11px] text-secondary-text mt-1">
               {reconciliation.rows.length} kelompok item &amp; wilayah
             </p>
           </div>
@@ -243,9 +247,10 @@ export function EventDetailClient({
               <div className="pt-2 flex flex-wrap justify-center gap-3">
                 <Link
                   href={`/kebutuhan?eventId=${encodeURIComponent(event.id)}`}
-                  className="min-h-[42px] inline-flex items-center rounded-full bg-primary px-5 py-2 text-xs font-medium text-white"
+                  className="min-h-[42px] inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2 text-xs font-medium text-white"
                 >
-                  Catat Kebutuhan / Bantuan →
+                  <span>Catat Kebutuhan / Bantuan</span>
+                  <ArrowRightIcon className="h-3.5 w-3.5" />
                 </Link>
               </div>
             </div>
@@ -537,9 +542,10 @@ export function EventDetailClient({
                               href={imp.sourceUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-primary underline"
+                              className="inline-flex items-center gap-1 text-primary underline"
                             >
-                              Tautan sumber →
+                              <span>Tautan sumber</span>
+                              <ArrowRightIcon className="h-3 w-3" />
                             </a>
                           )}
                         </td>

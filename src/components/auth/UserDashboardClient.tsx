@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthSession } from "@/hooks/useAuthSession";
+import { OtpInput } from "@/components/ui/OtpInput";
+import { ArrowRightIcon } from "@/components/ui/DirectionIcon";
 import type { CommunityReportRecord } from "@/types/community";
 
 export function UserDashboardClient() {
@@ -113,9 +115,10 @@ export function UserDashboardClient() {
         <div className="pt-2">
           <Link
             href="/login?next=/akun"
-            className="min-h-[44px] inline-flex items-center rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white"
+            className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white"
           >
-            Masuk ke Akun →
+            Masuk ke Akun
+            <ArrowRightIcon className="h-4 w-4" />
           </Link>
         </div>
       </div>
@@ -179,22 +182,20 @@ export function UserDashboardClient() {
                 </button>
               </div>
               {otpRequested && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={6}
-                    value={otpCode}
-                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                    placeholder="Kode OTP 6 digit"
-                    aria-label="Kode OTP verifikasi email"
-                    className="min-h-[40px] w-40 rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-mono text-sm tracking-widest"
-                  />
+                <div className="space-y-2.5 pt-1">
+                  <div className="max-w-xs">
+                    <OtpInput
+                      value={otpCode}
+                      onChange={setOtpCode}
+                      disabled={verifySubmitting}
+                      ariaLabel="Kode OTP verifikasi email 6 digit"
+                    />
+                  </div>
                   <button
                     type="button"
-                    disabled={verifySubmitting || otpCode.length !== 6}
+                    disabled={verifySubmitting || otpCode.replace(/\D/g, "").length !== 6}
                     onClick={() => void handleConfirmVerificationOtp()}
-                    className="min-h-[40px] rounded-lg bg-primary px-3.5 py-1.5 text-xs font-medium text-white hover:bg-accent disabled:opacity-40 cursor-pointer"
+                    className="min-h-[40px] rounded-lg bg-primary px-4 py-1.5 text-xs font-medium text-white hover:bg-accent disabled:opacity-40 cursor-pointer"
                   >
                     Konfirmasi OTP
                   </button>
@@ -229,9 +230,10 @@ export function UserDashboardClient() {
           {isStaff && (
             <Link
               href="/verifikasi"
-              className="min-h-[44px] inline-flex items-center rounded-lg border border-indigo-300 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-950"
+              className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-950"
             >
-              Buka Panel Verifikasi →
+              Buka Panel Verifikasi
+              <ArrowRightIcon className="h-4 w-4" />
             </Link>
           )}
           <button
@@ -250,8 +252,9 @@ export function UserDashboardClient() {
           <h3 className="font-display text-xl font-semibold text-primary">
             Laporan Komunitas Saya ({myReports.length})
           </h3>
-          <Link href="/community/create" className="text-xs underline text-primary">
-            Buat Laporan Baru →
+          <Link href="/community/create" className="inline-flex items-center gap-1 text-xs underline text-primary">
+            Buat Laporan Baru
+            <ArrowRightIcon className="h-3.5 w-3.5" />
           </Link>
         </div>
         {myReports.length === 0 ? (
@@ -293,8 +296,9 @@ export function UserDashboardClient() {
           <h3 className="font-display text-xl font-semibold text-primary">
             Pelacakan Kebutuhan &amp; Bantuan Terkonfirmasi
           </h3>
-          <Link href="/kebutuhan" className="text-xs underline text-primary">
-            Buka Panel Kebutuhan →
+          <Link href="/kebutuhan" className="inline-flex items-center gap-1 text-xs underline text-primary">
+            Buka Panel Kebutuhan
+            <ArrowRightIcon className="h-3.5 w-3.5" />
           </Link>
         </div>
         <p className="text-sm text-secondary-text">

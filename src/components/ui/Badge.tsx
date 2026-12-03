@@ -54,5 +54,12 @@ export function StatusBadge({ status }: { status: string }) {
     "Belum terverifikasi": "status-belum-terverifikasi",
   };
 
-  return <Badge variant={statusMap[status] || "neutral"}>{status}</Badge>;
+  return (
+    <Badge
+      variant={statusMap[status] || "neutral"}
+      className="whitespace-normal text-left leading-snug max-w-full"
+    >
+      {status}
+    </Badge>
+  );
 }

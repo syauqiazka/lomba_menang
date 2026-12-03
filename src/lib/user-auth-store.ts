@@ -239,6 +239,381 @@ export async function registerApplicantAccount(input: {
   }
 }
 
+export async function requestRegistrationEmailOtp(input: {
+  displayName: string;
+  email: string;
+  password: string;
+}): Promise<
+  | {
+      ok: true;
+      emailMasked: string;
+      deliveryProvider: 'resend' | 'memory-test' | 'dev-noop';
+    }
+  | { ok: false; status: number; code: string; message: string }
+> {
+  const normalizedEmail = input.email.trim().toLowerCase();
+  const cleanName = input.displayName.trim();
+
+  if (cleanName.length < 2 || cleanName.length > 80) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'VALIDATION_ERROR',
+      message: 'Nama tampilan harus antara 2 hingga 80 karakter.',
+    };
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 120) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'VALIDATION_ERROR',
+      message: 'Format alamat email tidak valid.',
+    };
+  }
+
+  if (input.password.length < 8 || input.password.length > 128) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'VALIDATION_ERROR',
+      message: 'Kata sandi harus antara 8 hingga 128 karakter.',
+    };
+  }
+
+  if (shouldUseMemoryStore()) {
+    if (inMemoryAccounts.has(normalizedEmail)) {
+      return {
+        ok: false,
+        status: 409,
+        code: 'EMAIL_ALREADY_REGISTERED',
+        message: 'Email sudah terdaftar. Silakan masuk dengan kata sandi Anda.',
+      };
+    }
+  } else {
+    if (isDbCircuitOpen()) {
+      return {
+        ok: false,
+        status: 503,
+        code: 'AUTH_DB_UNAVAILABLE',
+        message: 'Layanan autentikasi database sedang tidak tersedia. Coba beberapa saat lagi.',
+      };
+    }
+    try {
+      const existing = await prisma.userAccount.findUnique({
+        where: { email: normalizedEmail },
+        select: { id: true },
+      });
+      if (existing) {
+        return {
+          ok: false,
+          status: 409,
+          code: 'EMAIL_ALREADY_REGISTERED',
+          message: 'Email sudah terdaftar. Silakan masuk dengan kata sandi Anda.',
+        };
+      }
+    } catch {
+      return {
+        ok: false,
+        status: 503,
+        code: 'AUTH_DB_UNAVAILABLE',
+        message: 'Gagal memeriksa ketersediaan email di database.',
+      };
+    }
+  }
+
+  const otpCode = generateSixDigitOtp();
+  const codeHash = hashOtpCode(normalizedEmail, 'EMAIL_VERIFY', otpCode);
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + OTP_TTL_MS);
+
+  if (shouldUseMemoryStore()) {
+    for (const t of inMemoryAuthTokens) {
+      if (t.email === normalizedEmail && t.purpose === 'EMAIL_VERIFY' && !t.usedAt) {
+        t.usedAt = now.toISOString();
+      }
+    }
+    inMemoryAuthTokens.push({
+      id: `tok_${crypto.randomUUID().slice(0, 12)}`,
+      email: normalizedEmail,
+      purpose: 'EMAIL_VERIFY',
+      codeHash,
+      attempts: 0,
+      expiresAt: expiresAt.toISOString(),
+      usedAt: null,
+      createdAt: now.toISOString(),
+    });
+  } else {
+    try {
+      await prisma.authToken.updateMany({
+        where: { email: normalizedEmail, purpose: 'EMAIL_VERIFY', usedAt: null },
+        data: { usedAt: now },
+      });
+      await prisma.authToken.create({
+        data: {
+          email: normalizedEmail,
+          purpose: 'EMAIL_VERIFY',
+          codeHash,
+          expiresAt,
+        },
+      });
+    } catch {
+      return {
+        ok: false,
+        status: 503,
+        code: 'AUTH_DB_UNAVAILABLE',
+        message: 'Gagal membuat kode verifikasi email pendaftaran.',
+      };
+    }
+  }
+
+  const sent = await sendTransactionalEmail({
+    to: normalizedEmail,
+    subject: '[ResQMap] Kode Verifikasi Pendaftaran Akun',
+    text: `Halo ${cleanName},\n\nKode OTP verifikasi pendaftaran akun ResQMap Anda adalah: ${otpCode}\nKode berlaku selama 15 menit dan hanya dapat digunakan satu kali.`,
+    purpose: 'EMAIL_VERIFY',
+    otpCode,
+  });
+
+  if (!sent.delivered && (sent.provider === 'resend' || process.env.NODE_ENV === 'production')) {
+    return {
+      ok: false,
+      status: sent.provider === 'resend' ? 502 : 503,
+      code: 'EMAIL_DELIVERY_FAILED',
+      message: sent.errorMessage ?? 'Gagal mengirim kode OTP ke email Anda.',
+    };
+  }
+
+  return {
+    ok: true,
+    emailMasked: maskEmailAddress(normalizedEmail),
+    deliveryProvider: sent.provider,
+  };
+}
+
+export async function confirmRegistrationWithOtp(input: {
+  displayName: string;
+  email: string;
+  password: string;
+  code: string;
+}): Promise<
+  | { ok: true; user: PublicUserAccount }
+  | { ok: false; status: number; code: string; message: string }
+> {
+  const normalizedEmail = input.email.trim().toLowerCase();
+  const cleanName = input.displayName.trim();
+  const cleanCode = input.code.trim();
+
+  if (cleanName.length < 2 || cleanName.length > 80) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'VALIDATION_ERROR',
+      message: 'Nama tampilan harus antara 2 hingga 80 karakter.',
+    };
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 120) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'VALIDATION_ERROR',
+      message: 'Format alamat email tidak valid.',
+    };
+  }
+
+  if (input.password.length < 8 || input.password.length > 128) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'VALIDATION_ERROR',
+      message: 'Kata sandi harus antara 8 hingga 128 karakter.',
+    };
+  }
+
+  if (!/^\d{6}$/.test(cleanCode)) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'VALIDATION_ERROR',
+      message: 'Kode OTP harus berupa 6 digit angka.',
+    };
+  }
+
+  const now = new Date();
+  const nowIso = now.toISOString();
+  const userId = deriveServerSaltedUserId('app_usr', normalizedEmail, 12);
+  const passwordHash = hashPassword(input.password);
+
+  if (shouldUseMemoryStore()) {
+    if (inMemoryAccounts.has(normalizedEmail)) {
+      return {
+        ok: false,
+        status: 409,
+        code: 'EMAIL_ALREADY_REGISTERED',
+        message: 'Email sudah terdaftar. Silakan masuk dengan kata sandi Anda.',
+      };
+    }
+
+    const token = [...inMemoryAuthTokens]
+      .reverse()
+      .find((t) => t.email === normalizedEmail && t.purpose === 'EMAIL_VERIFY' && !t.usedAt);
+
+    if (!token || new Date(token.expiresAt).getTime() <= now.getTime()) {
+      return {
+        ok: false,
+        status: 400,
+        code: 'OTP_EXPIRED_OR_MISSING',
+        message: 'Kode verifikasi tidak ditemukan atau sudah kedaluwarsa. Minta kode baru.',
+      };
+    }
+
+    if (token.attempts >= MAX_OTP_ATTEMPTS) {
+      return {
+        ok: false,
+        status: 429,
+        code: 'OTP_MAX_ATTEMPTS',
+        message: 'Batas percobaan kode terlampaui. Silakan minta kode verifikasi baru.',
+      };
+    }
+
+    if (!verifyOtpHashMatch(normalizedEmail, 'EMAIL_VERIFY', cleanCode, token.codeHash)) {
+      token.attempts += 1;
+      if (token.attempts >= MAX_OTP_ATTEMPTS) {
+        token.usedAt = nowIso;
+      }
+      return {
+        ok: false,
+        status: 400,
+        code: 'OTP_INVALID',
+        message: 'Kode verifikasi tidak sesuai.',
+      };
+    }
+
+    token.usedAt = nowIso;
+    const account: StoredUserAccount = {
+      id: userId,
+      email: normalizedEmail,
+      displayName: cleanName,
+      role: 'APPLICANT',
+      passwordHash,
+      emailVerifiedAt: nowIso,
+      createdAt: nowIso,
+    };
+    inMemoryAccounts.set(normalizedEmail, account);
+
+    return {
+      ok: true,
+      user: {
+        id: account.id,
+        email: account.email,
+        displayName: account.displayName,
+        role: 'APPLICANT',
+        emailVerified: true,
+      },
+    };
+  }
+
+  if (isDbCircuitOpen()) {
+    return {
+      ok: false,
+      status: 503,
+      code: 'AUTH_DB_UNAVAILABLE',
+      message: 'Layanan autentikasi database sedang tidak tersedia.',
+    };
+  }
+
+  try {
+    const existing = await prisma.userAccount.findUnique({
+      where: { email: normalizedEmail },
+      select: { id: true },
+    });
+    if (existing) {
+      return {
+        ok: false,
+        status: 409,
+        code: 'EMAIL_ALREADY_REGISTERED',
+        message: 'Email sudah terdaftar. Silakan masuk dengan kata sandi Anda.',
+      };
+    }
+
+    const token = await prisma.authToken.findFirst({
+      where: { email: normalizedEmail, purpose: 'EMAIL_VERIFY', usedAt: null },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    if (!token || token.expiresAt.getTime() <= now.getTime()) {
+      return {
+        ok: false,
+        status: 400,
+        code: 'OTP_EXPIRED_OR_MISSING',
+        message: 'Kode verifikasi tidak ditemukan atau sudah kedaluwarsa. Minta kode baru.',
+      };
+    }
+
+    if (token.attempts >= MAX_OTP_ATTEMPTS) {
+      return {
+        ok: false,
+        status: 429,
+        code: 'OTP_MAX_ATTEMPTS',
+        message: 'Batas percobaan kode terlampaui. Silakan minta kode verifikasi baru.',
+      };
+    }
+
+    if (!verifyOtpHashMatch(normalizedEmail, 'EMAIL_VERIFY', cleanCode, token.codeHash)) {
+      const nextAttempts = token.attempts + 1;
+      await prisma.authToken.update({
+        where: { id: token.id },
+        data: {
+          attempts: nextAttempts,
+          ...(nextAttempts >= MAX_OTP_ATTEMPTS ? { usedAt: now } : {}),
+        },
+      });
+      return {
+        ok: false,
+        status: 400,
+        code: 'OTP_INVALID',
+        message: 'Kode verifikasi tidak sesuai.',
+      };
+    }
+
+    const [, created] = await prisma.$transaction([
+      prisma.authToken.update({
+        where: { id: token.id },
+        data: { usedAt: now },
+      }),
+      prisma.userAccount.create({
+        data: {
+          id: userId,
+          email: normalizedEmail,
+          displayName: cleanName,
+          role: 'APPLICANT',
+          passwordHash,
+          emailVerifiedAt: now,
+        },
+      }),
+    ]);
+
+    return {
+      ok: true,
+      user: {
+        id: created.id,
+        email: created.email,
+        displayName: created.displayName,
+        role: 'APPLICANT',
+        emailVerified: true,
+      },
+    };
+  } catch {
+    return {
+      ok: false,
+      status: 503,
+      code: 'AUTH_DB_UNAVAILABLE',
+      message: 'Gagal mendaftarkan akun terverifikasi ke database.',
+    };
+  }
+}
+
 export async function authenticateApplicantAccount(input: {
   email: string;
   password: string;
@@ -459,6 +834,15 @@ export async function requestEmailVerificationOtp(userId: string): Promise<
     purpose: 'EMAIL_VERIFY',
     otpCode,
   });
+
+  if (!sent.delivered && (sent.provider === 'resend' || process.env.NODE_ENV === 'production')) {
+    return {
+      ok: false,
+      status: sent.provider === 'resend' ? 502 : 503,
+      code: 'EMAIL_DELIVERY_FAILED',
+      message: sent.errorMessage ?? 'Gagal mengirim kode OTP ke email Anda.',
+    };
+  }
 
   return {
     ok: true,

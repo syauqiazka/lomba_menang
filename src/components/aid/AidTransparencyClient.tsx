@@ -6,6 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import { INDONESIAN_PROVINCES } from "@/lib/indonesian-admin-codes";
 import { NO_DATA_NOTICE_ID } from "@/lib/data-quality";
+import { StepProgress } from "@/components/ui/StepProgress";
+import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/DirectionIcon";
 import {
   AID_CATEGORY_LABELS,
   AID_DELIVERY_STAGE_LABELS,
@@ -44,6 +46,7 @@ export function AidTransparencyClient() {
   const [includeSim, setIncludeSim] = useState(false);
 
   const [formTab, setFormTab] = useState<"need" | "delivery">("need");
+  const [formStep, setFormStep] = useState<1 | 2 | 3>(1);
 
   // Need form state
   const [eventId, setEventId] = useState(initialEventId);
@@ -245,6 +248,7 @@ export function AidTransparencyClient() {
       setSourceName("");
       setSourceUrl("");
       setEvidenceFile(null);
+      setFormStep(1);
       setSubmitSuccess(
         "Catatan berhasil dikirim dan berstatus Belum Diverifikasi. Petugas verifikator akan memeriksa sebelum masuk ke total rekonsiliasi publik."
       );
@@ -272,9 +276,10 @@ export function AidTransparencyClient() {
         </div>
         <Link
           href="/bantu"
-          className="min-h-[40px] flex-shrink-0 inline-flex items-center rounded-full border border-border bg-white px-4 py-2 text-xs font-medium text-primary hover:bg-secondary-background"
+          className="min-h-[40px] flex-shrink-0 inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-4 py-2 text-xs font-medium text-primary hover:bg-secondary-background"
         >
-          Saluran Resmi Pemerintah →
+          Saluran Resmi Pemerintah
+          <ArrowRightIcon className="h-3.5 w-3.5" />
         </Link>
       </div>
 
@@ -289,7 +294,7 @@ export function AidTransparencyClient() {
               id="filter-event"
               value={filterEventId}
               onChange={(e) => setFilterEventId(e.target.value)}
-              className="min-h-[42px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+              className="min-h-[42px] w-full rounded-lg border border-border bg-white pl-3 pr-9 text-sm"
             >
               <option value="">Semua Kejadian Tercatat</option>
               {events.map((ev) => (
@@ -308,7 +313,7 @@ export function AidTransparencyClient() {
               id="filter-cat"
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value as "" | AidCategory)}
-              className="min-h-[42px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+              className="min-h-[42px] w-full rounded-lg border border-border bg-white pl-3 pr-9 text-sm"
             >
               <option value="">Semua Kategori</option>
               {CATEGORIES.map((c) => (
@@ -434,18 +439,20 @@ export function AidTransparencyClient() {
             </p>
             <Link
               href="/login?next=/kebutuhan"
-              className="min-h-[42px] inline-flex items-center rounded-full bg-primary px-5 py-2 text-xs font-medium text-white"
+              className="min-h-[42px] inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2 text-xs font-medium text-white"
             >
-              Masuk / Daftar Akun →
+              Masuk / Daftar Akun
+              <ArrowRightIcon className="h-3.5 w-3.5" />
             </Link>
           </div>
         ) : (
-          <div className="space-y-4">
-            <div className="inline-flex rounded-lg border border-border bg-secondary-background/60 p-1 gap-1">
+          <div className="space-y-5">
+            <div className="inline-flex flex-wrap rounded-lg border border-border bg-secondary-background/60 p-1 gap-1">
               <button
                 type="button"
                 onClick={() => {
                   setFormTab("need");
+                  setFormStep(1);
                   setSubmitError(null);
                   setSubmitSuccess(null);
                 }}
@@ -453,12 +460,13 @@ export function AidTransparencyClient() {
                   formTab === "need" ? "bg-primary text-white" : "text-secondary-text"
                 }`}
               >
-                1. Catat Kebutuhan Warga
+                Catat Kebutuhan Warga
               </button>
               <button
                 type="button"
                 onClick={() => {
                   setFormTab("delivery");
+                  setFormStep(1);
                   setSubmitError(null);
                   setSubmitSuccess(null);
                 }}
@@ -466,248 +474,265 @@ export function AidTransparencyClient() {
                   formTab === "delivery" ? "bg-primary text-white" : "text-secondary-text"
                 }`}
               >
-                2. Catat Bantuan Disalurkan / Diterima
+                Catat Bantuan Disalurkan / Diterima
               </button>
             </div>
 
+            <StepProgress
+              steps={["Lokasi & Jenis", "Detail & Jumlah", "Sumber & Bukti"]}
+              currentStep={formStep}
+            />
+
             <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="form-event" className="block text-xs font-medium text-secondary-text mb-1">
-                  Kejadian Bencana *
-                </label>
-                <select
-                  id="form-event"
-                  required
-                  value={eventId}
-                  onChange={(e) => setEventId(e.target.value)}
-                  className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
-                >
-                  {events.map((ev) => (
-                    <option key={ev.id} value={ev.id}>
-                      {ev.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="form-region" className="block text-xs font-medium text-secondary-text mb-1">
-                  Wilayah Provinsi *
-                </label>
-                <select
-                  id="form-region"
-                  required
-                  value={regionCode}
-                  onChange={(e) => setRegionCode(e.target.value)}
-                  className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
-                >
-                  {INDONESIAN_PROVINCES.map((p) => (
-                    <option key={p.code} value={p.code}>
-                      {p.code} — {p.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="form-cat" className="block text-xs font-medium text-secondary-text mb-1">
-                  Kategori *
-                </label>
-                <select
-                  id="form-cat"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value as AidCategory)}
-                  className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
-                >
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {AID_CATEGORY_LABELS[c]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="form-item" className="block text-xs font-medium text-secondary-text mb-1">
-                  Nama Barang / Kebutuhan *
-                </label>
-                <input
-                  id="form-item"
-                  type="text"
-                  required
-                  minLength={2}
-                  maxLength={120}
-                  value={itemName}
-                  onChange={(e) => setItemName(e.target.value)}
-                  placeholder="Contoh: Air Mineral Kemasan"
-                  className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="form-qty" className="block text-xs font-medium text-secondary-text mb-1">
-                  Jumlah *
-                </label>
-                <input
-                  id="form-qty"
-                  type="number"
-                  required
-                  min={0.01}
-                  step="any"
-                  value={quantity}
-                  onChange={(e) => setQuantity(e.target.value)}
-                  placeholder="Contoh: 500"
-                  className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="form-unit" className="block text-xs font-medium text-secondary-text mb-1">
-                  Satuan *
-                </label>
-                <input
-                  id="form-unit"
-                  type="text"
-                  required
-                  minLength={1}
-                  maxLength={32}
-                  value={unit}
-                  onChange={(e) => setUnit(e.target.value)}
-                  placeholder="Contoh: liter, paket, kg, dus, tenda"
-                  className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
-                />
-              </div>
-
-              {formTab === "need" ? (
-                <div>
-                  <label htmlFor="form-prio" className="block text-xs font-medium text-secondary-text mb-1">
-                    Tingkat Prioritas *
-                  </label>
-                  <select
-                    id="form-prio"
-                    value={priority}
-                    onChange={(e) => setPriority(e.target.value as AidPriority)}
-                    className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
-                  >
-                    {(Object.keys(AID_PRIORITY_LABELS) as AidPriority[]).map((p) => (
-                      <option key={p} value={p}>
-                        {AID_PRIORITY_LABELS[p]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              ) : (
+              {formStep === 1 && (
                 <>
                   <div>
-                    <label htmlFor="form-stage" className="block text-xs font-medium text-secondary-text mb-1">
-                      Tahap Penyaluran *
+                    <label htmlFor="form-event" className="block text-xs font-medium text-secondary-text mb-1">
+                      Kejadian Bencana *
                     </label>
                     <select
-                      id="form-stage"
-                      value={deliveryStage}
-                      onChange={(e) => setDeliveryStage(e.target.value as AidDeliveryStage)}
-                      className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+                      id="form-event"
+                      required
+                      value={eventId}
+                      onChange={(e) => setEventId(e.target.value)}
+                      className="min-h-[44px] w-full rounded-lg border border-border bg-white pl-3 pr-9 text-sm"
                     >
-                      {(Object.keys(AID_DELIVERY_STAGE_LABELS) as AidDeliveryStage[]).map((st) => (
-                        <option key={st} value={st}>
-                          {AID_DELIVERY_STAGE_LABELS[st]}
+                      {events.map((ev) => (
+                        <option key={ev.id} value={ev.id}>
+                          {ev.name}
                         </option>
                       ))}
                     </select>
                   </div>
+
                   <div>
-                    <label htmlFor="form-ddate" className="block text-xs font-medium text-secondary-text mb-1">
-                      Tanggal Penyaluran *
+                    <label htmlFor="form-region" className="block text-xs font-medium text-secondary-text mb-1">
+                      Wilayah Provinsi *
+                    </label>
+                    <select
+                      id="form-region"
+                      required
+                      value={regionCode}
+                      onChange={(e) => setRegionCode(e.target.value)}
+                      className="min-h-[44px] w-full rounded-lg border border-border bg-white pl-3 pr-9 text-sm"
+                    >
+                      {INDONESIAN_PROVINCES.map((p) => (
+                        <option key={p.code} value={p.code}>
+                          {p.code} — {p.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label htmlFor="form-cat" className="block text-xs font-medium text-secondary-text mb-1">
+                      Kategori *
+                    </label>
+                    <select
+                      id="form-cat"
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value as AidCategory)}
+                      className="min-h-[44px] w-full rounded-lg border border-border bg-white pl-3 pr-9 text-sm"
+                    >
+                      {CATEGORIES.map((c) => (
+                        <option key={c} value={c}>
+                          {AID_CATEGORY_LABELS[c]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </>
+              )}
+
+              {formStep === 2 && (
+                <>
+                  <div>
+                    <label htmlFor="form-item" className="block text-xs font-medium text-secondary-text mb-1">
+                      Nama Barang / Kebutuhan *
                     </label>
                     <input
-                      id="form-ddate"
-                      type="date"
+                      id="form-item"
+                      type="text"
                       required
-                      value={deliveryDate}
-                      onChange={(e) => setDeliveryDate(e.target.value)}
+                      minLength={2}
+                      maxLength={120}
+                      value={itemName}
+                      onChange={(e) => setItemName(e.target.value)}
+                      placeholder="Contoh: Air Mineral Kemasan"
                       className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
                     />
                   </div>
-                  {deliveryStage === "CONFIRMED_RECEIVED" && (
+
+                  <div>
+                    <label htmlFor="form-qty" className="block text-xs font-medium text-secondary-text mb-1">
+                      Jumlah *
+                    </label>
+                    <input
+                      id="form-qty"
+                      type="number"
+                      required
+                      min={0.01}
+                      step="any"
+                      value={quantity}
+                      onChange={(e) => setQuantity(e.target.value)}
+                      placeholder="Contoh: 500"
+                      className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="form-unit" className="block text-xs font-medium text-secondary-text mb-1">
+                      Satuan *
+                    </label>
+                    <input
+                      id="form-unit"
+                      type="text"
+                      required
+                      minLength={1}
+                      maxLength={32}
+                      value={unit}
+                      onChange={(e) => setUnit(e.target.value)}
+                      placeholder="Contoh: liter, paket, kg, dus, tenda"
+                      className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+                    />
+                  </div>
+
+                  {formTab === "need" ? (
                     <div>
-                      <label htmlFor="form-rdate" className="block text-xs font-medium text-secondary-text mb-1">
-                        Tanggal Diterima di Lokasi *
+                      <label htmlFor="form-prio" className="block text-xs font-medium text-secondary-text mb-1">
+                        Tingkat Prioritas *
                       </label>
-                      <input
-                        id="form-rdate"
-                        type="date"
-                        required
-                        value={receivedDate}
-                        onChange={(e) => setReceivedDate(e.target.value)}
-                        className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
-                      />
+                      <select
+                        id="form-prio"
+                        value={priority}
+                        onChange={(e) => setPriority(e.target.value as AidPriority)}
+                        className="min-h-[44px] w-full rounded-lg border border-border bg-white pl-3 pr-9 text-sm"
+                      >
+                        {(Object.keys(AID_PRIORITY_LABELS) as AidPriority[]).map((p) => (
+                          <option key={p} value={p}>
+                            {AID_PRIORITY_LABELS[p]}
+                          </option>
+                        ))}
+                      </select>
                     </div>
+                  ) : (
+                    <>
+                      <div>
+                        <label htmlFor="form-stage" className="block text-xs font-medium text-secondary-text mb-1">
+                          Tahap Penyaluran *
+                        </label>
+                        <select
+                          id="form-stage"
+                          value={deliveryStage}
+                          onChange={(e) => setDeliveryStage(e.target.value as AidDeliveryStage)}
+                          className="min-h-[44px] w-full rounded-lg border border-border bg-white pl-3 pr-9 text-sm"
+                        >
+                          {(Object.keys(AID_DELIVERY_STAGE_LABELS) as AidDeliveryStage[]).map((st) => (
+                            <option key={st} value={st}>
+                              {AID_DELIVERY_STAGE_LABELS[st]}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label htmlFor="form-ddate" className="block text-xs font-medium text-secondary-text mb-1">
+                          Tanggal Penyaluran *
+                        </label>
+                        <input
+                          id="form-ddate"
+                          type="date"
+                          required
+                          value={deliveryDate}
+                          onChange={(e) => setDeliveryDate(e.target.value)}
+                          className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+                        />
+                      </div>
+                      {deliveryStage === "CONFIRMED_RECEIVED" && (
+                        <div>
+                          <label htmlFor="form-rdate" className="block text-xs font-medium text-secondary-text mb-1">
+                            Tanggal Diterima di Lokasi *
+                          </label>
+                          <input
+                            id="form-rdate"
+                            type="date"
+                            required
+                            value={receivedDate}
+                            onChange={(e) => setReceivedDate(e.target.value)}
+                            className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+                          />
+                        </div>
+                      )}
+                    </>
                   )}
                 </>
               )}
 
-              <div>
-                <label htmlFor="form-source" className="block text-xs font-medium text-secondary-text mb-1">
-                  {formTab === "need" ? "Sumber Informasi Kebutuhan *" : "Pihak Penyalur / Instansi *"}
-                </label>
-                <input
-                  id="form-source"
-                  type="text"
-                  required
-                  minLength={2}
-                  maxLength={160}
-                  value={sourceName}
-                  onChange={(e) => setSourceName(e.target.value)}
-                  placeholder="Contoh: Posko BPBD Kecamatan / PMI Cabang"
-                  className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
-                />
-              </div>
+              {formStep === 3 && (
+                <>
+                  <div>
+                    <label htmlFor="form-source" className="block text-xs font-medium text-secondary-text mb-1">
+                      {formTab === "need" ? "Sumber Informasi Kebutuhan *" : "Pihak Penyalur / Instansi *"}
+                    </label>
+                    <input
+                      id="form-source"
+                      type="text"
+                      required
+                      minLength={2}
+                      maxLength={160}
+                      value={sourceName}
+                      onChange={(e) => setSourceName(e.target.value)}
+                      placeholder="Contoh: Posko BPBD Kecamatan / PMI Cabang"
+                      className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+                    />
+                  </div>
 
-              <div>
-                <label htmlFor="form-url" className="block text-xs font-medium text-secondary-text mb-1">
-                  Tautan Dokumen / Berita Resmi (Opsional)
-                </label>
-                <input
-                  id="form-url"
-                  type="url"
-                  value={sourceUrl}
-                  onChange={(e) => setSourceUrl(e.target.value)}
-                  placeholder="https://..."
-                  className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
-                />
-              </div>
+                  <div>
+                    <label htmlFor="form-url" className="block text-xs font-medium text-secondary-text mb-1">
+                      Tautan Dokumen / Berita Resmi (Opsional)
+                    </label>
+                    <input
+                      id="form-url"
+                      type="url"
+                      value={sourceUrl}
+                      onChange={(e) => setSourceUrl(e.target.value)}
+                      placeholder="https://..."
+                      className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 text-sm"
+                    />
+                  </div>
 
-              <div className="sm:col-span-2">
-                <label htmlFor="form-desc" className="block text-xs font-medium text-secondary-text mb-1">
-                  {formTab === "need"
-                    ? "Keterangan Kondisi & Kebutuhan Lapangan *"
-                    : "Keterangan Penerima & Berita Acara *"}
-                </label>
-                <textarea
-                  id="form-desc"
-                  required
-                  minLength={10}
-                  maxLength={800}
-                  rows={3}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Jelaskan kondisi di titik pengungsian / penerima bantuan (tanpa data pribadi sensitif)."
-                  className="w-full rounded-lg border border-border bg-white p-3 text-sm"
-                />
-              </div>
+                  <div className="sm:col-span-2">
+                    <label htmlFor="form-desc" className="block text-xs font-medium text-secondary-text mb-1">
+                      {formTab === "need"
+                        ? "Keterangan Kondisi & Kebutuhan Lapangan *"
+                        : "Keterangan Penerima & Berita Acara *"}
+                    </label>
+                    <textarea
+                      id="form-desc"
+                      required
+                      minLength={10}
+                      maxLength={800}
+                      rows={3}
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder="Jelaskan kondisi di titik pengungsian / penerima bantuan (tanpa data pribadi sensitif)."
+                      className="w-full rounded-lg border border-border bg-white p-3 text-sm"
+                    />
+                  </div>
 
-              <div className="sm:col-span-2">
-                <label htmlFor="form-file" className="block text-xs font-medium text-secondary-text mb-1">
-                  Lampiran Bukti (JPEG/PNG/PDF, maks. 5 MB — metadata EXIF dihapus otomatis)
-                </label>
-                <input
-                  id="form-file"
-                  type="file"
-                  accept="image/jpeg,image/png,application/pdf"
-                  onChange={(e) => setEvidenceFile(e.target.files?.[0] ?? null)}
-                  className="block w-full text-xs text-secondary-text"
-                />
-              </div>
+                  <div className="sm:col-span-2">
+                    <label htmlFor="form-file" className="block text-xs font-medium text-secondary-text mb-1">
+                      Lampiran Bukti (JPEG/PNG/PDF, maks. 5 MB — metadata EXIF dihapus otomatis)
+                    </label>
+                    <input
+                      id="form-file"
+                      type="file"
+                      accept="image/jpeg,image/png,application/pdf"
+                      onChange={(e) => setEvidenceFile(e.target.files?.[0] ?? null)}
+                      className="block w-full text-xs text-secondary-text"
+                    />
+                  </div>
+                </>
+              )}
 
               {submitError && (
                 <p role="alert" className="sm:col-span-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900">
@@ -720,18 +745,69 @@ export function AidTransparencyClient() {
                 </p>
               )}
 
-              <div className="sm:col-span-2">
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="min-h-[44px] rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-white hover:bg-accent disabled:opacity-40 cursor-pointer"
-                >
-                  {submitting
-                    ? "Menyimpan Catatan..."
-                    : formTab === "need"
-                      ? "Kirim Catatan Kebutuhan"
-                      : "Kirim Catatan Penyaluran"}
-                </button>
+              <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-2.5 pt-1">
+                {formStep > 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubmitError(null);
+                      setFormStep((prev) => (prev === 3 ? 2 : 1));
+                    }}
+                    className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-5 py-2 text-sm font-medium text-primary hover:bg-secondary-background cursor-pointer"
+                  >
+                    <ArrowLeftIcon className="h-4 w-4" />
+                    Sebelumnya
+                  </button>
+                ) : (
+                  <span />
+                )}
+
+                {formStep < 3 ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubmitError(null);
+                      if (formStep === 1) {
+                        if (!eventId) {
+                          setSubmitError("Pilih kejadian bencana terlebih dahulu.");
+                          return;
+                        }
+                        setFormStep(2);
+                        return;
+                      }
+                      const parsedQty = Number(quantity);
+                      if (itemName.trim().length < 2) {
+                        setSubmitError("Nama barang/kebutuhan minimal 2 karakter.");
+                        return;
+                      }
+                      if (!Number.isFinite(parsedQty) || parsedQty <= 0) {
+                        setSubmitError("Jumlah wajib lebih besar dari 0.");
+                        return;
+                      }
+                      if (!unit.trim()) {
+                        setSubmitError("Satuan wajib diisi.");
+                        return;
+                      }
+                      setFormStep(3);
+                    }}
+                    className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-white hover:bg-accent cursor-pointer ml-auto"
+                  >
+                    Lanjut
+                    <ArrowRightIcon className="h-4 w-4" />
+                  </button>
+                ) : (
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="min-h-[44px] rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-white hover:bg-accent disabled:opacity-40 cursor-pointer ml-auto"
+                  >
+                    {submitting
+                      ? "Menyimpan Catatan..."
+                      : formTab === "need"
+                        ? "Kirim Catatan Kebutuhan"
+                        : "Kirim Catatan Penyaluran"}
+                  </button>
+                )}
               </div>
             </form>
           </div>

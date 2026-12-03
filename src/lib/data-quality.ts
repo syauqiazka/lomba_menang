@@ -27,6 +27,16 @@ export function isWithinIndonesiaBounds(lat: number, lng: number): boolean {
   );
 }
 
+function formatRelativeMinutesId(ageMinutes: number): string {
+  if (ageMinutes >= 2880) {
+    return `${Math.floor(ageMinutes / 1440)} hari lalu`;
+  }
+  if (ageMinutes >= 120) {
+    return `${Math.floor(ageMinutes / 60)} jam lalu`;
+  }
+  return `${ageMinutes} menit lalu`;
+}
+
 export function evaluateSourceFreshness(input: {
   isLive?: boolean;
   fetchedAtIso?: string;
@@ -37,7 +47,7 @@ export function evaluateSourceFreshness(input: {
   if (input.unavailable) {
     return {
       status: 'UNAVAILABLE',
-      label: 'UNAVAILABLE · Sumber Tidak Dapat Diakses',
+      label: 'Sumber Tidak Dapat Diakses',
       ageMinutes: null,
       fetchedAt: input.fetchedAtIso,
     };
@@ -57,7 +67,7 @@ export function evaluateSourceFreshness(input: {
   if (ageMinutes !== null && ageMinutes > staleThreshold) {
     return {
       status: 'STALE',
-      label: `STALE · Data ${ageMinutes} menit lalu`,
+      label: `Perlu Pembaruan · Data ${formatRelativeMinutesId(ageMinutes)}`,
       ageMinutes,
       fetchedAt: input.fetchedAtIso,
     };

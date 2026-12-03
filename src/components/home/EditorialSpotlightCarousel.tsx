@@ -59,11 +59,34 @@ export function EditorialSpotlightCarousel() {
   const imageWrapRef = useRef<HTMLDivElement | null>(null);
   const captionRef = useRef<HTMLDivElement | null>(null);
   const isFirstRenderRef = useRef(true);
+  const swipeOriginRef = useRef<{ x: number; y: number } | null>(null);
 
   const total = SPOTLIGHT_SLIDES.length;
   const active = SPOTLIGHT_SLIDES[activeIndex];
   const prevSlide = SPOTLIGHT_SLIDES[(activeIndex - 1 + total) % total];
   const nextSlide = SPOTLIGHT_SLIDES[(activeIndex + 1) % total];
+
+  const handleSwipeStart = (clientX: number, clientY: number) => {
+    swipeOriginRef.current = { x: clientX, y: clientY };
+  };
+
+  const handleSwipeEnd = (clientX: number, clientY: number) => {
+    const start = swipeOriginRef.current;
+    swipeOriginRef.current = null;
+    if (!start) return;
+
+    const dx = clientX - start.x;
+    const dy = clientY - start.y;
+    if (Math.abs(dx) < 42 || Math.abs(dx) <= Math.abs(dy) * 1.15) {
+      return;
+    }
+
+    if (dx < 0) {
+      setActiveIndex((prev) => (prev + 1) % total);
+    } else {
+      setActiveIndex((prev) => (prev - 1 + total) % total);
+    }
+  };
 
   useEffect(() => {
     if (isFirstRenderRef.current) {
@@ -139,7 +162,29 @@ export function EditorialSpotlightCarousel() {
             </button>
 
             {/* Center Active Showcase */}
-            <div className="min-w-0 lg:col-span-8 relative min-h-[380px] sm:min-h-[410px] rounded-2xl overflow-hidden border border-white/25">
+            <div
+              onTouchStart={(e) => {
+                if (e.touches.length === 1) {
+                  handleSwipeStart(e.touches[0].clientX, e.touches[0].clientY);
+                }
+              }}
+              onTouchEnd={(e) => {
+                if (e.changedTouches.length > 0) {
+                  handleSwipeEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+                }
+              }}
+              onPointerDown={(e) => {
+                if (e.pointerType === "mouse" && e.button === 0) {
+                  handleSwipeStart(e.clientX, e.clientY);
+                }
+              }}
+              onPointerUp={(e) => {
+                if (e.pointerType === "mouse") {
+                  handleSwipeEnd(e.clientX, e.clientY);
+                }
+              }}
+              className="min-w-0 lg:col-span-8 relative min-h-[380px] sm:min-h-[410px] rounded-2xl overflow-hidden border border-white/25 touch-pan-y select-none cursor-grab active:cursor-grabbing"
+            >
               <div ref={imageWrapRef} className="absolute inset-0">
                 <Image
                   src={active.image}

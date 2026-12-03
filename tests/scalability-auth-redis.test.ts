@@ -238,6 +238,82 @@ describe('Scalability, Auth Lifecycle & Distributed Rate Limiting', () => {
     expect(newLoginRes.status).toBe(200);
   });
 
+  it('requires valid 6-digit email OTP before creating account in OTP-gated registration flow', async () => {
+    const reqOtpRes = await sessionPost(
+      new Request('http://localhost/api/auth/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'register_request_otp',
+          displayName: 'Budi Relawan',
+          email: 'budi.otp@contoh.id',
+          password: 'StrongPassword123!',
+          role: 'APPLICANT',
+        }),
+      })
+    );
+    expect(reqOtpRes.status).toBe(200);
+    const reqOtpBody = await reqOtpRes.json();
+    expect(reqOtpBody.otpSent).toBe(true);
+    expect(reqOtpRes.headers.get('set-cookie')).toBeNull();
+
+    // Account does NOT exist yet before confirming OTP
+    const preConfirmLogin = await sessionPost(
+      new Request('http://localhost/api/auth/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'login',
+          email: 'budi.otp@contoh.id',
+          password: 'StrongPassword123!',
+          role: 'APPLICANT',
+        }),
+      })
+    );
+    expect(preConfirmLogin.status).toBe(401);
+
+    const emails = getTestEmailsForTests();
+    expect(emails).toHaveLength(1);
+
+    // Wrong OTP is rejected and still does not create account
+    const badConfirmRes = await sessionPost(
+      new Request('http://localhost/api/auth/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'register_confirm_otp',
+          displayName: 'Budi Relawan',
+          email: 'budi.otp@contoh.id',
+          password: 'StrongPassword123!',
+          otpCode: emails[0].otpCode === '000000' ? '111111' : '000000',
+          role: 'APPLICANT',
+        }),
+      })
+    );
+    expect(badConfirmRes.status).toBe(400);
+
+    // Valid OTP creates verified account and sets signed session cookie
+    const goodConfirmRes = await sessionPost(
+      new Request('http://localhost/api/auth/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'register_confirm_otp',
+          displayName: 'Budi Relawan',
+          email: 'budi.otp@contoh.id',
+          password: 'StrongPassword123!',
+          otpCode: emails[0].otpCode,
+          role: 'APPLICANT',
+        }),
+      })
+    );
+    expect(goodConfirmRes.status).toBe(200);
+    const goodBody = await goodConfirmRes.json();
+    expect(goodBody.authenticated).toBe(true);
+    expect(goodBody.user.emailVerified).toBe(true);
+    expect(goodConfirmRes.headers.get('set-cookie')).toContain('resqmap_session=');
+  });
+
   it('falls back safely when Upstash is unconfigured and enforces pipeline quotas when configured', async () => {
     delete process.env.UPSTASH_REDIS_REST_URL;
     delete process.env.UPSTASH_REDIS_REST_TOKEN;

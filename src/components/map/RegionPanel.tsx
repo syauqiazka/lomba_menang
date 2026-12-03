@@ -6,6 +6,7 @@ import { RegionDetailDTO } from '@/types/map';
 import { NO_DATA_NOTICE_ID } from '@/lib/data-quality';
 import { StatusBadge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { ArrowRightIcon } from '@/components/ui/DirectionIcon';
 import { CASE_STUDY_BY_PROVINCE, getStatusLabel, formatNumber, formatDate } from '@/lib/map-utils';
 
 interface RegionPanelProps {
@@ -72,7 +73,7 @@ export function RegionPanel({ region, onClose, loading }: RegionPanelProps) {
           <span className="text-sm text-secondary-text">Memuat detail dari database...</span>
         </div>
       ) : (
-        <div className="flex-1 overflow-y-auto p-4 space-y-6">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-6">
           <div className="flex items-center gap-2 flex-wrap">
             <StatusBadge status={statusLabel} />
             {region.status === undefined && (
@@ -87,9 +88,10 @@ export function RegionPanel({ region, onClose, loading }: RegionPanelProps) {
               <p className="text-xs text-secondary-text mb-1">Tersedia dokumentasi studi kasus:</p>
               <Link
                 href={caseStudy.href}
-                className="text-sm font-medium text-primary underline hover:text-black"
+                className="inline-flex items-center gap-1 text-sm font-medium text-primary underline hover:text-black break-words"
               >
-                {caseStudy.title} →
+                <span>{caseStudy.title}</span>
+                <ArrowRightIcon className="h-3.5 w-3.5 shrink-0" />
               </Link>
             </div>
           )}
@@ -129,9 +131,9 @@ export function RegionPanel({ region, onClose, loading }: RegionPanelProps) {
               </h3>
               <div className="space-y-3">
                 {region.eventImpacts.map((impact) => (
-                  <article key={impact.eventId} className="border border-border rounded-lg p-3">
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <h4 className="font-body font-medium text-primary flex-1">{impact.eventName}</h4>
+                  <article key={impact.eventId} className="border border-border rounded-lg p-3 min-w-0">
+                    <div className="flex flex-col items-start gap-1.5 mb-2">
+                      <h4 className="font-body font-medium text-primary break-words">{impact.eventName}</h4>
                       {impact.status && <StatusBadge status={getStatusLabel(impact.status)} />}
                     </div>
                     <dl className="grid grid-cols-2 gap-1 text-sm">
@@ -198,14 +200,17 @@ export function RegionPanel({ region, onClose, loading }: RegionPanelProps) {
                 {NO_DATA_NOTICE_ID}
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3 mt-2 text-xs">
-                <Link href="/kejadian" className="text-primary underline">
-                  Daftar Kejadian →
+                <Link href="/kejadian" className="inline-flex items-center gap-1 text-primary underline">
+                  Daftar Kejadian
+                  <ArrowRightIcon className="h-3 w-3" />
                 </Link>
-                <Link href="/kebutuhan" className="text-primary underline">
-                  Kebutuhan &amp; Bantuan →
+                <Link href="/kebutuhan" className="inline-flex items-center gap-1 text-primary underline">
+                  Kebutuhan &amp; Bantuan
+                  <ArrowRightIcon className="h-3 w-3" />
                 </Link>
-                <Link href="/sumber" className="text-primary underline">
-                  Registri Sumber →
+                <Link href="/sumber" className="inline-flex items-center gap-1 text-primary underline">
+                  Registri Sumber
+                  <ArrowRightIcon className="h-3 w-3" />
                 </Link>
               </div>
             </div>

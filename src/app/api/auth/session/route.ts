@@ -9,15 +9,20 @@ import {
 } from '@/lib/session-auth';
 import {
   authenticateApplicantAccount,
+  confirmRegistrationWithOtp,
   getApplicantEmailVerificationStatus,
   registerApplicantAccount,
+  requestRegistrationEmailOtp,
 } from '@/lib/user-auth-store';
 
 const SessionCreateSchema = z.object({
-  mode: z.enum(['login', 'register']).default('login'),
+  mode: z
+    .enum(['login', 'register', 'register_request_otp', 'register_confirm_otp'])
+    .default('login'),
   displayName: z.string().min(2).max(80).optional(),
   email: z.string().email().max(120).optional(),
   password: z.string().min(8).max(128).optional(),
+  otpCode: z.string().trim().regex(/^\d{6}$/, 'Kode OTP harus 6 digit angka.').optional(),
   role: z.enum(['APPLICANT', 'MODERATOR', 'ADMIN']).default('APPLICANT'),
   accessKey: z.string().max(128).optional(),
 });
@@ -77,10 +82,11 @@ export async function POST(request: Request) {
     );
   }
 
-  const { mode, displayName, email, password, role, accessKey } = parsed.data;
+  const { mode, displayName, email, password, otpCode, role, accessKey } = parsed.data;
 
   let userId = '';
   let resolvedDisplayName = displayName?.trim() ?? '';
+  let applicantEmailVerified: boolean | undefined;
 
   if (role === 'APPLICANT') {
     if (!email || !password) {
@@ -95,7 +101,79 @@ export async function POST(request: Request) {
       );
     }
 
-    if (mode === 'register') {
+    if (mode === 'register_request_otp') {
+      if (!resolvedDisplayName || resolvedDisplayName.length < 2) {
+        return NextResponse.json(
+          {
+            error: {
+              code: 'VALIDATION_ERROR',
+              message: 'Nama lengkap/organisasi (minimal 2 karakter) wajib diisi saat mendaftar.',
+            },
+          },
+          { status: 400, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+      const reqOtp = await requestRegistrationEmailOtp({
+        displayName: resolvedDisplayName,
+        email,
+        password,
+      });
+      if (!reqOtp.ok) {
+        return NextResponse.json(
+          { error: { code: reqOtp.code, message: reqOtp.message } },
+          { status: reqOtp.status, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+      return NextResponse.json(
+        {
+          otpSent: true,
+          emailMasked: reqOtp.emailMasked,
+          deliveryProvider: reqOtp.deliveryProvider,
+          message: `Kode OTP 6 digit telah dikirim ke ${reqOtp.emailMasked}.`,
+        },
+        { status: 200, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
+    if (mode === 'register_confirm_otp') {
+      if (!resolvedDisplayName || resolvedDisplayName.length < 2) {
+        return NextResponse.json(
+          {
+            error: {
+              code: 'VALIDATION_ERROR',
+              message: 'Nama lengkap/organisasi (minimal 2 karakter) wajib diisi saat mendaftar.',
+            },
+          },
+          { status: 400, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+      if (!otpCode) {
+        return NextResponse.json(
+          {
+            error: {
+              code: 'OTP_REQUIRED',
+              message: 'Kode OTP 6 digit wajib diisi untuk menyelesaikan pendaftaran.',
+            },
+          },
+          { status: 400, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+      const regOtp = await confirmRegistrationWithOtp({
+        displayName: resolvedDisplayName,
+        email,
+        password,
+        code: otpCode,
+      });
+      if (!regOtp.ok) {
+        return NextResponse.json(
+          { error: { code: regOtp.code, message: regOtp.message } },
+          { status: regOtp.status, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+      userId = regOtp.user.id;
+      resolvedDisplayName = regOtp.user.displayName;
+      applicantEmailVerified = true;
+    } else if (mode === 'register') {
       if (!resolvedDisplayName || resolvedDisplayName.length < 2) {
         return NextResponse.json(
           {
@@ -120,6 +198,7 @@ export async function POST(request: Request) {
       }
       userId = reg.user.id;
       resolvedDisplayName = reg.user.displayName;
+      applicantEmailVerified = Boolean(reg.user.emailVerified);
     } else {
       const auth = await authenticateApplicantAccount({ email, password });
       if (!auth.ok) {
@@ -130,6 +209,7 @@ export async function POST(request: Request) {
       }
       userId = auth.user.id;
       resolvedDisplayName = auth.user.displayName;
+      applicantEmailVerified = Boolean(auth.user.emailVerified);
     }
   } else {
     if (!resolvedDisplayName || resolvedDisplayName.length < 2) {
@@ -171,6 +251,9 @@ export async function POST(request: Request) {
         userId,
         displayName: resolvedDisplayName,
         role,
+        ...(applicantEmailVerified !== undefined
+          ? { emailVerified: applicantEmailVerified }
+          : {}),
       },
     },
     { status: 200, headers: { 'Cache-Control': 'no-store' } }

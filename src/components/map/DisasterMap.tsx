@@ -21,7 +21,7 @@ import { MapLegend } from './MapLegend';
 import { RegionPanel } from './RegionPanel';
 import { IncidentPanel } from './IncidentPanel';
 import { StatusBadge } from '@/components/ui/Badge';
-import { ChevronDownIcon } from '@/components/ui/DirectionIcon';
+import { ArrowLeftIcon, ArrowRightIcon, ChevronDownIcon } from '@/components/ui/DirectionIcon';
 import { sanitizeCsvCell } from '@/lib/security';
 import {
   useMapInteraction,
@@ -1033,8 +1033,12 @@ export function DisasterMap({
           [88, -16],
           [148, 11],
         ],
+        dragRotate: false,
+        pitchWithRotate: false,
+        touchPitch: false,
         attributionControl: false,
       });
+      mapInstance.touchZoomRotate.disableRotation();
     } catch (error) {
       console.error('MapLibre WebGL initialization failed:', error);
       queueMicrotask(() => setWebglAvailable(false));
@@ -2238,8 +2242,8 @@ export function DisasterMap({
         />
 
         {/* Row 2: Unified Category Pills + Community Layer + Collapsible Advanced Options */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 md:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {INCIDENT_CATEGORY_META.map((cat) => {
               const count = incidentsData ? filteredCategoryCounts[cat.key] : undefined;
               const active = showIncidents && incidentCategory === cat.key;
@@ -2252,7 +2256,7 @@ export function DisasterMap({
                     setIncidentCategory(cat.key);
                   }}
                   aria-pressed={active}
-                  className={`min-h-[36px] px-3 py-1 rounded-full border text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
+                  className={`min-h-[36px] flex-shrink-0 whitespace-nowrap px-3 py-1 rounded-full border text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
                     active
                       ? 'bg-[#0f3548] text-white border-[#0f3548]'
                       : 'bg-white border-border text-primary hover:bg-secondary-background'
@@ -2272,7 +2276,7 @@ export function DisasterMap({
               type="button"
               onClick={() => setShowCommunityLayer((prev) => !prev)}
               aria-pressed={showCommunityLayer}
-              className={`min-h-[36px] px-3 py-1 rounded-full border text-xs font-medium transition-colors inline-flex items-center cursor-pointer ${
+              className={`min-h-[36px] flex-shrink-0 whitespace-nowrap px-3 py-1 rounded-full border text-xs font-medium transition-colors inline-flex items-center cursor-pointer ${
                 showCommunityLayer
                   ? 'bg-indigo-700 text-white border-indigo-700'
                   : 'bg-white border-border text-primary hover:bg-secondary-background'
@@ -2286,7 +2290,7 @@ export function DisasterMap({
               type="button"
               onClick={() => setShowAidLayer((prev) => !prev)}
               aria-pressed={showAidLayer}
-              className={`min-h-[36px] px-3 py-1 rounded-full border text-xs font-medium transition-colors inline-flex items-center cursor-pointer ${
+              className={`min-h-[36px] flex-shrink-0 whitespace-nowrap px-3 py-1 rounded-full border text-xs font-medium transition-colors inline-flex items-center cursor-pointer ${
                 showAidLayer
                   ? 'bg-emerald-700 text-white border-emerald-700'
                   : 'bg-white border-border text-primary hover:bg-secondary-background'
@@ -2301,7 +2305,7 @@ export function DisasterMap({
             type="button"
             onClick={() => setShowAdvancedLayers((prev) => !prev)}
             aria-expanded={showAdvancedLayers}
-            className={`min-h-[36px] px-3.5 py-1 rounded-full border text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
+            className={`self-start md:self-auto flex-shrink-0 min-h-[36px] px-3.5 py-1 rounded-full border text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
               showAdvancedLayers || activeAdvancedOptionsCount > 0
                 ? 'bg-secondary-background border-[#16697a]/40 text-primary'
                 : 'bg-white border-border text-secondary-text hover:text-primary hover:bg-secondary-background'
@@ -2514,14 +2518,14 @@ export function DisasterMap({
                 <span className="text-secondary-text">
                   ({formatRelativeTimeId(latestRealtimeEq.occurredAt, clockNowMs)})
                 </span>{' '}
-                <span className="font-medium text-primary">→</span>
+                <ArrowRightIcon className="inline-block h-3.5 w-3.5 align-text-bottom text-primary" />
               </button>
             ) : (
               <span className="text-secondary-text">Memuat stream seismik BMKG InaTEWS…</span>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+          <div className="w-full sm:w-auto min-w-0 flex flex-wrap items-center gap-2">
             {incidentsData && (
               <span
                 className="hidden xl:inline text-[11px] text-secondary-text"
@@ -2605,10 +2609,11 @@ export function DisasterMap({
               <div className="absolute top-3 left-3 z-10 flex items-center gap-2">
                 <button
                   type="button"
-                  className="bg-background border border-border rounded-lg px-3 min-h-[44px] text-sm font-medium text-primary hover:bg-secondary-background transition-colors"
+                  className="bg-background border border-border rounded-lg px-3 min-h-[44px] inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:bg-secondary-background transition-colors"
                   onClick={resetNationalView}
                 >
-                  ← Semua Provinsi
+                  <ArrowLeftIcon className="h-4 w-4" />
+                  <span>Semua Provinsi</span>
                 </button>
               </div>
             )}
@@ -2769,8 +2774,15 @@ export function DisasterMap({
                       {region.status ? (
                         <StatusBadge status={getStatusLabel(region.status)} />
                       ) : (
-                        <span className={`text-xs flex-shrink-0 ${isSelected ? 'text-white/80' : 'text-secondary-text'}`}>
-                          {region.level === 'province' ? 'Buka →' : 'Detail'}
+                        <span className={`inline-flex items-center gap-1 text-xs flex-shrink-0 ${isSelected ? 'text-white/80' : 'text-secondary-text'}`}>
+                          {region.level === 'province' ? (
+                            <>
+                              <span>Buka</span>
+                              <ArrowRightIcon className="h-3.5 w-3.5" />
+                            </>
+                          ) : (
+                            'Detail'
+                          )}
                         </span>
                       )}
                     </button>

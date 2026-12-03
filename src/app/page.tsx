@@ -776,12 +776,12 @@ export default function HomePage() {
       <EditorialSpotlightCarousel />
 
       {/* BAND 3 — Deep Ocean Contrast Band #1 (Kinetic Editorial Typography + 50/50 Visual Split) */}
-      <section className="py-16 md:py-24 bg-gradient-to-b from-[#081d29] via-[#0d3042] to-[#0a2433] text-white" aria-label="Prinsip transparansi platform">
+      <section className="py-16 md:py-24 bg-gradient-to-b from-[#081d29] via-[#0d3042] to-[#0a2433] text-[#faf9f6]" aria-label="Prinsip transparansi platform">
         <div className="container-main space-y-12">
           <ScrollReveal className="max-w-5xl mx-auto text-center space-y-5">
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-2xl sm:text-4xl lg:text-[2.75rem] font-display font-normal tracking-tight">
-              <span className="text-white/95">Data Resmi</span>
-              <span className="relative inline-block w-14 h-9 sm:w-16 sm:h-10 rounded-xl overflow-hidden border border-sky-200/35 align-middle">
+              <span className="text-[#faf9f6]">Data Resmi</span>
+              <span className="relative inline-block w-14 h-9 sm:w-16 sm:h-10 rounded-xl overflow-hidden border border-[#faf9f6]/20 align-middle">
                 <Image
                   src="/images/verification-desk-audit.jpg"
                   alt="Kompas dan peta topografi audit data"
@@ -790,26 +790,24 @@ export default function HomePage() {
                   className="object-cover"
                 />
               </span>
-              <span className="text-white/95">Peta Realtime</span>
-              <span className="text-sky-200/75">Akses Terbuka</span>
+              <span className="text-[#faf9f6]">Peta Realtime</span>
+              <span className="text-[#b8cdd9]/45" aria-hidden="true">·</span>
+              <span className="text-[#b8cdd9]">Akses Terbuka</span>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-2xl sm:text-4xl lg:text-[2.75rem] font-display font-normal tracking-tight">
-              <span className="text-sky-200/75">Respon Cepat</span>
-              <span className="inline-flex items-center rounded-full border border-[#f5b731]/55 bg-[#f5b731]/10 px-5 py-1 text-xl sm:text-3xl text-[#fde047]">
-                Verifikasi Manusia
-              </span>
-              <span className="text-white/95">Bantuan Akuntabel</span>
+              <span className="text-[#b8cdd9]">Respon Cepat</span>
+              <span className="text-[#b8cdd9]/45" aria-hidden="true">·</span>
+              <span className="text-[#faf9f6]">Verifikasi Manusia</span>
+              <span className="text-[#b8cdd9]/45" aria-hidden="true">·</span>
+              <span className="text-[#b8cdd9]">Bantuan Akuntabel</span>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-2xl sm:text-4xl lg:text-[2.75rem] font-display font-normal tracking-tight">
-              <span className="inline-flex items-center rounded-full border border-sky-300/45 bg-sky-400/10 px-5 py-1 text-xl sm:text-3xl text-sky-100">
-                Transparansi Publik
-              </span>
-              <span className="inline-flex items-center rounded-full border border-emerald-300/45 bg-emerald-400/10 px-5 py-1 text-xl sm:text-3xl text-emerald-100">
-                Lindungi Penyintas
-              </span>
-              <span className="relative inline-block w-14 h-9 sm:w-16 sm:h-10 rounded-xl overflow-hidden border border-sky-200/35 align-middle">
+              <span className="text-[#faf9f6]">Transparansi Publik</span>
+              <span className="text-[#b8cdd9]/45" aria-hidden="true">·</span>
+              <span className="text-[#b8cdd9]">Lindungi Penyintas</span>
+              <span className="relative inline-block w-14 h-9 sm:w-16 sm:h-10 rounded-xl overflow-hidden border border-[#faf9f6]/20 align-middle">
                 <Image
                   src="/images/satellite-telemetry-station.jpg"
                   alt="Stasiun pemantauan meteorologi"

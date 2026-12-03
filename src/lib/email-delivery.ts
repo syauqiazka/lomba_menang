@@ -16,6 +16,13 @@ export interface SentEmailRecord {
   sentAt: string;
 }
 
+export interface SendTransactionalEmailResult {
+  delivered: boolean;
+  provider: SentEmailRecord['provider'];
+  statusCode?: number;
+  errorMessage?: string;
+}
+
 const TEST_EMAIL_LOG: SentEmailRecord[] = [];
 
 export function getTestEmailsForTests(): SentEmailRecord[] {
@@ -32,31 +39,54 @@ export function isEmailDeliveryConfigured(): boolean {
 
 export async function sendTransactionalEmail(
   payload: TransactionalEmailPayload
-): Promise<{ delivered: boolean; provider: SentEmailRecord['provider'] }> {
+): Promise<SendTransactionalEmailResult> {
   const isTestEnv = process.env.NODE_ENV === 'test' || process.env.VITEST === 'true';
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from = process.env.EMAIL_FROM?.trim();
 
   if (apiKey && from && !isTestEnv) {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from,
-        to: [payload.to],
-        subject: payload.subject,
-        text: payload.text,
-      }),
-    });
+    try {
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from,
+          to: [payload.to],
+          subject: payload.subject,
+          text: payload.text,
+        }),
+      });
 
-    if (!response.ok) {
-      throw new Error(`Email delivery provider returned status ${response.status}.`);
+      if (!response.ok) {
+        let providerDetail = '';
+        try {
+          const errJson = (await response.json()) as { message?: string; name?: string };
+          if (errJson?.message) {
+            providerDetail = ` (${errJson.message})`;
+          }
+        } catch {
+          // ignore non-JSON error body
+        }
+
+        return {
+          delivered: false,
+          provider: 'resend',
+          statusCode: response.status,
+          errorMessage: `Pengiriman email OTP ditolak layanan email (HTTP ${response.status})${providerDetail}.`,
+        };
+      }
+
+      return { delivered: true, provider: 'resend' };
+    } catch {
+      return {
+        delivered: false,
+        provider: 'resend',
+        errorMessage: 'Tidak dapat terhubung ke layanan pengirim email. Coba beberapa saat lagi.',
+      };
     }
-
-    return { delivered: true, provider: 'resend' };
   }
 
   if (isTestEnv) {
@@ -68,5 +98,9 @@ export async function sendTransactionalEmail(
     return { delivered: true, provider: 'memory-test' };
   }
 
-  return { delivered: false, provider: 'dev-noop' };
+  return {
+    delivered: false,
+    provider: 'dev-noop',
+    errorMessage: 'Layanan pengirim email OTP belum dikonfigurasi pada server.',
+  };
 }

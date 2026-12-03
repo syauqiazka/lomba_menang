@@ -6,6 +6,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import gsap from "gsap";
 import { notifyAuthChanged, useAuthSession } from "@/hooks/useAuthSession";
 import { sanitizeNextPath } from "@/lib/auth-redirect";
+import { OtpInput } from "@/components/ui/OtpInput";
+import { StepProgress } from "@/components/ui/StepProgress";
+import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/DirectionIcon";
 
 type LoginTab = "USER" | "STAFF";
 
@@ -20,6 +23,9 @@ export function LoginPageClient() {
 
   // Regular User (APPLICANT) form state
   const [userAuthMode, setUserAuthMode] = useState<"login" | "register" | "reset">("login");
+  const [registerStep, setRegisterStep] = useState<"form" | "verify">("form");
+  const [registerOtpCode, setRegisterOtpCode] = useState("");
+  const [registerMaskedEmail, setRegisterMaskedEmail] = useState("");
   const [userName, setUserName] = useState("");
   const [userEmail, setUserEmail] = useState("");
   const [userPassword, setUserPassword] = useState("");
@@ -72,9 +78,87 @@ export function LoginPageClient() {
     e.preventDefault();
     if (userSubmitting) return;
     setUserError(null);
+    setResetNotice(null);
 
-    if (userAuthMode === "register" && userPassword !== userConfirmPassword) {
-      setUserError("Konfirmasi kata sandi tidak cocok.");
+    if (userAuthMode === "register") {
+      if (registerStep === "form") {
+        if (userPassword !== userConfirmPassword) {
+          setUserError("Konfirmasi kata sandi tidak cocok.");
+          return;
+        }
+        setUserSubmitting(true);
+        try {
+          const res = await fetch("/api/auth/session", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              mode: "register_request_otp",
+              displayName: userName.trim(),
+              email: userEmail.trim(),
+              password: userPassword,
+              role: "APPLICANT",
+            }),
+          });
+          const data = (await res.json()) as {
+            emailMasked?: string;
+            message?: string;
+            error?: { message?: string };
+          };
+          if (!res.ok) {
+            setUserError(data.error?.message ?? "Gagal mengirim kode verifikasi email.");
+            return;
+          }
+          setRegisterMaskedEmail(data.emailMasked ?? userEmail.trim());
+          setRegisterOtpCode("");
+          setRegisterStep("verify");
+          setResetNotice(
+            data.message ??
+              `Kode OTP 6 digit telah dikirim ke ${data.emailMasked ?? userEmail.trim()}. Masukkan kode di bawah untuk membuat akun.`,
+          );
+        } catch {
+          setUserError("Koneksi jaringan gagal saat meminta kode verifikasi email.");
+        } finally {
+          setUserSubmitting(false);
+        }
+        return;
+      }
+
+      if (registerOtpCode.replace(/\D/g, "").length !== 6) {
+        setUserError("Masukkan 6 digit kode OTP verifikasi email Anda.");
+        return;
+      }
+
+      setUserSubmitting(true);
+      try {
+        const res = await fetch("/api/auth/session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: "register_confirm_otp",
+            displayName: userName.trim(),
+            email: userEmail.trim(),
+            password: userPassword,
+            otpCode: registerOtpCode.trim(),
+            role: "APPLICANT",
+          }),
+        });
+        const data = (await res.json()) as { error?: { message?: string } };
+        if (!res.ok) {
+          setUserError(data.error?.message ?? "Gagal memverifikasi kode OTP pendaftaran.");
+          return;
+        }
+        setUserPassword("");
+        setUserConfirmPassword("");
+        setRegisterOtpCode("");
+        setRegisterStep("form");
+        notifyAuthChanged();
+        router.push(sanitizeNextPath(rawNext, "/akun"));
+        router.refresh();
+      } catch {
+        setUserError("Koneksi jaringan gagal saat memverifikasi pendaftaran akun.");
+      } finally {
+        setUserSubmitting(false);
+      }
       return;
     }
 
@@ -84,31 +168,16 @@ export function LoginPageClient() {
       const res = await fetch("/api/auth/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          userAuthMode === "register"
-            ? {
-                mode: "register",
-                displayName: userName.trim(),
-                email: userEmail.trim(),
-                password: userPassword,
-                role: "APPLICANT",
-              }
-            : {
-                mode: "login",
-                email: userEmail.trim(),
-                password: userPassword,
-                role: "APPLICANT",
-              },
-        ),
+        body: JSON.stringify({
+          mode: "login",
+          email: userEmail.trim(),
+          password: userPassword,
+          role: "APPLICANT",
+        }),
       });
       const data = (await res.json()) as { error?: { message?: string } };
       if (!res.ok) {
-        setUserError(
-          data.error?.message ??
-            (userAuthMode === "register"
-              ? "Gagal mendaftarkan akun pengguna."
-              : "Gagal masuk ke akun pengguna."),
-        );
+        setUserError(data.error?.message ?? "Gagal masuk ke akun pengguna.");
         return;
       }
       setUserPassword("");
@@ -118,6 +187,42 @@ export function LoginPageClient() {
       router.refresh();
     } catch {
       setUserError("Koneksi jaringan gagal saat menghubungi server autentikasi.");
+    } finally {
+      setUserSubmitting(false);
+    }
+  }
+
+  async function handleResendRegisterOtp() {
+    if (userSubmitting) return;
+    setUserError(null);
+    setResetNotice(null);
+    setUserSubmitting(true);
+    try {
+      const res = await fetch("/api/auth/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "register_request_otp",
+          displayName: userName.trim(),
+          email: userEmail.trim(),
+          password: userPassword,
+          role: "APPLICANT",
+        }),
+      });
+      const data = (await res.json()) as {
+        emailMasked?: string;
+        message?: string;
+        error?: { message?: string };
+      };
+      if (!res.ok) {
+        setUserError(data.error?.message ?? "Gagal mengirim ulang kode OTP.");
+        return;
+      }
+      setResetNotice(
+        data.message ?? `Kode OTP baru telah dikirim ke ${data.emailMasked ?? registerMaskedEmail}.`,
+      );
+    } catch {
+      setUserError("Koneksi jaringan gagal saat mengirim ulang kode OTP.");
     } finally {
       setUserSubmitting(false);
     }
@@ -243,8 +348,12 @@ export function LoginPageClient() {
         {rawNext && (
           <div className="rounded-lg border border-border bg-secondary-background/50 p-3 text-xs text-primary">
             Lanjutkan ke halaman tujuan:{" "}
-            <Link href={sanitizeNextPath(rawNext, "/akun")} className="underline font-semibold">
-              {sanitizeNextPath(rawNext, "/akun")} →
+            <Link
+              href={sanitizeNextPath(rawNext, "/akun")}
+              className="inline-flex items-center gap-1 underline font-semibold"
+            >
+              {sanitizeNextPath(rawNext, "/akun")}
+              <ArrowRightIcon className="h-3.5 w-3.5" />
             </Link>
           </div>
         )}
@@ -254,9 +363,10 @@ export function LoginPageClient() {
             <>
               <Link
                 href="/akun"
-                className="min-h-[44px] inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white"
+                className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white"
               >
-                Buka Dasbor Pengguna →
+                Buka Dasbor Pengguna
+                <ArrowRightIcon className="h-4 w-4" />
               </Link>
               <Link
                 href="/community/create"
@@ -275,9 +385,10 @@ export function LoginPageClient() {
             <>
               <Link
                 href="/verifikasi"
-                className="min-h-[44px] inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white"
+                className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white"
               >
-                Panel Verifikasi Kebutuhan &amp; Bantuan →
+                Panel Verifikasi Kebutuhan &amp; Bantuan
+                <ArrowRightIcon className="h-4 w-4" />
               </Link>
               <Link
                 href="/community/moderation"
@@ -351,6 +462,8 @@ export function LoginPageClient() {
                 aria-selected={userAuthMode === "login"}
                 onClick={() => {
                   setUserAuthMode("login");
+                  setRegisterStep("form");
+                  setRegisterOtpCode("");
                   setUserError(null);
                   setResetNotice(null);
                 }}
@@ -368,6 +481,8 @@ export function LoginPageClient() {
                 aria-selected={userAuthMode === "register"}
                 onClick={() => {
                   setUserAuthMode("register");
+                  setRegisterStep("form");
+                  setRegisterOtpCode("");
                   setUserError(null);
                   setResetNotice(null);
                 }}
@@ -392,7 +507,12 @@ export function LoginPageClient() {
           )}
 
           {userAuthMode === "reset" ? (
-            <form onSubmit={handlePasswordResetSubmit} className="space-y-3">
+            <form onSubmit={handlePasswordResetSubmit} className="space-y-4">
+              <StepProgress
+                steps={["Email Akun", "OTP & Sandi Baru"]}
+                currentStep={resetStep === "request" ? 1 : 2}
+              />
+
               <div>
                 <label htmlFor="reset-user-email" className="block text-xs font-medium text-secondary-text mb-1">
                   Email Akun Terdaftar *
@@ -412,21 +532,16 @@ export function LoginPageClient() {
 
               {resetStep === "confirm" && (
                 <>
-                  <div>
-                    <label htmlFor="reset-otp-code" className="block text-xs font-medium text-secondary-text mb-1">
+                  <div className="space-y-2">
+                    <label htmlFor="reset-otp-code" className="block text-xs font-medium text-secondary-text">
                       Kode OTP Reset (6 Digit) *
                     </label>
-                    <input
+                    <OtpInput
                       id="reset-otp-code"
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]{6}"
-                      required
-                      maxLength={6}
                       value={resetCode}
-                      onChange={(e) => setResetCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                      placeholder="123456"
-                      className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 font-mono text-base sm:text-sm tracking-widest"
+                      onChange={setResetCode}
+                      disabled={userSubmitting}
+                      ariaLabel="Kode OTP reset kata sandi 6 digit"
                     />
                   </div>
                   <div>
@@ -457,14 +572,15 @@ export function LoginPageClient() {
 
               <button
                 type="submit"
-                disabled={userSubmitting}
-                className="min-h-[44px] w-full rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-accent transition-colors disabled:opacity-40 cursor-pointer"
+                disabled={userSubmitting || (resetStep === "confirm" && resetCode.replace(/\D/g, "").length !== 6)}
+                className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-accent transition-colors disabled:opacity-40 cursor-pointer"
               >
                 {userSubmitting
                   ? "Memproses..."
                   : resetStep === "request"
                     ? "Kirim Kode Reset (OTP)"
                     : "Perbarui Kata Sandi"}
+                {!userSubmitting && resetStep === "request" ? <ArrowRightIcon className="h-4 w-4" /> : null}
               </button>
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
@@ -485,101 +601,162 @@ export function LoginPageClient() {
                     setUserError(null);
                     setResetNotice(null);
                   }}
-                  className="text-secondary-text hover:text-primary cursor-pointer"
+                  className="inline-flex items-center gap-1 text-secondary-text hover:text-primary cursor-pointer"
                 >
-                  ← Kembali ke Masuk Akun
+                  <ArrowLeftIcon className="h-3.5 w-3.5" />
+                  Kembali ke Masuk Akun
                 </button>
               </div>
             </form>
           ) : (
-            <form onSubmit={handleUserLogin} className="space-y-3">
+            <form onSubmit={handleUserLogin} className="space-y-4">
               {userAuthMode === "register" && (
-                <div>
-                  <label htmlFor="login-user-name" className="block text-xs font-medium text-secondary-text mb-1">
-                    Nama Lengkap / Organisasi *
-                  </label>
-                  <input
-                    id="login-user-name"
-                    type="text"
-                    required
-                    minLength={2}
-                    maxLength={80}
-                    autoComplete="name"
-                    value={userName}
-                    onChange={(e) => setUserName(e.target.value)}
-                    placeholder="Contoh: Siti Aminah"
-                    className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-base sm:text-sm"
-                  />
-                </div>
-              )}
-              <div>
-                <label htmlFor="login-user-email" className="block text-xs font-medium text-secondary-text mb-1">
-                  Email Terdaftar *
-                </label>
-                <input
-                  id="login-user-email"
-                  type="email"
-                  required
-                  maxLength={120}
-                  autoComplete="email"
-                  value={userEmail}
-                  onChange={(e) => setUserEmail(e.target.value)}
-                  placeholder="nama@contoh.id"
-                  className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-base sm:text-sm"
+                <StepProgress
+                  steps={["Data Akun", "Verifikasi Email (OTP)"]}
+                  currentStep={registerStep === "form" ? 1 : 2}
                 />
-              </div>
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <label htmlFor="login-user-password" className="block text-xs font-medium text-secondary-text">
-                    Kata Sandi (min. 8 karakter) *
-                  </label>
-                  {userAuthMode === "login" && (
+              )}
+
+              {userAuthMode === "register" && registerStep === "verify" ? (
+                <div className="space-y-4 rounded-xl border border-border bg-secondary-background/35 p-4">
+                  <div className="space-y-1">
+                    <p className="text-xs font-medium text-primary">
+                      Masukkan Kode Verifikasi 6 Digit
+                    </p>
+                    <p className="text-xs text-secondary-text leading-relaxed">
+                      Akun baru hanya dibuat setelah email{" "}
+                      <span className="font-mono font-semibold text-primary">
+                        {registerMaskedEmail || userEmail.trim()}
+                      </span>{" "}
+                      terverifikasi. Periksa kotak masuk atau folder spam Anda.
+                    </p>
+                  </div>
+
+                  <OtpInput
+                    id="register-otp-code"
+                    value={registerOtpCode}
+                    onChange={setRegisterOtpCode}
+                    disabled={userSubmitting}
+                    ariaLabel="Kode OTP verifikasi pendaftaran 6 digit"
+                  />
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <button
                       type="button"
+                      disabled={userSubmitting}
+                      onClick={() => void handleResendRegisterOtp()}
+                      className="text-primary font-medium hover:underline disabled:opacity-50 cursor-pointer"
+                    >
+                      Kirim Ulang Kode OTP
+                    </button>
+                    <button
+                      type="button"
+                      disabled={userSubmitting}
                       onClick={() => {
-                        setUserAuthMode("reset");
-                        setResetStep("request");
+                        setRegisterStep("form");
+                        setRegisterOtpCode("");
                         setUserError(null);
                         setResetNotice(null);
                       }}
-                      className="text-xs text-primary hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-secondary-text hover:text-primary cursor-pointer"
                     >
-                      Lupa Kata Sandi?
+                      <ArrowLeftIcon className="h-3.5 w-3.5" />
+                      Ubah Data / Email
                     </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {userAuthMode === "register" && (
+                    <div>
+                      <label htmlFor="login-user-name" className="block text-xs font-medium text-secondary-text mb-1">
+                        Nama Lengkap / Organisasi *
+                      </label>
+                      <input
+                        id="login-user-name"
+                        type="text"
+                        required
+                        minLength={2}
+                        maxLength={80}
+                        autoComplete="name"
+                        value={userName}
+                        onChange={(e) => setUserName(e.target.value)}
+                        placeholder="Contoh: Siti Aminah"
+                        className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-base sm:text-sm"
+                      />
+                    </div>
                   )}
-                </div>
-                <input
-                  id="login-user-password"
-                  type="password"
-                  required
-                  minLength={8}
-                  maxLength={128}
-                  autoComplete={userAuthMode === "register" ? "new-password" : "current-password"}
-                  value={userPassword}
-                  onChange={(e) => setUserPassword(e.target.value)}
-                  placeholder="Minimal 8 karakter"
-                  className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-base sm:text-sm"
-                />
-              </div>
-              {userAuthMode === "register" && (
-                <div>
-                  <label htmlFor="login-user-password-confirm" className="block text-xs font-medium text-secondary-text mb-1">
-                    Konfirmasi Kata Sandi *
-                  </label>
-                  <input
-                    id="login-user-password-confirm"
-                    type="password"
-                    required
-                    minLength={8}
-                    maxLength={128}
-                    autoComplete="new-password"
-                    value={userConfirmPassword}
-                    onChange={(e) => setUserConfirmPassword(e.target.value)}
-                    placeholder="Ulangi kata sandi"
-                    className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-base sm:text-sm"
-                  />
-                </div>
+                  <div>
+                    <label htmlFor="login-user-email" className="block text-xs font-medium text-secondary-text mb-1">
+                      Email Terdaftar *
+                    </label>
+                    <input
+                      id="login-user-email"
+                      type="email"
+                      required
+                      maxLength={120}
+                      autoComplete="email"
+                      value={userEmail}
+                      onChange={(e) => setUserEmail(e.target.value)}
+                      placeholder="nama@contoh.id"
+                      className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-base sm:text-sm"
+                    />
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <label htmlFor="login-user-password" className="block text-xs font-medium text-secondary-text">
+                        Kata Sandi (min. 8 karakter) *
+                      </label>
+                      {userAuthMode === "login" && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUserAuthMode("reset");
+                            setResetStep("request");
+                            setUserError(null);
+                            setResetNotice(null);
+                          }}
+                          className="text-xs text-primary hover:underline cursor-pointer"
+                        >
+                          Lupa Kata Sandi?
+                        </button>
+                      )}
+                    </div>
+                    <input
+                      id="login-user-password"
+                      type="password"
+                      required
+                      minLength={8}
+                      maxLength={128}
+                      autoComplete={userAuthMode === "register" ? "new-password" : "current-password"}
+                      value={userPassword}
+                      onChange={(e) => setUserPassword(e.target.value)}
+                      placeholder="Minimal 8 karakter"
+                      className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-base sm:text-sm"
+                    />
+                  </div>
+                  {userAuthMode === "register" && (
+                    <div>
+                      <label htmlFor="login-user-password-confirm" className="block text-xs font-medium text-secondary-text mb-1">
+                        Konfirmasi Kata Sandi *
+                      </label>
+                      <input
+                        id="login-user-password-confirm"
+                        type="password"
+                        required
+                        minLength={8}
+                        maxLength={128}
+                        autoComplete="new-password"
+                        value={userConfirmPassword}
+                        onChange={(e) => setUserConfirmPassword(e.target.value)}
+                        placeholder="Ulangi kata sandi"
+                        className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-base sm:text-sm"
+                      />
+                    </div>
+                  )}
+                </>
               )}
+
               {userError && (
                 <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900">
                   {userError}
@@ -587,16 +764,32 @@ export function LoginPageClient() {
               )}
               <button
                 type="submit"
-                disabled={userSubmitting}
-                className="min-h-[44px] w-full rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-accent transition-colors disabled:opacity-40 cursor-pointer"
+                disabled={
+                  userSubmitting ||
+                  (userAuthMode === "register" &&
+                    registerStep === "verify" &&
+                    registerOtpCode.replace(/\D/g, "").length !== 6)
+                }
+                className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-accent transition-colors disabled:opacity-40 cursor-pointer"
               >
-                {userSubmitting
-                  ? userAuthMode === "register"
-                    ? "Mendaftarkan Akun..."
-                    : "Memverifikasi Akun..."
-                  : userAuthMode === "register"
-                    ? "Daftar & Masuk"
-                    : "Masuk dengan Email & Kata Sandi"}
+                {userSubmitting ? (
+                  userAuthMode === "register" ? (
+                    registerStep === "form" ? "Mengirim Kode OTP..." : "Memverifikasi & Membuat Akun..."
+                  ) : (
+                    "Memverifikasi Akun..."
+                  )
+                ) : userAuthMode === "register" ? (
+                  registerStep === "form" ? (
+                    <>
+                      Lanjut Verifikasi Email
+                      <ArrowRightIcon className="h-4 w-4" />
+                    </>
+                  ) : (
+                    "Verifikasi & Buat Akun"
+                  )
+                ) : (
+                  "Masuk dengan Email & Kata Sandi"
+                )}
               </button>
             </form>
           )}
