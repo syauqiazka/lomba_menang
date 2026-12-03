@@ -44,18 +44,15 @@ export function RippleWaveOverlay({
         </defs>
       </svg>
 
-      {/* Promoted to view-transition-name: ripple-wave only while liquid transition runs */}
-      <div
-        aria-hidden="true"
-        className="ripple-wave-anchor fixed inset-0 pointer-events-none z-[35]"
-      />
+      {/* Concentric liquid shockwave disc captured into ::view-transition-new(ripple-wave) */}
+      <div aria-hidden="true" className="ripple-wave-disc" />
 
       {/* Fallback expanding shockwave ring for browsers without document.startViewTransition */}
       {isFallbackActive ? (
         <div
           key={fallbackWaveId}
           aria-hidden="true"
-          className="ripple-fallback-ring fixed inset-0 pointer-events-none z-[35]"
+          className="ripple-fallback-ring fixed pointer-events-none z-[35]"
         />
       ) : null}
     </>

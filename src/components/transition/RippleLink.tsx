@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import type { ComponentProps, MouseEvent } from "react";
+import { useRouter } from "next/navigation";
+import type { ComponentProps, FocusEvent, MouseEvent } from "react";
 import {
   useRippleTransition,
   type RippleOrigin,
@@ -12,11 +13,30 @@ export type RippleLinkProps = ComponentProps<typeof Link>;
 export function RippleLink({
   href,
   onClick,
+  onMouseEnter,
+  onFocus,
   target,
   download,
   ...props
 }: RippleLinkProps) {
+  const router = useRouter();
   const { navigateWithRipple } = useRippleTransition();
+
+  const prefetchInternal = () => {
+    if (typeof href === "string" && href.startsWith("/")) {
+      router.prefetch(href);
+    }
+  };
+
+  const handleMouseEnter = (e: MouseEvent<HTMLAnchorElement>) => {
+    prefetchInternal();
+    onMouseEnter?.(e);
+  };
+
+  const handleFocus = (e: FocusEvent<HTMLAnchorElement>) => {
+    prefetchInternal();
+    onFocus?.(e);
+  };
 
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);
@@ -64,6 +84,8 @@ export function RippleLink({
       href={href}
       target={target}
       download={download}
+      onMouseEnter={handleMouseEnter}
+      onFocus={handleFocus}
       onClick={handleClick}
       {...props}
     />

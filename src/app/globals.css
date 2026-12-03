@@ -1,11 +1,5 @@
 @import "tailwindcss";
 
-@property --ripple-p {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
-
 :root {
   /* Tier 1: Reference Palette (OKLCH — Nusantara Ocean-Teal & Sunlit Ivory) */
   --ref-ocean-950: oklch(0.24 0.055 232);
@@ -50,6 +44,9 @@
   --ripple-x: 50vw;
   --ripple-y: 50vh;
   --ripple-radius: 150vmax;
+  --ripple-dx: 0px;
+  --ripple-dy: 0px;
+  --ripple-end-scale: 8;
   --ripple-duration: 950ms;
   --ripple-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -475,35 +472,51 @@
 }
 
 /* ============================================================================
-   Liquid Water-Droplet Ripple Page Transition (View Transitions API)
+   Liquid Water-Droplet Ripple Page Transition (View Transitions API + WAAPI)
    ============================================================================ */
 
 .main-nav-transition {
   view-transition-name: main-nav;
 }
 
-html[data-ripple-mode="liquid"] .ripple-wave-anchor {
+.ripple-wave-disc,
+.ripple-fallback-ring {
+  position: fixed;
+  left: calc(50vw - 180px);
+  top: calc(50vh - 180px);
+  width: 360px;
+  height: 360px;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 35;
+  background: radial-gradient(
+    circle,
+    transparent 68%,
+    rgba(56, 189, 248, 0.22) 76%,
+    transparent 82%,
+    rgba(15, 53, 72, 0.28) 88%,
+    rgba(255, 255, 255, 0.92) 93.5%,
+    rgba(125, 211, 252, 0.55) 96.5%,
+    transparent 100%
+  );
+  box-shadow:
+    inset 0 0 22px rgba(255, 255, 255, 0.45),
+    0 0 24px rgba(56, 189, 248, 0.26);
+}
+
+.ripple-wave-disc {
+  visibility: hidden;
+  opacity: 0;
+}
+
+html[data-ripple-mode="liquid"][data-ripple-stage="capture-new"] .ripple-wave-disc {
+  visibility: visible;
+  opacity: 1;
   view-transition-name: ripple-wave;
 }
 
-@keyframes ripple-progress {
-  0% {
-    --ripple-p: 0;
-  }
-  100% {
-    --ripple-p: 1;
-  }
-}
-
-@keyframes ripple-surface-settle {
-  0% {
-    --ripple-p: 0;
-    transform: scale(1.012);
-  }
-  100% {
-    --ripple-p: 1;
-    transform: scale(1);
-  }
+html[data-ripple-mode="liquid"][data-ripple-quality="high"][data-ripple-stage="capture-new"] .ripple-wave-disc {
+  filter: url(#liquid-ripple-refract);
 }
 
 @keyframes ripple-crest-opacity {
@@ -521,6 +534,15 @@ html[data-ripple-mode="liquid"] .ripple-wave-anchor {
   }
   100% {
     opacity: 0;
+  }
+}
+
+@keyframes ripple-fallback-expand {
+  0% {
+    transform: translate(var(--ripple-dx), var(--ripple-dy)) scale(0.01);
+  }
+  100% {
+    transform: translate(var(--ripple-dx), var(--ripple-dy)) scale(var(--ripple-end-scale));
   }
 }
 
@@ -557,84 +579,32 @@ html[data-ripple-mode="liquid"]::view-transition-old(root) {
 }
 
 html[data-ripple-mode="liquid"]::view-transition-new(root) {
-  z-index: 2;
+  animation: none;
   mix-blend-mode: normal;
-  transform-origin: var(--ripple-x) var(--ripple-y);
-  animation: ripple-surface-settle var(--ripple-duration) var(--ripple-ease) both;
-  --ripple-r: calc(var(--ripple-p) * (var(--ripple-radius) + 96px));
-  --ripple-feather: calc(min(var(--ripple-p) * 5, 1) * 54px);
-  mask-image: radial-gradient(
-    circle at var(--ripple-x) var(--ripple-y),
-    #000 calc(max(var(--ripple-r) - var(--ripple-feather), 0px)),
-    transparent calc(var(--ripple-r) + 2px)
-  );
-  -webkit-mask-image: radial-gradient(
-    circle at var(--ripple-x) var(--ripple-y),
-    #000 calc(max(var(--ripple-r) - var(--ripple-feather), 0px)),
-    transparent calc(var(--ripple-r) + 2px)
-  );
+  z-index: 2;
 }
 
 html[data-ripple-mode="liquid"]::view-transition-group(ripple-wave) {
   z-index: 10;
   pointer-events: none;
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  transform: none;
-  animation:
-    ripple-progress var(--ripple-duration) var(--ripple-ease) both,
-    ripple-crest-opacity var(--ripple-duration) var(--ripple-ease) both;
-  backdrop-filter: blur(7px) saturate(1.16) brightness(1.04);
-  -webkit-backdrop-filter: blur(7px) saturate(1.16) brightness(1.04);
-  --ripple-r: calc(var(--ripple-p) * (var(--ripple-radius) + 96px));
-  --ripple-band: calc(22px + min(var(--ripple-p) * 2.5, 1 - var(--ripple-p) * 0.85) * 34px);
-  --ripple-inner: calc(max(var(--ripple-r) - var(--ripple-band), 0px));
-  --ripple-outer: calc(var(--ripple-r) + 18px);
-  mask-image: radial-gradient(
-    circle at var(--ripple-x) var(--ripple-y),
-    transparent var(--ripple-inner),
-    rgba(0, 0, 0, 0.92) var(--ripple-r),
-    transparent var(--ripple-outer)
-  );
-  -webkit-mask-image: radial-gradient(
-    circle at var(--ripple-x) var(--ripple-y),
-    transparent var(--ripple-inner),
-    rgba(0, 0, 0, 0.92) var(--ripple-r),
-    transparent var(--ripple-outer)
-  );
+  overflow: visible;
+  animation: none;
 }
 
 html[data-ripple-mode="liquid"]::view-transition-image-pair(ripple-wave) {
   isolation: auto;
-  position: absolute;
-  inset: 0;
-  animation:
-    ripple-progress var(--ripple-duration) var(--ripple-ease) both,
-    ripple-crest-opacity var(--ripple-duration) var(--ripple-ease) both;
-  --ripple-r: calc(var(--ripple-p) * (var(--ripple-radius) + 96px));
-  --ripple-band: calc(22px + min(var(--ripple-p) * 2.5, 1 - var(--ripple-p) * 0.85) * 34px);
-  --ripple-inner: calc(max(var(--ripple-r) - var(--ripple-band), 0px));
-  --ripple-outer: calc(var(--ripple-r) + 18px);
-  background-image: radial-gradient(
-    circle at var(--ripple-x) var(--ripple-y),
-    transparent var(--ripple-inner),
-    rgba(56, 189, 248, 0.16) calc(var(--ripple-inner) + 6px),
-    rgba(15, 53, 72, 0.14) calc(var(--ripple-r) - 6px),
-    rgba(255, 255, 255, 0.52) var(--ripple-r),
-    rgba(186, 230, 253, 0.28) calc(var(--ripple-r) + 6px),
-    transparent var(--ripple-outer)
-  );
+  overflow: visible;
 }
 
-html[data-ripple-mode="liquid"][data-ripple-quality="high"]::view-transition-image-pair(ripple-wave) {
-  filter: url(#liquid-ripple-refract);
-}
-
-html[data-ripple-mode="liquid"]::view-transition-old(ripple-wave),
-html[data-ripple-mode="liquid"]::view-transition-new(ripple-wave) {
+html[data-ripple-mode="liquid"]::view-transition-old(ripple-wave) {
   display: none;
+}
+
+html[data-ripple-mode="liquid"]::view-transition-new(ripple-wave) {
+  animation: none;
+  mix-blend-mode: normal;
+  transform-origin: center center;
+  overflow: visible;
 }
 
 html[data-ripple-mode="liquid"]::view-transition-group(main-nav) {
@@ -668,34 +638,8 @@ html[data-ripple-mode="reduced"]::view-transition-group(main-nav) {
 
 /* Fallback shockwave overlay for browsers without View Transitions API */
 .ripple-fallback-ring {
+  transform-origin: center center;
   animation:
-    ripple-progress var(--ripple-duration) var(--ripple-ease) forwards,
+    ripple-fallback-expand var(--ripple-duration) var(--ripple-ease) forwards,
     ripple-crest-opacity var(--ripple-duration) var(--ripple-ease) forwards;
-  backdrop-filter: blur(7px) saturate(1.14);
-  -webkit-backdrop-filter: blur(7px) saturate(1.14);
-  --ripple-r: calc(var(--ripple-p) * (var(--ripple-radius) + 96px));
-  --ripple-band: calc(24px + min(var(--ripple-p) * 2.5, 1 - var(--ripple-p) * 0.85) * 32px);
-  --ripple-inner: calc(max(var(--ripple-r) - var(--ripple-band), 0px));
-  --ripple-outer: calc(var(--ripple-r) + 18px);
-  background-image: radial-gradient(
-    circle at var(--ripple-x) var(--ripple-y),
-    transparent var(--ripple-inner),
-    rgba(56, 189, 248, 0.16) calc(var(--ripple-inner) + 6px),
-    rgba(15, 53, 72, 0.14) calc(var(--ripple-r) - 6px),
-    rgba(255, 255, 255, 0.52) var(--ripple-r),
-    rgba(186, 230, 253, 0.28) calc(var(--ripple-r) + 6px),
-    transparent var(--ripple-outer)
-  );
-  mask-image: radial-gradient(
-    circle at var(--ripple-x) var(--ripple-y),
-    transparent var(--ripple-inner),
-    rgba(0, 0, 0, 0.92) var(--ripple-r),
-    transparent var(--ripple-outer)
-  );
-  -webkit-mask-image: radial-gradient(
-    circle at var(--ripple-x) var(--ripple-y),
-    transparent var(--ripple-inner),
-    rgba(0, 0, 0, 0.92) var(--ripple-r),
-    transparent var(--ripple-outer)
-  );
 }

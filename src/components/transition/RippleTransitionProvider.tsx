@@ -20,6 +20,12 @@ export interface RippleOrigin {
   y: number;
 }
 
+interface PendingRippleGeometry {
+  x: number;
+  y: number;
+  maxRadius: number;
+}
+
 interface ViewTransitionHandle {
   finished: Promise<void>;
   ready: Promise<void>;
@@ -36,12 +42,16 @@ interface RippleTransitionContextValue {
   isTransitioning: boolean;
 }
 
+const RIPPLE_DURATION_MS = 950;
+const RIPPLE_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
+
 const DEFAULT_CONTEXT: RippleTransitionContextValue = {
   navigateWithRipple: () => {},
   isTransitioning: false,
 };
 
-const RippleTransitionContext = createContext<RippleTransitionContextValue>(DEFAULT_CONTEXT);
+const RippleTransitionContext =
+  createContext<RippleTransitionContextValue>(DEFAULT_CONTEXT);
 
 export function useRippleTransition(): RippleTransitionContextValue {
   return useContext(RippleTransitionContext);
@@ -78,9 +88,11 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
   const isTransitioningRef = useRef(false);
   const latestSignatureRef = useRef<string>("");
   const pendingResolveRef = useRef<(() => void) | null>(null);
+  const pendingOriginRef = useRef<PendingRippleGeometry | null>(null);
   const pendingHashRef = useRef(false);
   const safetyTimerRef = useRef<number | null>(null);
   const fallbackTimerRef = useRef<number | null>(null);
+  const domObserverRef = useRef<MutationObserver | null>(null);
 
   const clearSafetyTimer = useCallback(() => {
     if (safetyTimerRef.current !== null) {
@@ -96,27 +108,69 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
     }
   }, []);
 
+  const clearDomObserver = useCallback(() => {
+    if (domObserverRef.current) {
+      domObserverRef.current.disconnect();
+      domObserverRef.current = null;
+    }
+  }, []);
+
+  const finalizeNewSnapshotCapture = useCallback(() => {
+    if (!pendingResolveRef.current) return;
+
+    if (!pendingHashRef.current) {
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "instant" as ScrollBehavior,
+      });
+    }
+    pendingHashRef.current = false;
+
+    if (document.documentElement.dataset.rippleMode === "liquid") {
+      document.documentElement.dataset.rippleStage = "capture-new";
+    }
+
+    // Double rAF guarantees React layout & .ripple-wave-disc paint before snapshot
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const resolve = pendingResolveRef.current;
+        pendingResolveRef.current = null;
+        resolve?.();
+      });
+    });
+  }, []);
+
   const handleRouteCommit = useCallback(
     (nextSig: string, isInitial: boolean) => {
       latestSignatureRef.current = nextSig;
-      if (isInitial) return;
+      if (isInitial || !pendingResolveRef.current) return;
 
-      const resolve = pendingResolveRef.current;
-      if (!resolve) return;
+      clearDomObserver();
 
-      clearSafetyTimer();
-      pendingResolveRef.current = null;
-
-      if (!pendingHashRef.current) {
-        window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      // If Suspense fallback={null} is currently active, wait until <main> mounts
+      if (document.querySelector("main")) {
+        clearSafetyTimer();
+        finalizeNewSnapshotCapture();
+        return;
       }
-      pendingHashRef.current = false;
 
-      window.requestAnimationFrame(() => {
-        resolve();
+      const observer = new MutationObserver(() => {
+        if (!pendingResolveRef.current) {
+          clearDomObserver();
+          return;
+        }
+        if (document.querySelector("main")) {
+          clearDomObserver();
+          clearSafetyTimer();
+          finalizeNewSnapshotCapture();
+        }
       });
+
+      domObserverRef.current = observer;
+      observer.observe(document.body, { childList: true, subtree: true });
     },
-    [clearSafetyTimer]
+    [clearDomObserver, clearSafetyTimer, finalizeNewSnapshotCapture]
   );
 
   // Detect device capability so mobile / low-end GPUs stay locked at 60fps
@@ -155,7 +209,9 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
       const nextSig = `${parsed.pathname}?${parsed.searchParams.toString()}`;
       const currentSig =
         latestSignatureRef.current ||
-        `${window.location.pathname}?${new URLSearchParams(window.location.search).toString()}`;
+        `${window.location.pathname}?${new URLSearchParams(
+          window.location.search
+        ).toString()}`;
 
       if (nextSig === currentSig) return;
 
@@ -168,10 +224,17 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
       const maxY = Math.max(y, window.innerHeight - y);
       const maxRadius = Math.ceil(Math.hypot(maxX, maxY));
 
+      const dx = x - window.innerWidth / 2;
+      const dy = y - window.innerHeight / 2;
+      const endScale = ((maxRadius + 24) / 168).toFixed(4);
+
       const rootStyle = document.documentElement.style;
       rootStyle.setProperty("--ripple-x", `${x}px`);
       rootStyle.setProperty("--ripple-y", `${y}px`);
       rootStyle.setProperty("--ripple-radius", `${maxRadius}px`);
+      rootStyle.setProperty("--ripple-dx", `${dx}px`);
+      rootStyle.setProperty("--ripple-dy", `${dy}px`);
+      rootStyle.setProperty("--ripple-end-scale", endScale);
 
       const prefersReduced = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
@@ -181,6 +244,7 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
       isTransitioningRef.current = true;
       setIsTransitioning(true);
       pendingHashRef.current = Boolean(parsed.hash);
+      pendingOriginRef.current = { x, y, maxRadius };
 
       const doc = document as DocumentWithViewTransition;
 
@@ -188,6 +252,7 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
         document.documentElement.dataset.rippleMode = prefersReduced
           ? "reduced"
           : "liquid";
+        delete document.documentElement.dataset.rippleStage;
 
         try {
           const vt = doc.startViewTransition(
@@ -196,32 +261,116 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
                 pendingResolveRef.current = resolve;
                 clearSafetyTimer();
                 safetyTimerRef.current = window.setTimeout(() => {
+                  clearDomObserver();
                   const staleResolve = pendingResolveRef.current;
                   pendingResolveRef.current = null;
                   safetyTimerRef.current = null;
                   staleResolve?.();
-                }, 2800);
+                }, 4000);
 
                 router.push(targetUrl, { scroll: false });
               })
           );
 
+          vt.ready
+            .then(() => {
+              delete document.documentElement.dataset.rippleStage;
+
+              const coords = pendingOriginRef.current;
+              if (prefersReduced || !coords) return;
+
+              const animDx = coords.x - window.innerWidth / 2;
+              const animDy = coords.y - window.innerHeight / 2;
+              const animEndScale = ((coords.maxRadius + 24) / 168).toFixed(4);
+
+              try {
+                document.documentElement.animate(
+                  {
+                    clipPath: [
+                      `circle(0px at ${coords.x}px ${coords.y}px)`,
+                      `circle(${coords.maxRadius}px at ${coords.x}px ${coords.y}px)`,
+                    ],
+                  },
+                  {
+                    duration: RIPPLE_DURATION_MS,
+                    easing: RIPPLE_EASING,
+                    pseudoElement: "::view-transition-new(root)",
+                    fill: "both",
+                  }
+                );
+
+                document.documentElement.animate(
+                  [
+                    { filter: "blur(0px)", transform: "scale(1)" },
+                    { filter: "blur(2.5px)", transform: "scale(0.994)", offset: 0.45 },
+                    { filter: "blur(1.5px)", transform: "scale(0.99)", offset: 1 },
+                  ],
+                  {
+                    duration: RIPPLE_DURATION_MS,
+                    easing: RIPPLE_EASING,
+                    pseudoElement: "::view-transition-old(root)",
+                    fill: "both",
+                  }
+                );
+
+                document.documentElement.animate(
+                  {
+                    transform: [
+                      `translate(${animDx}px, ${animDy}px) scale(0.01)`,
+                      `translate(${animDx}px, ${animDy}px) scale(${animEndScale})`,
+                    ],
+                  },
+                  {
+                    duration: RIPPLE_DURATION_MS,
+                    easing: RIPPLE_EASING,
+                    pseudoElement: "::view-transition-new(ripple-wave)",
+                    fill: "both",
+                  }
+                );
+
+                document.documentElement.animate(
+                  [
+                    { opacity: 0, filter: "blur(1px)", offset: 0 },
+                    { opacity: 1, filter: "blur(4px)", offset: 0.2 },
+                    { opacity: 0.92, filter: "blur(6px)", offset: 0.5 },
+                    { opacity: 0, filter: "blur(2px)", offset: 0.9 },
+                    { opacity: 0, filter: "blur(0px)", offset: 1 },
+                  ],
+                  {
+                    duration: RIPPLE_DURATION_MS,
+                    easing: "linear",
+                    pseudoElement: "::view-transition-new(ripple-wave)",
+                    fill: "both",
+                  }
+                );
+              } catch {
+                // Ignore if pseudo-element is skipped by browser during fast interruption
+              }
+            })
+            .catch(() => undefined);
+
           vt.finished
             .catch(() => undefined)
             .finally(() => {
               clearSafetyTimer();
+              clearDomObserver();
               pendingResolveRef.current = null;
+              pendingOriginRef.current = null;
               pendingHashRef.current = false;
               delete document.documentElement.dataset.rippleMode;
+              delete document.documentElement.dataset.rippleStage;
               isTransitioningRef.current = false;
               setIsTransitioning(false);
             });
           return;
         } catch {
           clearSafetyTimer();
+          clearDomObserver();
           pendingResolveRef.current = null;
+          pendingOriginRef.current = null;
           pendingHashRef.current = false;
           delete document.documentElement.dataset.rippleMode;
+          delete document.documentElement.dataset.rippleStage;
         }
       }
 
@@ -234,16 +383,18 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
         fallbackTimerRef.current = window.setTimeout(() => {
           fallbackTimerRef.current = null;
           setIsFallbackActive(false);
+          pendingOriginRef.current = null;
           isTransitioningRef.current = false;
           setIsTransitioning(false);
         }, 980);
       } else {
         router.push(targetUrl, { scroll: true });
+        pendingOriginRef.current = null;
         isTransitioningRef.current = false;
         setIsTransitioning(false);
       }
     },
-    [clearFallbackTimer, clearSafetyTimer, router]
+    [clearDomObserver, clearFallbackTimer, clearSafetyTimer, router]
   );
 
   // Intercept any remaining internal anchor clicks and reset epicenter on popstate
@@ -284,7 +435,9 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
       const nextSig = `${parsed.pathname}?${parsed.searchParams.toString()}`;
       const currentSig =
         latestSignatureRef.current ||
-        `${window.location.pathname}?${new URLSearchParams(window.location.search).toString()}`;
+        `${window.location.pathname}?${new URLSearchParams(
+          window.location.search
+        ).toString()}`;
 
       if (nextSig === currentSig) return;
 
@@ -302,6 +455,8 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
       rootStyle.setProperty("--ripple-x", "50vw");
       rootStyle.setProperty("--ripple-y", "50vh");
       rootStyle.setProperty("--ripple-radius", "150vmax");
+      rootStyle.setProperty("--ripple-dx", "0px");
+      rootStyle.setProperty("--ripple-dy", "0px");
     };
 
     document.addEventListener("click", handleDocumentClick);
@@ -312,8 +467,9 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
       window.removeEventListener("popstate", handlePopState);
       clearSafetyTimer();
       clearFallbackTimer();
+      clearDomObserver();
     };
-  }, [clearFallbackTimer, clearSafetyTimer, navigateWithRipple]);
+  }, [clearDomObserver, clearFallbackTimer, clearSafetyTimer, navigateWithRipple]);
 
   const contextValue = useMemo<RippleTransitionContextValue>(
     () => ({ navigateWithRipple, isTransitioning }),
