@@ -61,13 +61,7 @@ async function LiveSituationBrief() {
         <span className="font-mono text-xs font-medium tracking-widest uppercase text-white/85">
           Situasi Terkini
         </span>
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-white/20 bg-white/10 text-[11px] font-medium text-white">
-          <span
-            className={`w-2 h-2 rounded-full ${
-              isInatewsLive ? "bg-[#4ade80] animate-pulse" : "bg-[#fbbf24]"
-            }`}
-            aria-hidden="true"
-          />
+        <span className="inline-flex items-center px-3 py-1 rounded-full border border-white/20 bg-white/10 text-[11px] font-medium text-white">
           {isInatewsLive ? "BMKG InaTEWS Live" : "Snapshot Resmi"}
         </span>
       </div>
@@ -125,10 +119,7 @@ async function LiveSituationBrief() {
               href="/peta?status=AKSES_TERISOLIR"
               className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-border-inner hover:border-primary transition-colors"
             >
-              <span className="inline-flex items-center gap-2 text-primary font-medium">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#c62828] flex-shrink-0" aria-hidden="true" />
-                <span>Akses terisolir</span>
-              </span>
+              <span className="text-primary font-medium">Akses terisolir</span>
               <span className="font-mono text-xs font-semibold text-status-danger-text">
                 {summaryCounts.statusCounts.aksesTerisolir} kab/kota
               </span>
@@ -138,10 +129,7 @@ async function LiveSituationBrief() {
               href="/peta?status=DILAPORKAN_BELUM_MENERIMA_BANTUAN"
               className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-border-inner hover:border-primary transition-colors"
             >
-              <span className="inline-flex items-center gap-2 text-primary font-medium">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#ef6c00] flex-shrink-0" aria-hidden="true" />
-                <span>Dilaporkan belum terima bantuan</span>
-              </span>
+              <span className="text-primary font-medium">Dilaporkan belum terima bantuan</span>
               <span className="font-mono text-xs font-semibold text-status-warning-text">
                 {summaryCounts.statusCounts.belumMenerimaBantuan} kab/kota
               </span>
@@ -151,10 +139,7 @@ async function LiveSituationBrief() {
               href="/peta?status=BELUM_TERVERIFIKASI"
               className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-border-inner hover:border-primary transition-colors"
             >
-              <span className="inline-flex items-center gap-2 text-primary font-medium">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#616161] flex-shrink-0" aria-hidden="true" />
-                <span>Belum terverifikasi</span>
-              </span>
+              <span className="text-primary font-medium">Belum terverifikasi</span>
               <span className="font-mono text-xs font-semibold text-status-neutral-text">
                 {summaryCounts.statusCounts.belumTerverifikasi} kab/kota
               </span>

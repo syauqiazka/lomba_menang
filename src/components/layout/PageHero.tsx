@@ -53,8 +53,7 @@ export function PageHero({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-3xl space-y-3">
             <div className="hero-stagger flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-white/90">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80]" aria-hidden="true" />
+              <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-white/90">
                 {eyebrow}
               </span>
               {badges}

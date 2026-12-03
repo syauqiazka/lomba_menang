@@ -76,16 +76,13 @@ export function Footer() {
 
         {/* 3-Pill Trust Verification Bar */}
         <div className="mt-10 pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-3 text-xs text-white/85">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-4 py-1.5 font-mono text-[11px]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80]" aria-hidden="true" />
+          <span className="inline-flex items-center rounded-full border border-white/15 bg-white/8 px-4 py-1.5 font-mono text-[11px]">
             0% Penggalangan Dana &amp; Pembayaran
           </span>
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-4 py-1.5 font-mono text-[11px]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" aria-hidden="true" />
+          <span className="inline-flex items-center rounded-full border border-white/15 bg-white/8 px-4 py-1.5 font-mono text-[11px]">
             Data Resmi BMKG · BNPB · PVMBG
           </span>
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-4 py-1.5 font-mono text-[11px]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#f5b731]" aria-hidden="true" />
+          <span className="inline-flex items-center rounded-full border border-white/15 bg-white/8 px-4 py-1.5 font-mono text-[11px]">
             Perlindungan Privasi UU PDP 27/2022
           </span>
         </div>

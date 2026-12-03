@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Plus_Jakarta_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import { NavigationTransitionProvider } from "@/components/motion/NavigationTransitionProvider";
+import { WebEntrance } from "@/components/motion/WebEntrance";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -75,6 +76,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
       <body className="min-h-full flex flex-col bg-background text-primary-text selection:bg-primary selection:text-white">
+        <WebEntrance />
         <Suspense fallback={null}>
           <NavigationTransitionProvider />
         </Suspense>

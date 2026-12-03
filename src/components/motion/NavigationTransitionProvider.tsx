@@ -247,9 +247,8 @@ export function NavigationTransitionProvider() {
       >
         <div
           ref={pillRef}
-          className="inline-flex items-center gap-3 rounded-full bg-[#092230]/92 border border-sky-200/25 px-5 py-2.5 text-white shadow-[0_18px_45px_rgba(7,25,36,0.38)] opacity-0"
+          className="inline-flex items-center rounded-full bg-[#092230]/92 border border-sky-200/25 px-5 py-2.5 text-white shadow-[0_18px_45px_rgba(7,25,36,0.38)] opacity-0"
         >
-          <span className="h-2.5 w-2.5 rounded-full bg-[#f5b731] animate-pulse" />
           <span
             ref={labelTextRef}
             className="font-mono text-xs uppercase tracking-wider text-sky-100"

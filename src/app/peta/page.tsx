@@ -137,27 +137,27 @@ async function MapPageContent({
               </p>
               <div className="flex flex-wrap gap-3 text-xs text-secondary-text">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-full bg-[#2563eb] border border-white" aria-hidden="true" />
+                  <span className="w-3.5 h-3.5 rounded-sm bg-[#2563eb] border border-white" aria-hidden="true" />
                   Banjir (SITABA PU &amp; BNPB)
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-full bg-[#d97706] border border-white" aria-hidden="true" />
+                  <span className="w-3.5 h-3.5 rounded-sm bg-[#d97706] border border-white" aria-hidden="true" />
                   Longsor &amp; Akses Putus
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-full bg-[#dc2626] border border-white" aria-hidden="true" />
+                  <span className="w-3.5 h-3.5 rounded-sm bg-[#dc2626] border border-white" aria-hidden="true" />
                   Gempabumi (BMKG InaTEWS Realtime &amp; BNPB)
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-full bg-[#7c3aed] border border-white" aria-hidden="true" />
+                  <span className="w-3.5 h-3.5 rounded-sm bg-[#7c3aed] border border-white" aria-hidden="true" />
                   Cuaca Ekstrem (BMKG Nowcast CAP &amp; RainViewer Radar)
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-full bg-[#be123c] border border-white" aria-hidden="true" />
+                  <span className="w-3.5 h-3.5 rounded-sm bg-[#be123c] border border-white" aria-hidden="true" />
                   Gunung Api Aktif — Waspada/Siaga/Awas (PVMBG MAGMA)
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-full bg-[#ea580c] border border-white" aria-hidden="true" />
+                  <span className="w-3.5 h-3.5 rounded-sm bg-[#ea580c] border border-white" aria-hidden="true" />
                   Karhutla — Titik Panas Satelit (NASA FIRMS VIIRS NOAA-20 &amp; MODIS)
                 </span>
               </div>

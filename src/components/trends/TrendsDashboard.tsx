@@ -248,17 +248,12 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
                 aria-selected={active}
                 disabled={loading}
                 onClick={() => void fetchTrends(tab.key, data.rangeDays)}
-                className={`min-h-[40px] px-3.5 py-1.5 rounded-lg border text-xs sm:text-sm font-medium transition-colors inline-flex items-center gap-2 disabled:opacity-60 ${
+                className={`min-h-[40px] px-3.5 py-1.5 rounded-lg border text-xs sm:text-sm font-medium transition-colors inline-flex items-center disabled:opacity-60 ${
                   active
                     ? 'bg-primary text-white border-primary'
                     : 'bg-background border-border text-primary hover:bg-secondary-background'
                 }`}
               >
-                <span
-                  className="w-2.5 h-2.5 rounded-full flex-shrink-0 border border-white/80"
-                  style={{ backgroundColor: tab.color }}
-                  aria-hidden="true"
-                />
                 <span>{tab.label}</span>
               </button>
             );

@@ -118,7 +118,6 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
           >
             {primaryNav.map((item) => {
               const active = isNavActive(item.href);
-              const isMapLink = item.href === "/peta";
               return (
                 <Link
                   key={item.name}
@@ -134,12 +133,6 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                   }`}
                   aria-current={active ? "page" : undefined}
                 >
-                  {isMapLink && (
-                    <span className="relative flex h-2 w-2" aria-hidden="true">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                    </span>
-                  )}
                   <span>{item.name}</span>
                 </Link>
               );

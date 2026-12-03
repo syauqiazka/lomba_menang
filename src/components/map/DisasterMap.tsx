@@ -2258,11 +2258,6 @@ export function DisasterMap({
                       : 'bg-white border-border text-primary hover:bg-secondary-background'
                   }`}
                 >
-                  <span
-                    className="w-2.5 h-2.5 rounded-full flex-shrink-0 border border-white/80"
-                    style={{ backgroundColor: cat.color }}
-                    aria-hidden="true"
-                  />
                   <span>{cat.label}</span>
                   {typeof count === 'number' && (
                     <span className={`font-mono text-[11px] ${active ? 'text-white/85' : 'text-secondary-text'}`}>
@@ -2277,14 +2272,13 @@ export function DisasterMap({
               type="button"
               onClick={() => setShowCommunityLayer((prev) => !prev)}
               aria-pressed={showCommunityLayer}
-              className={`min-h-[36px] px-3 py-1 rounded-full border text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
+              className={`min-h-[36px] px-3 py-1 rounded-full border text-xs font-medium transition-colors inline-flex items-center cursor-pointer ${
                 showCommunityLayer
                   ? 'bg-indigo-700 text-white border-indigo-700'
                   : 'bg-white border-border text-primary hover:bg-secondary-background'
               }`}
               title="Lapisan terpisah laporan komunitas terverifikasi (tidak digabung ke statistik resmi)"
             >
-              <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 border border-white" aria-hidden="true" />
               <span>Laporan Komunitas</span>
             </button>
 
@@ -2292,14 +2286,13 @@ export function DisasterMap({
               type="button"
               onClick={() => setShowAidLayer((prev) => !prev)}
               aria-pressed={showAidLayer}
-              className={`min-h-[36px] px-3 py-1 rounded-full border text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
+              className={`min-h-[36px] px-3 py-1 rounded-full border text-xs font-medium transition-colors inline-flex items-center cursor-pointer ${
                 showAidLayer
                   ? 'bg-emerald-700 text-white border-emerald-700'
                   : 'bg-white border-border text-primary hover:bg-secondary-background'
               }`}
               title="Lapisan kebutuhan terverifikasi (oranye) dan bantuan terkonfirmasi diterima (hijau)"
             >
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 border border-white" aria-hidden="true" />
               <span>Kebutuhan &amp; Bantuan</span>
             </button>
           </div>
@@ -2496,15 +2489,7 @@ export function DisasterMap({
           aria-label="Stream gempabumi realtime BMKG InaTEWS"
         >
           <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-primary whitespace-nowrap">
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  (incidentsData?.liveStatus.bmkgInatews ?? incidentsData?.liveStatus.bmkg) === 'live'
-                    ? 'bg-[#16a34a] animate-pulse'
-                    : 'bg-[#d97706]'
-                }`}
-                aria-hidden="true"
-              />
+            <span className="inline-flex items-center font-semibold text-primary whitespace-nowrap">
               InaTEWS Realtime
             </span>
             {latestRealtimeEq ? (

@@ -195,8 +195,8 @@ export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail 
             <dl className="space-y-8">
               {caseStudy.timeline.map((item, index) => (
                 <div key={index} className="relative flex gap-6">
-                  <div className="flex-shrink-0 w-8 h-8 rounded-full border-2 border-primary bg-background flex items-center justify-center relative z-10">
-                    <span className="w-2 h-2 rounded-full bg-primary" aria-hidden="true" />
+                  <div className="flex-shrink-0 w-7 h-7 rounded-md border border-primary/30 bg-background flex items-center justify-center relative z-10 font-mono text-xs font-semibold text-primary">
+                    {index + 1}
                   </div>
                   <div className="flex-1 pl-2">
                     <div className="flex flex-wrap items-center gap-2 mb-1">
