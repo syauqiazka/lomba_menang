@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+@property --water-r {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --water-a {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 :root {
   /* Tier 1: Reference Palette (OKLCH — Nusantara Ocean-Teal & Sunlit Ivory) */
   --ref-ocean-950: oklch(0.24 0.055 232);
@@ -41,9 +53,12 @@
   --container-padding-desktop: 32px;
 
   /* Liquid Ripple Page Transition */
-  --ripple-x: 50vw;
-  --ripple-y: 50vh;
-  --ripple-radius: 150vmax;
+  --water-x: 50vw;
+  --water-y: 50vh;
+  --water-r: 0px;
+  --water-a: 0;
+  --water-edge: 0.14;
+  --water-edge-min: 56px;
   --ripple-dx: 0px;
   --ripple-dy: 0px;
   --ripple-end-scale: 8;
@@ -472,7 +487,7 @@
 }
 
 /* ============================================================================
-   Liquid Water-Droplet Ripple Page Transition (View Transitions API + WAAPI)
+   Liquid Water-Droplet Ripple Page Transition (Feathered Mask + Pixel Bend)
    ============================================================================ */
 
 .main-nav-transition {
@@ -492,16 +507,16 @@
   background: radial-gradient(
     circle,
     transparent 68%,
-    rgba(56, 189, 248, 0.22) 76%,
-    transparent 82%,
-    rgba(15, 53, 72, 0.28) 88%,
-    rgba(255, 255, 255, 0.92) 93.5%,
-    rgba(125, 211, 252, 0.55) 96.5%,
+    rgba(56, 189, 248, 0.16) 77%,
+    transparent 83%,
+    rgba(15, 53, 72, 0.16) 89%,
+    rgba(255, 255, 255, 0.72) 93.5%,
+    rgba(186, 230, 253, 0.34) 96.5%,
     transparent 100%
   );
   box-shadow:
-    inset 0 0 22px rgba(255, 255, 255, 0.45),
-    0 0 24px rgba(56, 189, 248, 0.26);
+    inset 0 0 24px rgba(255, 255, 255, 0.3),
+    0 0 28px rgba(56, 189, 248, 0.18);
 }
 
 .ripple-wave-disc {
@@ -524,12 +539,12 @@ html[data-ripple-mode="liquid"][data-ripple-quality="high"][data-ripple-stage="c
     opacity: 0;
   }
   18% {
-    opacity: 1;
+    opacity: 0.78;
   }
-  50% {
-    opacity: 0.92;
+  48% {
+    opacity: 0.65;
   }
-  90% {
+  86% {
     opacity: 0;
   }
   100% {
@@ -572,6 +587,10 @@ html[data-ripple-mode="liquid"]::view-transition-image-pair(root) {
   isolation: auto;
 }
 
+html[data-ripple-mode="liquid"][data-ripple-quality="high"].is-water-bending::view-transition-image-pair(root) {
+  filter: url(#water-transition-bend);
+}
+
 html[data-ripple-mode="liquid"]::view-transition-old(root) {
   animation: none;
   mix-blend-mode: normal;
@@ -582,6 +601,17 @@ html[data-ripple-mode="liquid"]::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
   z-index: 2;
+  --water-e: max(calc(var(--water-r) * var(--water-edge, 0.14)), var(--water-edge-min, 56px));
+  -webkit-mask-image: radial-gradient(
+    circle at var(--water-x, 50%) var(--water-y, 50%),
+    #000 calc(var(--water-r) - var(--water-e)),
+    rgb(0 0 0 / var(--water-a)) var(--water-r)
+  );
+  mask-image: radial-gradient(
+    circle at var(--water-x, 50%) var(--water-y, 50%),
+    #000 calc(var(--water-r) - var(--water-e)),
+    rgb(0 0 0 / var(--water-a)) var(--water-r)
+  );
 }
 
 html[data-ripple-mode="liquid"]::view-transition-group(ripple-wave) {

@@ -24,6 +24,7 @@ interface PendingRippleGeometry {
   x: number;
   y: number;
   maxRadius: number;
+  endWaterRadius: number;
 }
 
 interface ViewTransitionHandle {
@@ -44,6 +45,35 @@ interface RippleTransitionContextValue {
 
 const RIPPLE_DURATION_MS = 950;
 const RIPPLE_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
+const WATER_EDGE_RATIO = 0.14;
+
+/**
+ * Evaluates cubic-bezier(0.22, 1, 0.36, 1) so the rAF radial water mask
+ * progresses 1:1 alongside the WAAPI shockwave ring.
+ */
+function easeOutLiquid(t: number): number {
+  if (t <= 0) return 0;
+  if (t >= 1) return 1;
+
+  const p1x = 0.22;
+  const p2x = 0.36;
+  const cx = 3 * p1x;
+  const bx = 3 * (p2x - p1x) - cx;
+  const ax = 1 - cx - bx;
+
+  let u = t;
+  for (let i = 0; i < 6; i++) {
+    const x = ((ax * u + bx) * u + cx) * u - t;
+    if (Math.abs(x) < 1e-5) break;
+    const dx = (3 * ax * u + 2 * bx) * u + cx;
+    if (Math.abs(dx) < 1e-5) break;
+    u = Math.min(1, Math.max(0, u - x / dx));
+  }
+
+  // Since p1y = 1 and p2y = 1, y(u) = 3u(1-u)^2 + 3u^2(1-u) + u^3 = 1 - (1-u)^3
+  const inv = 1 - u;
+  return 1 - inv * inv * inv;
+}
 
 const DEFAULT_CONTEXT: RippleTransitionContextValue = {
   navigateWithRipple: () => {},
@@ -93,6 +123,9 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
   const safetyTimerRef = useRef<number | null>(null);
   const fallbackTimerRef = useRef<number | null>(null);
   const domObserverRef = useRef<MutationObserver | null>(null);
+  const rafIdRef = useRef<number | null>(null);
+  const turbulenceRef = useRef<SVGFETurbulenceElement | null>(null);
+  const displacementRef = useRef<SVGFEDisplacementMapElement | null>(null);
 
   const clearSafetyTimer = useCallback(() => {
     if (safetyTimerRef.current !== null) {
@@ -113,6 +146,17 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
       domObserverRef.current.disconnect();
       domObserverRef.current = null;
     }
+  }, []);
+
+  const stopWaterRaf = useCallback(() => {
+    if (rafIdRef.current !== null) {
+      window.cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+    }
+    if (typeof document !== "undefined") {
+      document.documentElement.classList.remove("is-water-bending");
+    }
+    displacementRef.current?.setAttribute("scale", "0");
   }, []);
 
   const finalizeNewSnapshotCapture = useCallback(() => {
@@ -223,15 +267,19 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
       const maxX = Math.max(x, window.innerWidth - x);
       const maxY = Math.max(y, window.innerHeight - y);
       const maxRadius = Math.ceil(Math.hypot(maxX, maxY));
+      const endWaterRadius = Math.ceil(maxRadius / (1 - WATER_EDGE_RATIO) + 64);
 
       const dx = x - window.innerWidth / 2;
       const dy = y - window.innerHeight / 2;
-      const endScale = ((maxRadius + 24) / 168).toFixed(4);
+      const endScale = ((endWaterRadius * 0.93) / 168).toFixed(4);
 
       const rootStyle = document.documentElement.style;
-      rootStyle.setProperty("--ripple-x", `${x}px`);
-      rootStyle.setProperty("--ripple-y", `${y}px`);
-      rootStyle.setProperty("--ripple-radius", `${maxRadius}px`);
+      rootStyle.setProperty("--water-x", `${x}px`);
+      rootStyle.setProperty("--water-y", `${y}px`);
+      rootStyle.setProperty("--water-r", "0px");
+      rootStyle.setProperty("--water-a", "0");
+      rootStyle.setProperty("--water-edge", String(WATER_EDGE_RATIO));
+      rootStyle.setProperty("--water-edge-min", "56px");
       rootStyle.setProperty("--ripple-dx", `${dx}px`);
       rootStyle.setProperty("--ripple-dy", `${dy}px`);
       rootStyle.setProperty("--ripple-end-scale", endScale);
@@ -244,11 +292,12 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
       isTransitioningRef.current = true;
       setIsTransitioning(true);
       pendingHashRef.current = Boolean(parsed.hash);
-      pendingOriginRef.current = { x, y, maxRadius };
+      pendingOriginRef.current = { x, y, maxRadius, endWaterRadius };
 
       const doc = document as DocumentWithViewTransition;
 
       if (typeof doc.startViewTransition === "function") {
+        stopWaterRaf();
         document.documentElement.dataset.rippleMode = prefersReduced
           ? "reduced"
           : "liquid";
@@ -281,15 +330,18 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
 
               const animDx = coords.x - window.innerWidth / 2;
               const animDy = coords.y - window.innerHeight / 2;
-              const animEndScale = ((coords.maxRadius + 24) / 168).toFixed(4);
+              const animEndScale = (
+                (coords.endWaterRadius * 0.93) /
+                168
+              ).toFixed(4);
+              const isHighQuality =
+                document.documentElement.dataset.rippleQuality === "high";
 
               try {
+                // Keep new(root) active for full 950ms while --water-r mask reveals it
                 document.documentElement.animate(
                   {
-                    clipPath: [
-                      `circle(0px at ${coords.x}px ${coords.y}px)`,
-                      `circle(${coords.maxRadius}px at ${coords.x}px ${coords.y}px)`,
-                    ],
+                    transform: ["scale(1.008)", "scale(1)"],
                   },
                   {
                     duration: RIPPLE_DURATION_MS,
@@ -302,8 +354,16 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
                 document.documentElement.animate(
                   [
                     { filter: "blur(0px)", transform: "scale(1)" },
-                    { filter: "blur(2.5px)", transform: "scale(0.994)", offset: 0.45 },
-                    { filter: "blur(1.5px)", transform: "scale(0.99)", offset: 1 },
+                    {
+                      filter: "blur(2px)",
+                      transform: "scale(0.995)",
+                      offset: 0.45,
+                    },
+                    {
+                      filter: "blur(1.5px)",
+                      transform: "scale(0.992)",
+                      offset: 1,
+                    },
                   ],
                   {
                     duration: RIPPLE_DURATION_MS,
@@ -330,10 +390,10 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
 
                 document.documentElement.animate(
                   [
-                    { opacity: 0, filter: "blur(1px)", offset: 0 },
-                    { opacity: 1, filter: "blur(4px)", offset: 0.2 },
-                    { opacity: 0.92, filter: "blur(6px)", offset: 0.5 },
-                    { opacity: 0, filter: "blur(2px)", offset: 0.9 },
+                    { opacity: 0, filter: "blur(2px)", offset: 0 },
+                    { opacity: 0.78, filter: "blur(5px)", offset: 0.2 },
+                    { opacity: 0.65, filter: "blur(5px)", offset: 0.48 },
+                    { opacity: 0, filter: "blur(2px)", offset: 0.86 },
                     { opacity: 0, filter: "blur(0px)", offset: 1 },
                   ],
                   {
@@ -346,17 +406,61 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
               } catch {
                 // Ignore if pseudo-element is skipped by browser during fast interruption
               }
+
+              if (isHighQuality) {
+                document.documentElement.classList.add("is-water-bending");
+              }
+
+              const startTime = performance.now();
+              const tick = (now: number) => {
+                const rawT = Math.min(1, (now - startTime) / RIPPLE_DURATION_MS);
+                const easedT = easeOutLiquid(rawT);
+                const currentR = easedT * coords.endWaterRadius;
+                const currentA =
+                  rawT < 0.7 ? 0 : Math.min(1, (rawT - 0.7) / 0.24);
+
+                rootStyle.setProperty("--water-r", `${currentR.toFixed(1)}px`);
+                rootStyle.setProperty("--water-a", currentA.toFixed(3));
+
+                if (isHighQuality) {
+                  if (rawT < 0.88) {
+                    const bendEnv = Math.sin((rawT / 0.88) * Math.PI);
+                    displacementRef.current?.setAttribute(
+                      "scale",
+                      (bendEnv * 24).toFixed(1)
+                    );
+                    turbulenceRef.current?.setAttribute(
+                      "baseFrequency",
+                      `${(0.011 + rawT * 0.006).toFixed(4)} ${(0.015 + rawT * 0.007).toFixed(4)}`
+                    );
+                  } else {
+                    document.documentElement.classList.remove("is-water-bending");
+                    displacementRef.current?.setAttribute("scale", "0");
+                  }
+                }
+
+                if (rawT < 1) {
+                  rafIdRef.current = window.requestAnimationFrame(tick);
+                } else {
+                  rafIdRef.current = null;
+                }
+              };
+
+              rafIdRef.current = window.requestAnimationFrame(tick);
             })
             .catch(() => undefined);
 
           vt.finished
             .catch(() => undefined)
             .finally(() => {
+              stopWaterRaf();
               clearSafetyTimer();
               clearDomObserver();
               pendingResolveRef.current = null;
               pendingOriginRef.current = null;
               pendingHashRef.current = false;
+              rootStyle.setProperty("--water-r", "0px");
+              rootStyle.setProperty("--water-a", "0");
               delete document.documentElement.dataset.rippleMode;
               delete document.documentElement.dataset.rippleStage;
               isTransitioningRef.current = false;
@@ -364,6 +468,7 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
             });
           return;
         } catch {
+          stopWaterRaf();
           clearSafetyTimer();
           clearDomObserver();
           pendingResolveRef.current = null;
@@ -394,7 +499,7 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
         setIsTransitioning(false);
       }
     },
-    [clearDomObserver, clearFallbackTimer, clearSafetyTimer, router]
+    [clearDomObserver, clearFallbackTimer, clearSafetyTimer, router, stopWaterRaf]
   );
 
   // Intercept any remaining internal anchor clicks and reset epicenter on popstate
@@ -452,9 +557,8 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
 
     const handlePopState = () => {
       const rootStyle = document.documentElement.style;
-      rootStyle.setProperty("--ripple-x", "50vw");
-      rootStyle.setProperty("--ripple-y", "50vh");
-      rootStyle.setProperty("--ripple-radius", "150vmax");
+      rootStyle.setProperty("--water-x", "50vw");
+      rootStyle.setProperty("--water-y", "50vh");
       rootStyle.setProperty("--ripple-dx", "0px");
       rootStyle.setProperty("--ripple-dy", "0px");
     };
@@ -465,11 +569,18 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
     return () => {
       document.removeEventListener("click", handleDocumentClick);
       window.removeEventListener("popstate", handlePopState);
+      stopWaterRaf();
       clearSafetyTimer();
       clearFallbackTimer();
       clearDomObserver();
     };
-  }, [clearDomObserver, clearFallbackTimer, clearSafetyTimer, navigateWithRipple]);
+  }, [
+    clearDomObserver,
+    clearFallbackTimer,
+    clearSafetyTimer,
+    navigateWithRipple,
+    stopWaterRaf,
+  ]);
 
   const contextValue = useMemo<RippleTransitionContextValue>(
     () => ({ navigateWithRipple, isTransitioning }),
@@ -485,6 +596,8 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
       <RippleWaveOverlay
         fallbackWaveId={fallbackWaveId}
         isFallbackActive={isFallbackActive}
+        turbulenceRef={turbulenceRef}
+        displacementRef={displacementRef}
       />
     </RippleTransitionContext.Provider>
   );
