@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Plus_Jakarta_Sans, Inter, JetBrains_Mono } from "next/font/google";
-import { NavigationTransitionProvider } from "@/components/motion/NavigationTransitionProvider";
+import { RippleTransitionProvider } from "@/components/transition/RippleTransitionProvider";
 import { WebEntrance } from "@/components/motion/WebEntrance";
 import "./globals.css";
 
@@ -77,10 +77,9 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-background text-primary-text selection:bg-primary selection:text-white">
         <WebEntrance />
-        <Suspense fallback={null}>
-          <NavigationTransitionProvider />
-        </Suspense>
-        {children}
+        <RippleTransitionProvider>
+          <Suspense fallback={null}>{children}</Suspense>
+        </RippleTransitionProvider>
       </body>
     </html>
   );

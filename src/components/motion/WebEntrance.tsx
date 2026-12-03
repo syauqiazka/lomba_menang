@@ -115,6 +115,12 @@ export function WebEntrance({
   }, [oncePerSession, progressMv]);
 
   const formattedCounter = counter >= 100 ? "100" : String(counter).padStart(2, "0");
+  const statusLabel =
+    counter >= 95
+      ? "Siap ditampilkan"
+      : counter >= 45
+        ? "Memuat data kebencanaan…"
+        : "Menyiapkan halaman…";
 
   return (
     <AnimatePresence
@@ -199,7 +205,7 @@ export function WebEntrance({
           >
             <div className="flex items-end justify-between gap-4">
               <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#F4F4F0]/45 pb-2">
-                Memuat Sistem Kebencanaan
+                {statusLabel}
               </span>
               <div
                 className="font-display font-light tabular-nums tracking-[-0.04em] leading-[0.88] text-7xl sm:text-8xl md:text-[7.5rem] lg:text-[9rem] text-[#F4F4F0]"

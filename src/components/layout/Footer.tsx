@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { RippleLink } from "@/components/transition/RippleLink";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 
 export function Footer() {
-  const currentYear = new Date().getFullYear();
+  const currentYear = 2026;
 
   return (
     <footer className="bg-gradient-to-b from-[#0a2332] to-[#071924] text-white border-t border-sky-200/15 mt-auto overflow-hidden" role="contentinfo">
@@ -13,7 +13,7 @@ export function Footer() {
         <ScrollReveal className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12" y={18} staggerSelector=".footer-col">
           {/* Brand Column */}
           <div className="footer-col min-w-0 lg:col-span-4 space-y-4">
-            <Link href="/" className="inline-flex items-center gap-2.5 font-display font-bold text-2xl text-white">
+            <RippleLink href="/" className="inline-flex items-center gap-2.5 font-display font-bold text-2xl text-white">
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-full overflow-hidden ring-1 ring-[#f5b731]/65 bg-[#0f3548]">
                 <Image
                   src="/images/resqmap-logo.jpg"
@@ -24,7 +24,7 @@ export function Footer() {
                 />
               </span>
               <span>ResQMap</span>
-            </Link>
+            </RippleLink>
             <p className="text-sky-100/75 text-xs md:text-sm leading-relaxed max-w-sm">
               Platform transparansi informasi kebencanaan Indonesia: memetakan lokasi kejadian,
               dampak wilayah, kebutuhan warga, dan bantuan terkonfirmasi diterima secara terbuka —
@@ -38,11 +38,11 @@ export function Footer() {
               Fitur Utama
             </h4>
             <ul className="space-y-2.5 text-sm text-sky-100/75">
-              <li><Link href="/" className="hover:text-white transition-colors">Beranda</Link></li>
-              <li><Link href="/peta" className="hover:text-white transition-colors">Peta Kebencanaan</Link></li>
-              <li><Link href="/kejadian" className="hover:text-white transition-colors">Daftar Kejadian &amp; Dampak</Link></li>
-              <li><Link href="/kebutuhan" className="hover:text-white transition-colors">Kebutuhan &amp; Bantuan</Link></li>
-              <li><Link href="/tren" className="hover:text-white transition-colors">Tren Bencana 38 Provinsi</Link></li>
+              <li><RippleLink href="/" className="hover:text-white transition-colors">Beranda</RippleLink></li>
+              <li><RippleLink href="/peta" className="hover:text-white transition-colors">Peta Kebencanaan</RippleLink></li>
+              <li><RippleLink href="/kejadian" className="hover:text-white transition-colors">Daftar Kejadian &amp; Dampak</RippleLink></li>
+              <li><RippleLink href="/kebutuhan" className="hover:text-white transition-colors">Kebutuhan &amp; Bantuan</RippleLink></li>
+              <li><RippleLink href="/tren" className="hover:text-white transition-colors">Tren Bencana 38 Provinsi</RippleLink></li>
             </ul>
           </nav>
 
@@ -52,11 +52,11 @@ export function Footer() {
               Komunitas &amp; Verifikasi
             </h4>
             <ul className="space-y-2.5 text-sm text-sky-100/75">
-              <li><Link href="/community" className="hover:text-white transition-colors">Laporan Masyarakat</Link></li>
-              <li><Link href="/community/guidelines" className="hover:text-white transition-colors">Pedoman Verifikasi</Link></li>
-              <li><Link href="/asisten" className="hover:text-white transition-colors">Asisten Analis AI</Link></li>
-              <li><Link href="/kasus" className="hover:text-white transition-colors">Studi Kasus Prioritas</Link></li>
-              <li><Link href="/bantu" className="hover:text-white transition-colors">Saluran Resmi Pemerintah</Link></li>
+              <li><RippleLink href="/community" className="hover:text-white transition-colors">Laporan Masyarakat</RippleLink></li>
+              <li><RippleLink href="/community/guidelines" className="hover:text-white transition-colors">Pedoman Verifikasi</RippleLink></li>
+              <li><RippleLink href="/asisten" className="hover:text-white transition-colors">Asisten Analis AI</RippleLink></li>
+              <li><RippleLink href="/kasus" className="hover:text-white transition-colors">Studi Kasus Prioritas</RippleLink></li>
+              <li><RippleLink href="/bantu" className="hover:text-white transition-colors">Saluran Resmi Pemerintah</RippleLink></li>
             </ul>
           </nav>
 
@@ -66,10 +66,10 @@ export function Footer() {
               Transparansi
             </h4>
             <ul className="space-y-2.5 text-sm text-sky-100/75">
-              <li><Link href="/metodologi" className="hover:text-white transition-colors">Metodologi</Link></li>
-              <li><Link href="/sumber" className="hover:text-white transition-colors">Sumber Data Resmi</Link></li>
-              <li><Link href="/akun" className="hover:text-white transition-colors">Dasbor Akun</Link></li>
-              <li><Link href="/login" className="hover:text-white transition-colors">Masuk / Portal Verifikator</Link></li>
+              <li><RippleLink href="/metodologi" className="hover:text-white transition-colors">Metodologi</RippleLink></li>
+              <li><RippleLink href="/sumber" className="hover:text-white transition-colors">Sumber Data Resmi</RippleLink></li>
+              <li><RippleLink href="/akun" className="hover:text-white transition-colors">Dasbor Akun</RippleLink></li>
+              <li><RippleLink href="/login" className="hover:text-white transition-colors">Masuk / Portal Verifikator</RippleLink></li>
             </ul>
           </nav>
         </ScrollReveal>
@@ -97,13 +97,13 @@ export function Footer() {
         <div className="pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/55">
           <p>© {currentYear} ResQMap — Transparency of Disaster Needs and Confirmed Assistance.</p>
           <div className="flex items-center gap-4">
-            <Link href="/metodologi" className="hover:text-white transition-colors">
+            <RippleLink href="/metodologi" className="hover:text-white transition-colors">
               Standar Metodologi
-            </Link>
+            </RippleLink>
             <span>·</span>
-            <Link href="/sumber" className="hover:text-white transition-colors">
+            <RippleLink href="/sumber" className="hover:text-white transition-colors">
               Registri Sumber
-            </Link>
+            </RippleLink>
           </div>
         </div>
       </div>

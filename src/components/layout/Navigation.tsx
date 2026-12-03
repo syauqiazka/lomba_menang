@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { RippleLink } from "@/components/transition/RippleLink";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { useAuthSession } from "@/hooks/useAuthSession";
@@ -73,7 +73,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+      className={`main-nav-transition fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
         useDarkOverlayHeader
           ? "bg-transparent py-3"
           : "bg-[#f3f7f9]/92 backdrop-blur-xl border-b border-border/80 shadow-[0_4px_24px_rgba(15,53,72,0.08)] py-2"
@@ -83,7 +83,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
       <nav className="container-main" aria-label="Navigasi utama">
         <div className="flex h-12 items-center justify-between gap-3">
           {/* Brand Logo */}
-          <Link
+          <RippleLink
             href="/"
             className={`flex items-center gap-2.5 font-display font-bold text-base sm:text-lg tracking-tight whitespace-nowrap min-w-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-full px-1 py-1 flex-shrink-0 ${
               useDarkOverlayHeader ? "text-white" : "text-primary"
@@ -106,7 +106,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
               />
             </span>
             <span>ResQMap</span>
-          </Link>
+          </RippleLink>
 
           {/* Center Floating Frosted Glass Pill Container */}
           <div
@@ -119,7 +119,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
             {primaryNav.map((item) => {
               const active = isNavActive(item.href);
               return (
-                <Link
+                <RippleLink
                   key={item.name}
                   href={item.href}
                   className={`text-xs xl:text-[13px] rounded-full px-2.5 xl:px-3.5 py-1.5 whitespace-nowrap inline-flex items-center gap-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
@@ -134,7 +134,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                   aria-current={active ? "page" : undefined}
                 >
                   <span>{item.name}</span>
-                </Link>
+                </RippleLink>
               );
             })}
 
@@ -167,7 +167,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                   className="absolute right-0 mt-2 w-48 rounded-2xl border border-border bg-white p-1.5 shadow-xl text-primary-text z-50"
                 >
                   {secondaryInfoNav.map((sub) => (
-                    <Link
+                    <RippleLink
                       key={sub.href}
                       href={sub.href}
                       role="menuitem"
@@ -179,7 +179,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                       }`}
                     >
                       {sub.name}
-                    </Link>
+                    </RippleLink>
                   ))}
                 </div>
               )}
@@ -197,7 +197,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                 ...
               </span>
             ) : !authenticated || !user ? (
-              <Link
+              <RippleLink
                 href="/login"
                 className={`min-h-[38px] inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs transition-colors shadow-xs ${
                   useDarkOverlayHeader
@@ -207,10 +207,10 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
               >
                 <span>Masuk</span>
                 <span aria-hidden="true">→</span>
-              </Link>
+              </RippleLink>
             ) : isRegularUser ? (
               <>
-                <Link
+                <RippleLink
                   href="/akun"
                   className={`min-h-[38px] inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
                     isNavActive("/akun")
@@ -224,7 +224,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                     Pengguna
                   </span>
                   <span>Akun Saya</span>
-                </Link>
+                </RippleLink>
                 <button
                   type="button"
                   onClick={() => void logout()}
@@ -239,7 +239,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
               </>
             ) : (
               <>
-                <Link
+                <RippleLink
                   href="/community/moderation"
                   className={`min-h-[38px] inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium ${
                     user.role === "ADMIN"
@@ -249,7 +249,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                 >
                   <span className="font-mono font-bold text-[10px]">{user.role}</span>
                   <span>Panel Moderasi</span>
-                </Link>
+                </RippleLink>
                 <button
                   type="button"
                   onClick={() => void logout()}
@@ -305,30 +305,30 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
               <span className="text-white/75">Petugas: {user.displayName}</span>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <Link
+              <RippleLink
                 href="/community/moderation"
                 className={`underline hover:text-white ${
                   pathname.startsWith("/community/moderation") ? "font-semibold text-white" : "text-white/75"
                 }`}
               >
                 Moderasi Komunitas
-              </Link>
-              <Link
+              </RippleLink>
+              <RippleLink
                 href="/verifikasi"
                 className={`underline hover:text-white ${
                   pathname.startsWith("/verifikasi") ? "font-semibold text-white" : "text-white/75"
                 }`}
               >
                 Verifikasi Kebutuhan &amp; Bantuan
-              </Link>
-              <Link
+              </RippleLink>
+              <RippleLink
                 href="/akun"
                 className={`underline hover:text-white ${
                   pathname.startsWith("/akun") ? "font-semibold text-white" : "text-white/75"
                 }`}
               >
                 Dasbor Akun
-              </Link>
+              </RippleLink>
             </div>
           </div>
         )}
@@ -344,7 +344,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
               {allMobileNav.map((item) => {
                 const active = isNavActive(item.href);
                 return (
-                  <Link
+                  <RippleLink
                     key={item.name}
                     href={item.href}
                     className={`min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
@@ -356,28 +356,28 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     {item.name}
-                  </Link>
+                  </RippleLink>
                 );
               })}
 
               <div className="pt-3 mt-2 border-t border-border flex flex-col gap-2">
                 {!authenticated || !user ? (
-                  <Link
+                  <RippleLink
                     href="/login"
                     className="px-4 py-2.5 rounded-full bg-[#0f3548] text-white text-center text-sm font-medium"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Masuk / Login →
-                  </Link>
+                  </RippleLink>
                 ) : isRegularUser ? (
                   <>
-                    <Link
+                    <RippleLink
                       href="/akun"
                       className="px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-sm font-medium"
                       onClick={() => setIsMobileMenuOpen(false)}
                     >
                       Pengguna: {user.displayName} (Dasbor Akun)
-                    </Link>
+                    </RippleLink>
                     <button
                       type="button"
                       onClick={() => {
@@ -391,20 +391,20 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                   </>
                 ) : (
                   <>
-                    <Link
+                    <RippleLink
                       href="/community/moderation"
                       className="px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-sm font-medium"
                       onClick={() => setIsMobileMenuOpen(false)}
                     >
                       [{user.role}] Panel Moderasi Komunitas
-                    </Link>
-                    <Link
+                    </RippleLink>
+                    <RippleLink
                       href="/verifikasi"
                       className="px-4 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-sm font-medium"
                       onClick={() => setIsMobileMenuOpen(false)}
                     >
                       [{user.role}] Verifikasi Kebutuhan &amp; Bantuan
-                    </Link>
+                    </RippleLink>
                     <button
                       type="button"
                       onClick={() => {
