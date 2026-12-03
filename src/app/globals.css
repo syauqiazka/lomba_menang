@@ -660,3 +660,12 @@ html[data-ripple-mode="reduced"]::view-transition-group(main-nav) {
     ripple-wave-scale 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards,
     ripple-wave-fade 0.9s linear forwards;
 }
+
+/* Render destination hero titles at full opacity immediately during ripple swaps */
+html[data-ripple-nav="true"] .hero-stagger {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  animation: none !important;
+  transition: none !important;
+}

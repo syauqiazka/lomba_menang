@@ -18,7 +18,9 @@ export function PageHeroMotion({ children, className = "" }: PageHeroMotionProps
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
+    if (prefersReduced || document.documentElement.dataset.rippleNav === "true") {
+      return;
+    }
 
     const targets = container.querySelectorAll(".hero-stagger");
     if (targets.length === 0) return;

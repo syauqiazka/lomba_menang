@@ -12,7 +12,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { flushSync } from "react-dom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { RippleWaveOverlay } from "./RippleWaveOverlay";
 
@@ -231,6 +230,8 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
       document.documentElement.style.setProperty("--ripple-dy", `${dy}px`);
       document.documentElement.style.setProperty("--ripple-end-scale", endScale);
 
+      document.documentElement.dataset.rippleNav = "true";
+
       const doc = document as DocumentWithViewTransition;
 
       if (typeof doc.startViewTransition === "function") {
@@ -240,24 +241,21 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
         delete document.documentElement.dataset.rippleStage;
 
         try {
-          const vt = doc.startViewTransition(
-            () =>
-              new Promise<void>((resolve) => {
-                pendingResolveRef.current = resolve;
-                clearSafetyTimer();
-                safetyTimerRef.current = window.setTimeout(() => {
-                  clearDomObserver();
-                  const staleResolve = pendingResolveRef.current;
-                  pendingResolveRef.current = null;
-                  safetyTimerRef.current = null;
-                  staleResolve?.();
-                }, 3500);
+          const vt = doc.startViewTransition(async () => {
+            await new Promise<void>((resolve) => {
+              pendingResolveRef.current = resolve;
+              clearSafetyTimer();
+              safetyTimerRef.current = window.setTimeout(() => {
+                clearDomObserver();
+                const staleResolve = pendingResolveRef.current;
+                pendingResolveRef.current = null;
+                safetyTimerRef.current = null;
+                staleResolve?.();
+              }, 3500);
 
-                flushSync(() => {
-                  router.push(targetUrl, { scroll: false });
-                });
-              })
-          );
+              router.push(targetUrl, { scroll: false });
+            });
+          });
 
           vt.ready
             .then(() => {
@@ -272,6 +270,7 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
               clearDomObserver();
               pendingResolveRef.current = null;
               pendingHashRef.current = false;
+              delete document.documentElement.dataset.rippleNav;
               delete document.documentElement.dataset.rippleMode;
               delete document.documentElement.dataset.rippleStage;
               isTransitioningRef.current = false;
@@ -283,6 +282,7 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
           clearDomObserver();
           pendingResolveRef.current = null;
           pendingHashRef.current = false;
+          delete document.documentElement.dataset.rippleNav;
           delete document.documentElement.dataset.rippleMode;
           delete document.documentElement.dataset.rippleStage;
         }
@@ -297,11 +297,13 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
         fallbackTimerRef.current = window.setTimeout(() => {
           fallbackTimerRef.current = null;
           setIsFallbackActive(false);
+          delete document.documentElement.dataset.rippleNav;
           isTransitioningRef.current = false;
           setIsTransitioning(false);
         }, 930);
       } else {
         router.push(targetUrl, { scroll: true });
+        delete document.documentElement.dataset.rippleNav;
         isTransitioningRef.current = false;
         setIsTransitioning(false);
       }
@@ -378,6 +380,9 @@ export function RippleTransitionProvider({ children }: { children: ReactNode }) 
       clearSafetyTimer();
       clearFallbackTimer();
       clearDomObserver();
+      delete document.documentElement.dataset.rippleNav;
+      delete document.documentElement.dataset.rippleMode;
+      delete document.documentElement.dataset.rippleStage;
     };
   }, [clearDomObserver, clearFallbackTimer, clearSafetyTimer, navigateWithRipple]);
 
