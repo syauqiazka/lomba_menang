@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { useAuthSession } from "@/hooks/useAuthSession";
+import { ArrowRightIcon } from "@/components/ui/DirectionIcon";
 
 const primaryNav = [
   { name: "Beranda", href: "/" },
@@ -291,7 +292,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
 
         {/* Distinct Role Mode Strip — visible ONLY for logged-in MODERATOR or ADMIN */}
         {isStaff && user && (
-          <div className="mt-2 rounded-full border border-sky-200/20 bg-[#092230]/95 backdrop-blur-md text-white px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] shadow-md">
+          <div className="mt-2 rounded-2xl lg:rounded-full border border-sky-200/20 bg-[#092230]/95 backdrop-blur-md text-white px-3.5 py-2 flex flex-wrap items-center justify-between gap-2.5 text-[11px] shadow-md">
             <div className="flex items-center gap-2">
               <span
                 className={`rounded-full px-2 py-0.5 font-mono font-semibold ${
@@ -304,32 +305,33 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
               </span>
               <span className="text-white/75">Petugas: {user.displayName}</span>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href="/community/moderation"
-                className={`underline hover:text-white ${
-                  pathname.startsWith("/community/moderation") ? "font-semibold text-white" : "text-white/75"
-                }`}
-              >
-                Moderasi Komunitas
-              </Link>
-              <Link
-                href="/verifikasi"
-                className={`underline hover:text-white ${
-                  pathname.startsWith("/verifikasi") ? "font-semibold text-white" : "text-white/75"
-                }`}
-              >
-                Verifikasi Kebutuhan &amp; Bantuan
-              </Link>
-              <Link
-                href="/akun"
-                className={`underline hover:text-white ${
-                  pathname.startsWith("/akun") ? "font-semibold text-white" : "text-white/75"
-                }`}
-              >
-                Dasbor Akun
-              </Link>
-            </div>
+            <nav aria-label="Navigasi panel petugas" className="flex flex-wrap items-center gap-2">
+              {[
+                { href: "/community/moderation", label: "Moderasi Komunitas" },
+                { href: "/verifikasi", label: "Verifikasi Kebutuhan & Bantuan" },
+                { href: "/akun", label: "Dasbor Akun" },
+              ].map((staffLink) => {
+                const isActive = pathname.startsWith(staffLink.href);
+                return (
+                  <Link
+                    key={staffLink.href}
+                    href={staffLink.href}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`inline-flex items-center gap-1.5 min-h-[30px] rounded-full border px-3 py-1 text-[11px] transition-all cursor-pointer ${
+                      isActive
+                        ? "bg-[#faf9f6] text-[#092230] border-[#faf9f6] font-semibold shadow-xs"
+                        : "bg-white/10 text-[#faf9f6] border-white/25 font-medium hover:bg-white/20 hover:border-white/45 active:scale-[0.98]"
+                    }`}
+                  >
+                    {isActive ? (
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
+                    ) : null}
+                    <span>{staffLink.label}</span>
+                    {!isActive ? <ArrowRightIcon className="h-3 w-3 opacity-75" /> : null}
+                  </Link>
+                );
+              })}
+            </nav>
           </div>
         )}
 
