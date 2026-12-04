@@ -363,7 +363,7 @@ export function CommunityCreateClient() {
           <button
             type="button"
             onClick={() => void logout()}
-            className="min-h-[38px] rounded-lg border border-border px-3 py-1"
+            className="min-h-[38px] rounded-lg border border-red-300 bg-red-50 px-3 py-1 font-medium text-red-700 hover:bg-red-600 hover:border-red-600 hover:text-white transition-colors cursor-pointer"
           >
             Keluar
           </button>

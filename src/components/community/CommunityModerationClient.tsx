@@ -234,7 +234,7 @@ export function CommunityModerationClient() {
               await logout();
               setOverview(null);
             }}
-            className="min-h-[44px] rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-primary"
+            className="min-h-[44px] rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-600 hover:border-red-600 hover:text-white transition-colors cursor-pointer"
           >
             Keluar &amp; Masuk sebagai Staff
           </button>
@@ -342,7 +342,7 @@ export function CommunityModerationClient() {
             await logout();
             setOverview(null);
           }}
-          className="min-h-[44px] rounded-lg border border-border px-3 py-1.5 text-xs"
+          className="min-h-[44px] rounded-lg border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-600 hover:border-red-600 hover:text-white transition-colors cursor-pointer"
         >
           Keluar
         </button>

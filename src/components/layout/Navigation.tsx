@@ -228,10 +228,10 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                 <button
                   type="button"
                   onClick={() => void logout()}
-                  className={`min-h-[38px] rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                  className={`min-h-[38px] rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                     useDarkOverlayHeader
-                      ? "border-white/25 bg-black/30 text-white/90 hover:bg-black/50"
-                      : "border-border bg-white text-secondary-text hover:text-primary"
+                      ? "border-red-400/60 bg-red-600/85 text-white hover:bg-red-600"
+                      : "border-red-300 bg-red-50 text-red-700 hover:bg-red-600 hover:border-red-600 hover:text-white"
                   }`}
                 >
                   Keluar
@@ -253,10 +253,10 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                 <button
                   type="button"
                   onClick={() => void logout()}
-                  className={`min-h-[38px] rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                  className={`min-h-[38px] rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                     useDarkOverlayHeader
-                      ? "border-white/25 bg-black/30 text-white/90 hover:bg-black/50"
-                      : "border-border bg-white text-secondary-text hover:text-primary"
+                      ? "border-red-400/60 bg-red-600/85 text-white hover:bg-red-600"
+                      : "border-red-300 bg-red-50 text-red-700 hover:bg-red-600 hover:border-red-600 hover:text-white"
                   }`}
                 >
                   Keluar
@@ -384,7 +384,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                         setIsMobileMenuOpen(false);
                         void logout();
                       }}
-                      className="px-4 py-2 rounded-full border border-border text-sm text-secondary-text"
+                      className="px-4 py-2.5 rounded-full border border-red-300 bg-red-50 text-sm font-medium text-red-700 hover:bg-red-600 hover:border-red-600 hover:text-white transition-colors cursor-pointer"
                     >
                       Keluar
                     </button>
@@ -411,7 +411,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                         setIsMobileMenuOpen(false);
                         void logout();
                       }}
-                      className="px-4 py-2 rounded-full border border-border text-sm text-secondary-text"
+                      className="px-4 py-2.5 rounded-full border border-red-300 bg-red-50 text-sm font-medium text-red-700 hover:bg-red-600 hover:border-red-600 hover:text-white transition-colors cursor-pointer"
                     >
                       Keluar
                     </button>
