@@ -779,7 +779,7 @@ export default function HomePage() {
       <section className="py-16 md:py-24 bg-gradient-to-b from-[#081d29] via-[#0d3042] to-[#0a2433] text-[#faf9f6]" aria-label="Prinsip transparansi platform">
         <div className="container-main space-y-12">
           <ScrollReveal className="max-w-5xl mx-auto text-center space-y-5">
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-2xl sm:text-4xl lg:text-[2.75rem] font-display font-normal tracking-tight">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-7 gap-y-3 text-2xl sm:text-4xl lg:text-[2.75rem] font-display font-normal tracking-tight">
               <span className="text-[#faf9f6]">Data Resmi</span>
               <span className="relative inline-block w-14 h-9 sm:w-16 sm:h-10 rounded-xl overflow-hidden border border-[#faf9f6]/20 align-middle">
                 <Image
@@ -791,21 +791,17 @@ export default function HomePage() {
                 />
               </span>
               <span className="text-[#faf9f6]">Peta Realtime</span>
-              <span className="text-[#b8cdd9]/45" aria-hidden="true">·</span>
               <span className="text-[#b8cdd9]">Akses Terbuka</span>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-2xl sm:text-4xl lg:text-[2.75rem] font-display font-normal tracking-tight">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-7 gap-y-3 text-2xl sm:text-4xl lg:text-[2.75rem] font-display font-normal tracking-tight">
               <span className="text-[#b8cdd9]">Respon Cepat</span>
-              <span className="text-[#b8cdd9]/45" aria-hidden="true">·</span>
               <span className="text-[#faf9f6]">Verifikasi Manusia</span>
-              <span className="text-[#b8cdd9]/45" aria-hidden="true">·</span>
               <span className="text-[#b8cdd9]">Bantuan Akuntabel</span>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-2xl sm:text-4xl lg:text-[2.75rem] font-display font-normal tracking-tight">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-7 gap-y-3 text-2xl sm:text-4xl lg:text-[2.75rem] font-display font-normal tracking-tight">
               <span className="text-[#faf9f6]">Transparansi Publik</span>
-              <span className="text-[#b8cdd9]/45" aria-hidden="true">·</span>
               <span className="text-[#b8cdd9]">Lindungi Penyintas</span>
               <span className="relative inline-block w-14 h-9 sm:w-16 sm:h-10 rounded-xl overflow-hidden border border-[#faf9f6]/20 align-middle">
                 <Image
