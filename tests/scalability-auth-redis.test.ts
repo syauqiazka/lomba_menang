@@ -7,6 +7,7 @@ import {
   getTestEmailsForTests,
   resetTestEmailsForTests,
 } from '@/lib/email-delivery';
+import { buildResqmapOtpEmail } from '@/lib/email-templates';
 import { resetUserAuthStoreForTests } from '@/lib/user-auth-store';
 import {
   resetCommunityStoreForTests,
@@ -274,6 +275,11 @@ describe('Scalability, Auth Lifecycle & Distributed Rate Limiting', () => {
 
     const emails = getTestEmailsForTests();
     expect(emails).toHaveLength(1);
+    expect(emails[0].subject).toBe('[ResQMap] Kode Verifikasi Pendaftaran Akun');
+    expect(emails[0].html).toBeTruthy();
+    expect(emails[0].html).toContain(emails[0].otpCode);
+    expect(emails[0].html).toContain('ResQMap');
+    expect(emails[0].html).toContain('Budi Relawan');
 
     // Wrong OTP is rejected and still does not create account
     const badConfirmRes = await sessionPost(
@@ -430,5 +436,34 @@ describe('Scalability, Auth Lifecycle & Distributed Rate Limiting', () => {
       totalPages: 2,
       hasMore: false,
     });
+  });
+
+  it('renders branded HTML and plain-text ResQMap OTP emails with escaped recipient names', () => {
+    const registerEmail = buildResqmapOtpEmail({
+      template: 'REGISTER_VERIFY',
+      otpCode: '695345',
+      recipientName: '<b>Budi</b> & <script>alert(1)</script>',
+    });
+    expect(registerEmail.subject).toBe('[ResQMap] Kode Verifikasi Pendaftaran Akun');
+    expect(registerEmail.text).toContain('695345');
+    expect(registerEmail.html).toContain('695345');
+    expect(registerEmail.html).toContain('&lt;b&gt;Budi&lt;/b&gt; &amp; &lt;script&gt;alert(1)&lt;/script&gt;');
+    expect(registerEmail.html).not.toContain('<script>');
+
+    const verifyEmail = buildResqmapOtpEmail({
+      template: 'ACCOUNT_EMAIL_VERIFY',
+      otpCode: '112233',
+      recipientName: 'Siti',
+    });
+    expect(verifyEmail.subject).toBe('[ResQMap] Kode Verifikasi Email Akun');
+    expect(verifyEmail.html).toContain('112233');
+
+    const resetEmail = buildResqmapOtpEmail({
+      template: 'PASSWORD_RESET',
+      otpCode: '998877',
+    });
+    expect(resetEmail.subject).toBe('[ResQMap] Kode Reset Kata Sandi Akun');
+    expect(resetEmail.html).toContain('998877');
+    expect(resetEmail.text).toContain('Halo,');
   });
 });

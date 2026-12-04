@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { deriveServerSaltedUserId } from '@/lib/session-auth';
 import { sendTransactionalEmail } from '@/lib/email-delivery';
+import { buildResqmapOtpEmail } from '@/lib/email-templates';
 import { isDbCircuitOpen, prisma } from '@/lib/prisma';
 
 export interface PublicUserAccount {
@@ -367,10 +368,17 @@ export async function requestRegistrationEmailOtp(input: {
     }
   }
 
+  const renderedEmail = buildResqmapOtpEmail({
+    template: 'REGISTER_VERIFY',
+    otpCode,
+    recipientName: cleanName,
+  });
+
   const sent = await sendTransactionalEmail({
     to: normalizedEmail,
-    subject: '[ResQMap] Kode Verifikasi Pendaftaran Akun',
-    text: `Halo ${cleanName},\n\nKode OTP verifikasi pendaftaran akun ResQMap Anda adalah: ${otpCode}\nKode berlaku selama 15 menit dan hanya dapat digunakan satu kali.`,
+    subject: renderedEmail.subject,
+    text: renderedEmail.text,
+    html: renderedEmail.html,
     purpose: 'EMAIL_VERIFY',
     otpCode,
   });
@@ -729,12 +737,14 @@ export async function requestEmailVerificationOtp(userId: string): Promise<
   | { ok: false; status: number; code: string; message: string }
 > {
   let accountEmail: string | null = null;
+  let accountDisplayName: string | null = null;
   let alreadyVerified = false;
 
   if (shouldUseMemoryStore()) {
     for (const acc of inMemoryAccounts.values()) {
       if (acc.id === userId) {
         accountEmail = acc.email;
+        accountDisplayName = acc.displayName;
         alreadyVerified = Boolean(acc.emailVerifiedAt);
         break;
       }
@@ -752,6 +762,7 @@ export async function requestEmailVerificationOtp(userId: string): Promise<
       const found = await prisma.userAccount.findUnique({ where: { id: userId } });
       if (found && found.role === 'APPLICANT') {
         accountEmail = found.email;
+        accountDisplayName = found.displayName;
         alreadyVerified = Boolean(found.emailVerifiedAt);
       }
     } catch {
@@ -827,10 +838,17 @@ export async function requestEmailVerificationOtp(userId: string): Promise<
     }
   }
 
+  const renderedVerifyEmail = buildResqmapOtpEmail({
+    template: 'ACCOUNT_EMAIL_VERIFY',
+    otpCode,
+    recipientName: accountDisplayName,
+  });
+
   const sent = await sendTransactionalEmail({
     to: accountEmail,
-    subject: '[ResQMap] Kode Verifikasi Email Akun',
-    text: `Kode OTP verifikasi email Anda adalah: ${otpCode}\nKode berlaku selama 15 menit dan hanya dapat digunakan satu kali.`,
+    subject: renderedVerifyEmail.subject,
+    text: renderedVerifyEmail.text,
+    html: renderedVerifyEmail.html,
     purpose: 'EMAIL_VERIFY',
     otpCode,
   });
@@ -1021,8 +1039,11 @@ export async function requestPasswordResetOtp(input: {
   };
 
   let accountExists = false;
+  let accountDisplayName: string | null = null;
   if (shouldUseMemoryStore()) {
-    accountExists = inMemoryAccounts.has(normalizedEmail);
+    const existingAccount = inMemoryAccounts.get(normalizedEmail);
+    accountExists = Boolean(existingAccount);
+    accountDisplayName = existingAccount?.displayName ?? null;
   } else {
     if (isDbCircuitOpen()) {
       return {
@@ -1035,9 +1056,12 @@ export async function requestPasswordResetOtp(input: {
     try {
       const found = await prisma.userAccount.findUnique({
         where: { email: normalizedEmail },
-        select: { id: true, role: true },
+        select: { id: true, role: true, displayName: true },
       });
-      accountExists = Boolean(found && found.role === 'APPLICANT');
+      if (found && found.role === 'APPLICANT') {
+        accountExists = true;
+        accountDisplayName = found.displayName;
+      }
     } catch {
       return {
         ok: false,
@@ -1097,10 +1121,17 @@ export async function requestPasswordResetOtp(input: {
     }
   }
 
+  const renderedResetEmail = buildResqmapOtpEmail({
+    template: 'PASSWORD_RESET',
+    otpCode,
+    recipientName: accountDisplayName,
+  });
+
   await sendTransactionalEmail({
     to: normalizedEmail,
-    subject: '[ResQMap] Kode Reset Kata Sandi Akun',
-    text: `Kode OTP reset kata sandi Anda adalah: ${otpCode}\nKode berlaku selama 15 menit. Jangan bagikan kode ini kepada siapa pun.`,
+    subject: renderedResetEmail.subject,
+    text: renderedResetEmail.text,
+    html: renderedResetEmail.html,
     purpose: 'PASSWORD_RESET',
     otpCode,
   });

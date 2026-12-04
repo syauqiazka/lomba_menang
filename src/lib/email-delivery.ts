@@ -2,6 +2,7 @@ export interface TransactionalEmailPayload {
   to: string;
   subject: string;
   text: string;
+  html?: string;
   purpose: 'EMAIL_VERIFY' | 'PASSWORD_RESET';
   otpCode: string;
 }
@@ -10,6 +11,7 @@ export interface SentEmailRecord {
   to: string;
   subject: string;
   text: string;
+  html?: string;
   purpose: 'EMAIL_VERIFY' | 'PASSWORD_RESET';
   otpCode: string;
   provider: 'resend' | 'memory-test' | 'dev-noop';
@@ -57,6 +59,7 @@ export async function sendTransactionalEmail(
           to: [payload.to],
           subject: payload.subject,
           text: payload.text,
+          ...(payload.html ? { html: payload.html } : {}),
         }),
       });
 
