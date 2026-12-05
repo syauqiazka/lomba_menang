@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { useAuthSession } from "@/hooks/useAuthSession";
-import { ArrowRightIcon } from "@/components/ui/DirectionIcon";
+import { ArrowRightIcon, ChevronDownIcon } from "@/components/ui/DirectionIcon";
 
 const primaryNav = [
   { name: "Beranda", href: "/" },
@@ -26,13 +26,21 @@ const secondaryInfoNav = [
 
 const allMobileNav = [...primaryNav, ...secondaryInfoNav];
 
+const staffNav = [
+  { name: "Moderasi Komunitas", href: "/community/moderation" },
+  { name: "Verifikasi Kebutuhan & Bantuan", href: "/verifikasi" },
+  { name: "Dasbor Akun", href: "/akun" },
+];
+
 export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
+  const [isStaffMenuOpen, setIsStaffMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const { loading, authenticated, user, logout } = useAuthSession();
   const infoRef = useRef<HTMLDivElement>(null);
+  const staffMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -42,11 +50,16 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
       if (e.key === "Escape") {
         setIsMobileMenuOpen(false);
         setIsInfoOpen(false);
+        setIsStaffMenuOpen(false);
       }
     };
     const handlePointerDown = (e: MouseEvent) => {
-      if (infoRef.current && !infoRef.current.contains(e.target as Node)) {
+      const targetNode = e.target as Node;
+      if (infoRef.current && !infoRef.current.contains(targetNode)) {
         setIsInfoOpen(false);
+      }
+      if (staffMenuRef.current && !staffMenuRef.current.contains(targetNode)) {
+        setIsStaffMenuOpen(false);
       }
     };
 
@@ -65,9 +78,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
   const isInfoActive = secondaryInfoNav.some((item) => isNavActive(item.href));
-  const isStaff = Boolean(
-    authenticated && user && (user.role === "MODERATOR" || user.role === "ADMIN")
-  );
+  const isStaffNavActive = staffNav.some((item) => isNavActive(item.href));
   const isRegularUser = Boolean(authenticated && user && user.role === "APPLICANT");
 
   const useDarkOverlayHeader = overlayHero && !isScrolled;
@@ -157,9 +168,11 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                 }`}
               >
                 <span>Info</span>
-                <span aria-hidden="true" className="text-[10px]">
-                  ▾
-                </span>
+                <ChevronDownIcon
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                    isInfoOpen ? "rotate-180" : ""
+                  }`}
+                />
               </button>
 
               {isInfoOpen && (
@@ -207,7 +220,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                 }`}
               >
                 <span>Masuk</span>
-                <span aria-hidden="true">→</span>
+                <ArrowRightIcon className="h-3.5 w-3.5" />
               </Link>
             ) : isRegularUser ? (
               <>
@@ -240,17 +253,85 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
               </>
             ) : (
               <>
-                <Link
-                  href="/community/moderation"
-                  className={`min-h-[38px] inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium ${
-                    user.role === "ADMIN"
-                      ? "border-amber-300 bg-amber-50 text-amber-950"
-                      : "border-indigo-300 bg-indigo-50 text-indigo-950"
-                  }`}
-                >
-                  <span className="font-mono font-bold text-[10px]">{user.role}</span>
-                  <span>Panel Moderasi</span>
-                </Link>
+                <div ref={staffMenuRef} className="relative">
+                  <button
+                    type="button"
+                    aria-expanded={isStaffMenuOpen}
+                    aria-haspopup="menu"
+                    onClick={() => {
+                      setIsStaffMenuOpen((prev) => !prev);
+                      setIsInfoOpen(false);
+                    }}
+                    className={`min-h-[38px] inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      isStaffNavActive
+                        ? "border-[#0f3548] bg-[#0f3548] text-white"
+                        : useDarkOverlayHeader
+                          ? "border-white/30 bg-white/15 backdrop-blur-md text-white hover:bg-white/25"
+                          : "border-border bg-white text-primary hover:bg-secondary-background"
+                    }`}
+                  >
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none ${
+                        user.role === "ADMIN"
+                          ? "bg-[#f5b731] text-[#092230]"
+                          : "bg-indigo-100 text-indigo-950"
+                      }`}
+                    >
+                      {user.role === "ADMIN" ? "ADMIN" : "MOD"}
+                    </span>
+                    <span>Panel Petugas</span>
+                    <ChevronDownIcon
+                      className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                        isStaffMenuOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {isStaffMenuOpen && (
+                    <div
+                      role="menu"
+                      aria-label="Navigasi panel petugas"
+                      className="absolute right-0 mt-2 w-64 rounded-2xl border border-border bg-white p-2 shadow-xl text-primary-text z-50 space-y-1"
+                    >
+                      <div className="px-3 py-2 border-b border-border/70 mb-1">
+                        <span
+                          className={`inline-block rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                            user.role === "ADMIN"
+                              ? "bg-[#f5b731]/25 text-[#7c5600]"
+                              : "bg-sky-100 text-[#0f3548]"
+                          }`}
+                        >
+                          {user.role === "ADMIN" ? "MODE ADMINISTRATOR" : "MODE MODERATOR"}
+                        </span>
+                        <p className="mt-1 text-xs font-medium text-primary truncate">
+                          Petugas: {user.displayName}
+                        </p>
+                      </div>
+
+                      {staffNav.map((item) => {
+                        const active = isNavActive(item.href);
+                        return (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            role="menuitem"
+                            aria-current={active ? "page" : undefined}
+                            onClick={() => setIsStaffMenuOpen(false)}
+                            className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-colors ${
+                              active
+                                ? "bg-[#0f3548] text-white"
+                                : "text-primary hover:bg-secondary-background"
+                            }`}
+                          >
+                            <span>{item.name}</span>
+                            {!active ? <ArrowRightIcon className="h-3.5 w-3.5 opacity-60" /> : null}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
                 <button
                   type="button"
                   onClick={() => void logout()}
@@ -289,51 +370,6 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
             )}
           </button>
         </div>
-
-        {/* Distinct Role Mode Strip — visible ONLY for logged-in MODERATOR or ADMIN */}
-        {isStaff && user && (
-          <div className="mt-2 rounded-2xl lg:rounded-full border border-sky-200/20 bg-[#092230]/95 backdrop-blur-md text-white px-3.5 py-2 flex flex-wrap items-center justify-between gap-2.5 text-[11px] shadow-md">
-            <div className="flex items-center gap-2">
-              <span
-                className={`rounded-full px-2 py-0.5 font-mono font-semibold ${
-                  user.role === "ADMIN"
-                    ? "bg-[#f5b731] text-[#092230]"
-                    : "bg-sky-400 text-[#092230]"
-                }`}
-              >
-                {user.role === "ADMIN" ? "MODE ADMINISTRATOR" : "MODE MODERATOR"}
-              </span>
-              <span className="text-white/75">Petugas: {user.displayName}</span>
-            </div>
-            <nav aria-label="Navigasi panel petugas" className="flex flex-wrap items-center gap-2">
-              {[
-                { href: "/community/moderation", label: "Moderasi Komunitas" },
-                { href: "/verifikasi", label: "Verifikasi Kebutuhan & Bantuan" },
-                { href: "/akun", label: "Dasbor Akun" },
-              ].map((staffLink) => {
-                const isActive = pathname.startsWith(staffLink.href);
-                return (
-                  <Link
-                    key={staffLink.href}
-                    href={staffLink.href}
-                    aria-current={isActive ? "page" : undefined}
-                    className={`inline-flex items-center gap-1.5 min-h-[30px] rounded-full border px-3 py-1 text-[11px] transition-all cursor-pointer ${
-                      isActive
-                        ? "bg-[#faf9f6] text-[#092230] border-[#faf9f6] font-semibold shadow-xs"
-                        : "bg-white/10 text-[#faf9f6] border-white/25 font-medium hover:bg-white/20 hover:border-white/45 active:scale-[0.98]"
-                    }`}
-                  >
-                    {isActive ? (
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
-                    ) : null}
-                    <span>{staffLink.label}</span>
-                    {!isActive ? <ArrowRightIcon className="h-3 w-3 opacity-75" /> : null}
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
-        )}
 
         {isMobileMenuOpen && (
           <div
@@ -393,20 +429,29 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                   </>
                 ) : (
                   <>
-                    <Link
-                      href="/community/moderation"
-                      className="px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-sm font-medium"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                    >
-                      [{user.role}] Panel Moderasi Komunitas
-                    </Link>
-                    <Link
-                      href="/verifikasi"
-                      className="px-4 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-sm font-medium"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                    >
-                      [{user.role}] Verifikasi Kebutuhan &amp; Bantuan
-                    </Link>
+                    <div className="px-3 py-2 rounded-xl bg-secondary-background/70 border border-border text-xs">
+                      <span className="font-mono font-semibold text-primary">
+                        {user.role === "ADMIN" ? "MODE ADMINISTRATOR" : "MODE MODERATOR"}
+                      </span>
+                      <span className="text-secondary-text"> · {user.displayName}</span>
+                    </div>
+                    {staffNav.map((item) => {
+                      const active = isNavActive(item.href);
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setIsMobileMenuOpen(false)}
+                          className={`px-4 py-2.5 rounded-xl border text-sm font-medium transition-colors ${
+                            active
+                              ? "bg-[#0f3548] border-[#0f3548] text-white"
+                              : "bg-white border-border text-primary hover:bg-secondary-background"
+                          }`}
+                        >
+                          {item.name}
+                        </Link>
+                      );
+                    })}
                     <button
                       type="button"
                       onClick={() => {
