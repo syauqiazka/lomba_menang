@@ -1,10 +1,9 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
-import { connection } from "next/server";
 import { MainLayout, PageHero } from "@/components/layout";
 import { LinkButton } from "@/components/ui/Button";
 import { TrendsDashboard } from "@/components/trends/TrendsDashboard";
-import { getDisasterTrends } from "@/lib/trends-data";
+import { getCachedTrendsDefault } from "@/lib/cached-loaders";
 
 export const metadata: Metadata = {
   title: "Tren Bencana Nasional | ResQMap",
@@ -20,8 +19,7 @@ export const metadata: Metadata = {
 };
 
 async function TrendsLoader() {
-  await connection();
-  const initialData = await getDisasterTrends({ category: "ALL", rangeDays: 30 });
+  const initialData = await getCachedTrendsDefault();
   return <TrendsDashboard initialData={initialData} />;
 }
 

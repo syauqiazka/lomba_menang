@@ -8,6 +8,7 @@ import { notifyAuthChanged, useAuthSession } from "@/hooks/useAuthSession";
 import { sanitizeNextPath } from "@/lib/auth-redirect";
 import { OtpInput } from "@/components/ui/OtpInput";
 import { StepProgress } from "@/components/ui/StepProgress";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/DirectionIcon";
 
 type LoginTab = "USER" | "STAFF";
@@ -828,15 +829,16 @@ export function LoginPageClient() {
               <label htmlFor="login-staff-role" className="block text-xs font-medium text-secondary-text mb-1">
                 Peran Akses *
               </label>
-              <select
+              <CustomSelect
                 id="login-staff-role"
+                ariaLabel="Peran Akses"
                 value={staffRole}
-                onChange={(e) => setStaffRole(e.target.value as "MODERATOR" | "ADMIN")}
-                className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3.5 py-2 text-sm"
-              >
-                <option value="MODERATOR">MODERATOR (Verifikasi Laporan, Kebutuhan &amp; Bantuan)</option>
-                <option value="ADMIN">ADMIN (Verifikasi Penuh, Audit &amp; Penegakan Akun)</option>
-              </select>
+                onChange={(val) => setStaffRole(val as "MODERATOR" | "ADMIN")}
+                options={[
+                  { value: "MODERATOR", label: "MODERATOR (Verifikasi Laporan, Kebutuhan & Bantuan)" },
+                  { value: "ADMIN", label: "ADMIN (Verifikasi Penuh, Audit & Penegakan Akun)" },
+                ]}
+              />
             </div>
             <div>
               <label htmlFor="login-staff-key" className="block text-xs font-medium text-secondary-text mb-1">

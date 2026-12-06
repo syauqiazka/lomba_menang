@@ -3,12 +3,18 @@ import { Suspense } from "react";
 import { MainLayout, PageHero } from "@/components/layout";
 import { LinkButton } from "@/components/ui/Button";
 import { CommunityFeedClient } from "@/components/community/CommunityFeedClient";
+import { getCachedCommunityFeed } from "@/lib/cached-loaders";
 
 export const metadata: Metadata = {
   title: "Umpan Laporan Komunitas | ResQMap",
   description:
     "Laporan lapangan warga yang telah melalui pemeriksaan keamanan otomatis dan moderasi manusia — terpisah dari statistik resmi instansi.",
 };
+
+async function CommunityFeedLoader() {
+  const feed = await getCachedCommunityFeed();
+  return <CommunityFeedClient initialReports={feed.items} />;
+}
 
 export default function CommunityPage() {
   return (
@@ -34,7 +40,7 @@ export default function CommunityPage() {
               </div>
             }
           >
-            <CommunityFeedClient />
+            <CommunityFeedLoader />
           </Suspense>
         </div>
       </div>

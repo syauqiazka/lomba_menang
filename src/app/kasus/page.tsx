@@ -2,11 +2,10 @@ import { Suspense } from "react";
 import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { connection } from "next/server";
 import { MainLayout, PageHero } from "@/components/layout";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Badge, StatusBadge } from "@/components/ui/Badge";
-import { getAllCaseStudySummaries } from "@/lib/case-studies";
+import { getCachedCaseStudies } from "@/lib/cached-loaders";
 
 export const metadata: Metadata = {
   title: "Studi Kasus Bencana | ResQMap",
@@ -31,8 +30,7 @@ const eventTypeConfig = {
 };
 
 async function CaseStudiesListFromDb() {
-  await connection();
-  const caseStudies = await getAllCaseStudySummaries();
+  const caseStudies = await getCachedCaseStudies();
 
   return (
     <div className="grid gap-8 md:grid-cols-2">

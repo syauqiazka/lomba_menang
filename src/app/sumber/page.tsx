@@ -1,11 +1,10 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
-import { connection } from "next/server";
 import { MainLayout, PageHero } from "@/components/layout";
 import { Card, CardContent } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/Button";
-import { getSourcesRegistry } from "@/lib/site-data";
-import { SourcesRegistryClient, type SourceRegistryItem } from "./SourcesRegistryClient";
+import { getCachedSourcesRegistry } from "@/lib/cached-loaders";
+import { SourcesRegistryClient } from "./SourcesRegistryClient";
 
 export const metadata: Metadata = {
   title: "Registri Sumber Data Resmi | ResQMap",
@@ -29,20 +28,7 @@ const liveFeedsSummary = [
 ];
 
 async function SourcesListFromDb() {
-  await connection();
-  const rows = await getSourcesRegistry();
-
-  const serialized: SourceRegistryItem[] = rows.map((row) => ({
-    id: row.id,
-    title: row.title,
-    publisher: row.publisher,
-    url: row.url,
-    category: row.category,
-    publicationDate: row.publicationDate ? row.publicationDate.toISOString() : null,
-    accessDate: row.accessDate.toISOString(),
-    description: row.description,
-    importBatchId: row.importBatchId,
-  }));
+  const serialized = await getCachedSourcesRegistry();
 
   return <SourcesRegistryClient sources={serialized} />;
 }

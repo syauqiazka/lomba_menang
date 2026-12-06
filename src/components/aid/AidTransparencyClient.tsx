@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState, FormEvent } from "react";
+import { useEffect, useRef, useState, FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import { INDONESIAN_PROVINCES } from "@/lib/indonesian-admin-codes";
 import { NO_DATA_NOTICE_ID } from "@/lib/data-quality";
 import { StepProgress } from "@/components/ui/StepProgress";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/DirectionIcon";
 import {
   AID_CATEGORY_LABELS,
@@ -31,14 +32,27 @@ const CATEGORIES: AidCategory[] = [
   "OTHER",
 ];
 
-export function AidTransparencyClient() {
+export interface AidTransparencyClientProps {
+  initialEvents?: DisasterEventSummaryDTO[];
+  initialSummary?: AidReconciliationSummaryDTO | null;
+}
+
+export function AidTransparencyClient({
+  initialEvents,
+  initialSummary,
+}: AidTransparencyClientProps = {}) {
   const searchParams = useSearchParams();
   const initialEventId = searchParams.get("eventId") ?? "";
   const { loading: authLoading, authenticated } = useAuthSession();
 
-  const [events, setEvents] = useState<DisasterEventSummaryDTO[]>([]);
-  const [summary, setSummary] = useState<AidReconciliationSummaryDTO | null>(null);
-  const [loadingData, setLoadingData] = useState(true);
+  const hasPreloadedDefault = Boolean(initialEvents && initialSummary && !initialEventId);
+  const skipInitialFetchRef = useRef(hasPreloadedDefault);
+
+  const [events, setEvents] = useState<DisasterEventSummaryDTO[]>(initialEvents ?? []);
+  const [summary, setSummary] = useState<AidReconciliationSummaryDTO | null>(
+    initialSummary ?? null
+  );
+  const [loadingData, setLoadingData] = useState(!hasPreloadedDefault);
   const [dataError, setDataError] = useState<string | null>(null);
 
   const [filterEventId, setFilterEventId] = useState(initialEventId);
@@ -49,7 +63,7 @@ export function AidTransparencyClient() {
   const [formStep, setFormStep] = useState<1 | 2 | 3>(1);
 
   // Need form state
-  const [eventId, setEventId] = useState(initialEventId);
+  const [eventId, setEventId] = useState(initialEventId || initialEvents?.[0]?.id || "");
   const [regionCode, setRegionCode] = useState("53");
   const [category, setCategory] = useState<AidCategory>("CLEAN_WATER");
   const [itemName, setItemName] = useState("");
@@ -105,6 +119,17 @@ export function AidTransparencyClient() {
   }
 
   useEffect(() => {
+    if (
+      skipInitialFetchRef.current &&
+      !filterEventId &&
+      !filterCategory &&
+      !includeSim
+    ) {
+      skipInitialFetchRef.current = false;
+      return;
+    }
+    skipInitialFetchRef.current = false;
+
     let active = true;
     const qs = new URLSearchParams();
     if (filterEventId) qs.set("eventId", filterEventId);
@@ -112,8 +137,8 @@ export function AidTransparencyClient() {
     if (includeSim) qs.set("includeSimulation", "1");
 
     Promise.all([
-      fetch("/api/events?limit=30", { cache: "no-store" }),
-      fetch(`/api/aid/reconciliation?${qs.toString()}`, { cache: "no-store" }),
+      fetch("/api/events?limit=30"),
+      fetch(`/api/aid/reconciliation?${qs.toString()}`),
     ])
       .then(async ([evRes, recRes]) => {
         if (!active) return;
@@ -290,38 +315,32 @@ export function AidTransparencyClient() {
             <label htmlFor="filter-event" className="block text-xs font-medium text-secondary-text mb-1">
               Kejadian Bencana
             </label>
-            <select
+            <CustomSelect
               id="filter-event"
+              ariaLabel="Kejadian Bencana"
               value={filterEventId}
-              onChange={(e) => setFilterEventId(e.target.value)}
-              className="min-h-[42px] w-full rounded-lg border border-border bg-white pl-3 pr-9 text-sm"
-            >
-              <option value="">Semua Kejadian Tercatat</option>
-              {events.map((ev) => (
-                <option key={ev.id} value={ev.id}>
-                  {ev.name}
-                </option>
-              ))}
-            </select>
+              onChange={setFilterEventId}
+              options={[
+                { value: "", label: "Semua Kejadian Tercatat" },
+                ...events.map((ev) => ({ value: ev.id, label: ev.name })),
+              ]}
+            />
           </div>
 
           <div>
             <label htmlFor="filter-cat" className="block text-xs font-medium text-secondary-text mb-1">
               Kategori Kebutuhan
             </label>
-            <select
+            <CustomSelect
               id="filter-cat"
+              ariaLabel="Kategori Kebutuhan"
               value={filterCategory}
-              onChange={(e) => setFilterCategory(e.target.value as "" | AidCategory)}
-              className="min-h-[42px] w-full rounded-lg border border-border bg-white pl-3 pr-9 text-sm"
-            >
-              <option value="">Semua Kategori</option>
-              {CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {AID_CATEGORY_LABELS[c]}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setFilterCategory(val as "" | AidCategory)}
+              options={[
+                { value: "", label: "Semua Kategori" },
+                ...CATEGORIES.map((c) => ({ value: c, label: AID_CATEGORY_LABELS[c] })),
+              ]}
+            />
           </div>
 
           <div className="flex items-end pb-2">
@@ -490,56 +509,46 @@ export function AidTransparencyClient() {
                     <label htmlFor="form-event" className="block text-xs font-medium text-secondary-text mb-1">
                       Kejadian Bencana *
                     </label>
-                    <select
+                    <CustomSelect
                       id="form-event"
-                      required
+                      ariaLabel="Kejadian Bencana"
                       value={eventId}
-                      onChange={(e) => setEventId(e.target.value)}
-                      className="min-h-[44px] w-full rounded-lg border border-border bg-white pl-3 pr-9 text-sm"
-                    >
-                      {events.map((ev) => (
-                        <option key={ev.id} value={ev.id}>
-                          {ev.name}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={setEventId}
+                      placeholder="Pilih kejadian bencana…"
+                      options={events.map((ev) => ({ value: ev.id, label: ev.name }))}
+                    />
                   </div>
 
                   <div>
                     <label htmlFor="form-region" className="block text-xs font-medium text-secondary-text mb-1">
                       Wilayah Provinsi *
                     </label>
-                    <select
+                    <CustomSelect
                       id="form-region"
-                      required
+                      ariaLabel="Wilayah Provinsi"
                       value={regionCode}
-                      onChange={(e) => setRegionCode(e.target.value)}
-                      className="min-h-[44px] w-full rounded-lg border border-border bg-white pl-3 pr-9 text-sm"
-                    >
-                      {INDONESIAN_PROVINCES.map((p) => (
-                        <option key={p.code} value={p.code}>
-                          {p.code} — {p.name}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={setRegionCode}
+                      options={INDONESIAN_PROVINCES.map((p) => ({
+                        value: p.code,
+                        label: `${p.code} — ${p.name}`,
+                      }))}
+                    />
                   </div>
 
                   <div className="sm:col-span-2">
                     <label htmlFor="form-cat" className="block text-xs font-medium text-secondary-text mb-1">
                       Kategori *
                     </label>
-                    <select
+                    <CustomSelect
                       id="form-cat"
+                      ariaLabel="Kategori"
                       value={category}
-                      onChange={(e) => setCategory(e.target.value as AidCategory)}
-                      className="min-h-[44px] w-full rounded-lg border border-border bg-white pl-3 pr-9 text-sm"
-                    >
-                      {CATEGORIES.map((c) => (
-                        <option key={c} value={c}>
-                          {AID_CATEGORY_LABELS[c]}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(val) => setCategory(val as AidCategory)}
+                      options={CATEGORIES.map((c) => ({
+                        value: c,
+                        label: AID_CATEGORY_LABELS[c],
+                      }))}
+                    />
                   </div>
                 </>
               )}
@@ -602,18 +611,16 @@ export function AidTransparencyClient() {
                       <label htmlFor="form-prio" className="block text-xs font-medium text-secondary-text mb-1">
                         Tingkat Prioritas *
                       </label>
-                      <select
+                      <CustomSelect
                         id="form-prio"
+                        ariaLabel="Tingkat Prioritas"
                         value={priority}
-                        onChange={(e) => setPriority(e.target.value as AidPriority)}
-                        className="min-h-[44px] w-full rounded-lg border border-border bg-white pl-3 pr-9 text-sm"
-                      >
-                        {(Object.keys(AID_PRIORITY_LABELS) as AidPriority[]).map((p) => (
-                          <option key={p} value={p}>
-                            {AID_PRIORITY_LABELS[p]}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(val) => setPriority(val as AidPriority)}
+                        options={(Object.keys(AID_PRIORITY_LABELS) as AidPriority[]).map((p) => ({
+                          value: p,
+                          label: AID_PRIORITY_LABELS[p],
+                        }))}
+                      />
                     </div>
                   ) : (
                     <>
@@ -621,18 +628,16 @@ export function AidTransparencyClient() {
                         <label htmlFor="form-stage" className="block text-xs font-medium text-secondary-text mb-1">
                           Tahap Penyaluran *
                         </label>
-                        <select
+                        <CustomSelect
                           id="form-stage"
+                          ariaLabel="Tahap Penyaluran"
                           value={deliveryStage}
-                          onChange={(e) => setDeliveryStage(e.target.value as AidDeliveryStage)}
-                          className="min-h-[44px] w-full rounded-lg border border-border bg-white pl-3 pr-9 text-sm"
-                        >
-                          {(Object.keys(AID_DELIVERY_STAGE_LABELS) as AidDeliveryStage[]).map((st) => (
-                            <option key={st} value={st}>
-                              {AID_DELIVERY_STAGE_LABELS[st]}
-                            </option>
-                          ))}
-                        </select>
+                          onChange={(val) => setDeliveryStage(val as AidDeliveryStage)}
+                          options={(Object.keys(AID_DELIVERY_STAGE_LABELS) as AidDeliveryStage[]).map((st) => ({
+                            value: st,
+                            label: AID_DELIVERY_STAGE_LABELS[st],
+                          }))}
+                        />
                       </div>
                       <div>
                         <label htmlFor="form-ddate" className="block text-xs font-medium text-secondary-text mb-1">

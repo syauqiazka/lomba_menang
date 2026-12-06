@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
 import { useAuthSession } from "@/hooks/useAuthSession";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 import { INDONESIAN_PROVINCES } from "@/lib/indonesian-admin-codes";
 import type {
   CommunityReportCategory,
@@ -440,50 +441,50 @@ export function CommunityCreateClient() {
               {wizardStep === 1 && (
                 <>
                   <div>
-                    <label className="block text-xs font-medium text-secondary-text mb-1">
+                    <label htmlFor="community-category" className="block text-xs font-medium text-secondary-text mb-1">
                       Kategori Laporan (Non-Donasi) *
                     </label>
-                    <select
+                    <CustomSelect
+                      id="community-category"
+                      ariaLabel="Kategori Laporan"
                       value={category}
-                      onChange={(e) => setCategory(e.target.value as CommunityReportCategory)}
-                      className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
-                    >
-                      {Object.entries(CATEGORY_LABELS).map(([val, lbl]) => (
-                        <option key={val} value={val}>
-                          {lbl}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(val) => setCategory(val as CommunityReportCategory)}
+                      options={Object.entries(CATEGORY_LABELS).map(([val, lbl]) => ({
+                        value: val,
+                        label: lbl,
+                      }))}
+                    />
                   </div>
 
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-medium text-secondary-text mb-1">
+                      <label htmlFor="community-province" className="block text-xs font-medium text-secondary-text mb-1">
                         Provinsi (38 Provinsi BPS) *
                       </label>
-                      <select
+                      <CustomSelect
+                        id="community-province"
+                        ariaLabel="Provinsi"
                         value={provinceCode}
-                        onChange={(e) => handleProvinceChange(e.target.value)}
-                        className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
-                      >
-                        {INDONESIAN_PROVINCES.map((p) => (
-                          <option key={p.code} value={p.code}>
-                            {p.code} — {p.name}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(val) => handleProvinceChange(val)}
+                        options={INDONESIAN_PROVINCES.map((p) => ({
+                          value: p.code,
+                          label: `${p.code} — ${p.name}`,
+                        }))}
+                      />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-secondary-text mb-1">
+                      <label htmlFor="community-regency" className="block text-xs font-medium text-secondary-text mb-1">
                         Kabupaten/Kota * {regencyLoading && <span className="text-[11px] font-mono">(memuat daftar...)</span>}
                       </label>
                       {!manualRegencyMode && regencyOptions.length > 0 ? (
-                        <select
-                          required
+                        <CustomSelect
+                          id="community-regency"
+                          name="regencyName"
+                          ariaLabel="Kabupaten atau Kota"
                           value={regencyName}
-                          onChange={(e) => {
-                            const val = e.target.value;
+                          placeholder={`Pilih Kabupaten/Kota (${regencyOptions.length})...`}
+                          onChange={(val) => {
                             if (val === "__MANUAL__") {
                               setManualRegencyMode(true);
                               setRegencyName("");
@@ -491,16 +492,12 @@ export function CommunityCreateClient() {
                               setRegencyName(val);
                             }
                           }}
-                          className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
-                        >
-                          <option value="">Pilih Kabupaten/Kota ({regencyOptions.length})...</option>
-                          {regencyOptions.map((name) => (
-                            <option key={name} value={name}>
-                              {name}
-                            </option>
-                          ))}
-                          <option value="__MANUAL__">Lainnya / Ketik Manual...</option>
-                        </select>
+                          options={[
+                            { value: "", label: `Pilih Kabupaten/Kota (${regencyOptions.length})...` },
+                            ...regencyOptions.map((name) => ({ value: name, label: name })),
+                            { value: "__MANUAL__", label: "Lainnya / Ketik Manual..." },
+                          ]}
+                        />
                       ) : (
                         <div className="space-y-1.5">
                           <input

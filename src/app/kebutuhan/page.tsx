@@ -2,12 +2,18 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { MainLayout, PageHero } from "@/components/layout";
 import { AidTransparencyClient } from "@/components/aid/AidTransparencyClient";
+import { getCachedAidOverview } from "@/lib/cached-loaders";
 
 export const metadata: Metadata = {
   title: "Kebutuhan Masyarakat & Bantuan Terkonfirmasi | ResQMap",
   description:
     "Pantau rekonsiliasi kebutuhan warga terdampak vs bantuan yang benar-benar terkonfirmasi diterima berdasarkan verifikasi bukti lapangan.",
 };
+
+async function AidOverviewLoader() {
+  const { events, summary } = await getCachedAidOverview();
+  return <AidTransparencyClient initialEvents={events} initialSummary={summary} />;
+}
 
 export default function KebutuhanPage() {
   return (
@@ -29,7 +35,7 @@ export default function KebutuhanPage() {
             </div>
           }
         >
-          <AidTransparencyClient />
+          <AidOverviewLoader />
         </Suspense>
       </div>
     </MainLayout>

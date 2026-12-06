@@ -4,6 +4,7 @@ import { useEffect, useState, FormEvent } from "react";
 import Link from "next/link";
 import { ShareSummaryButton } from "@/components/ui/ShareSummaryButton";
 import { useAuthSession } from "@/hooks/useAuthSession";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 import type {
   CommunityAbuseCategory,
   CommunityClaimStatus,
@@ -301,17 +302,12 @@ export function CommunityReportDetailClient({ reportId }: { reportId: string }) 
             </div>
           ) : (
             <form onSubmit={handleAbuseSubmit} className="space-y-2.5">
-              <select
+              <CustomSelect
+                ariaLabel="Kategori laporan pelanggaran"
                 value={abuseCat}
-                onChange={(e) => setAbuseCat(e.target.value as CommunityAbuseCategory)}
-                className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 py-2 text-xs"
-              >
-                {ABUSE_CATEGORIES.map((c) => (
-                  <option key={c.value} value={c.value}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setAbuseCat(val as CommunityAbuseCategory)}
+                options={ABUSE_CATEGORIES}
+              />
               <textarea
                 required
                 minLength={10}

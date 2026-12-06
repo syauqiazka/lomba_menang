@@ -3,18 +3,19 @@
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRightIcon } from "@/components/ui/DirectionIcon";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 const PROVINCES = [
-  { code: "", label: "Seluruh Indonesia (38 Prov)" },
-  { code: "11", label: "Aceh" },
-  { code: "12", label: "Sumatera Utara" },
-  { code: "32", label: "Jawa Barat" },
-  { code: "33", label: "Jawa Tengah" },
-  { code: "35", label: "Jawa Timur" },
-  { code: "51", label: "Bali" },
-  { code: "53", label: "Nusa Tenggara Timur" },
-  { code: "72", label: "Sulawesi Tengah" },
-  { code: "93", label: "Papua Selatan" },
+  { value: "", label: "Seluruh Indonesia (38 Prov)" },
+  { value: "11", label: "Aceh" },
+  { value: "12", label: "Sumatera Utara" },
+  { value: "32", label: "Jawa Barat" },
+  { value: "33", label: "Jawa Tengah" },
+  { value: "35", label: "Jawa Timur" },
+  { value: "51", label: "Bali" },
+  { value: "53", label: "Nusa Tenggara Timur" },
+  { value: "72", label: "Sulawesi Tengah" },
+  { value: "93", label: "Papua Selatan" },
 ];
 
 const ACCESS_STATUSES = [
@@ -65,18 +66,15 @@ export function HeroQuickExplorer() {
           >
             Wilayah / Provinsi
           </label>
-          <select
+          <CustomSelect
             id="hero-prov"
+            variant="bare"
+            menuMinWidth={250}
+            ariaLabel="Wilayah atau Provinsi"
             value={provinceCode}
-            onChange={(e) => setProvinceCode(e.target.value)}
-            className="mt-0.5 w-full bg-transparent text-xs sm:text-sm font-medium text-primary focus:outline-none"
-          >
-            {PROVINCES.map((p) => (
-              <option key={p.code || "all"} value={p.code}>
-                {p.label}
-              </option>
-            ))}
-          </select>
+            onChange={setProvinceCode}
+            options={PROVINCES}
+          />
         </div>
 
         <div className="lg:col-span-3 px-3 py-1.5">
@@ -86,18 +84,15 @@ export function HeroQuickExplorer() {
           >
             Status Akses
           </label>
-          <select
+          <CustomSelect
             id="hero-status"
+            variant="bare"
+            menuMinWidth={230}
+            ariaLabel="Status Akses Wilayah"
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
-            className="mt-0.5 w-full bg-transparent text-xs sm:text-sm font-medium text-primary focus:outline-none"
-          >
-            {ACCESS_STATUSES.map((s) => (
-              <option key={s.value || "all"} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
+            onChange={setStatus}
+            options={ACCESS_STATUSES}
+          />
         </div>
 
         <div className="lg:col-span-3 px-3 py-1.5">
@@ -107,18 +102,15 @@ export function HeroQuickExplorer() {
           >
             Modul Tujuan
           </label>
-          <select
+          <CustomSelect
             id="hero-dest"
+            variant="bare"
+            menuMinWidth={240}
+            ariaLabel="Modul Tujuan"
             value={targetRoute}
-            onChange={(e) => setTargetRoute(e.target.value)}
-            className="mt-0.5 w-full bg-transparent text-xs sm:text-sm font-medium text-primary focus:outline-none"
-          >
-            {DESTINATIONS.map((d) => (
-              <option key={d.value} value={d.value}>
-                {d.label}
-              </option>
-            ))}
-          </select>
+            onChange={setTargetRoute}
+            options={DESTINATIONS}
+          />
         </div>
 
         <div className="lg:col-span-2 lg:pl-3">

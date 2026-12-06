@@ -168,13 +168,38 @@ export function DisasterMap({
   const [loadedRegencies, setLoadedRegencies] = useState<RegionMapDTO[]>(initialRegencies);
   const [basemapMode, setBasemapMode] = useState<BasemapMode>('liberty');
   const [mapLoaded, setMapLoaded] = useState(false);
-  const [statusFilter, setStatusFilter] = useState<PublicStatus | ''>(initialFilters?.status ?? '');
+  const [initialUrlFilters] = useState<{ status: PublicStatus | ''; provinceCode: string }>(() => {
+    if (initialFilters?.status || initialFilters?.provinceCode) {
+      return {
+        status: initialFilters.status ?? '',
+        provinceCode: initialFilters.provinceCode ?? '',
+      };
+    }
+    if (typeof window === 'undefined') {
+      return { status: '', provinceCode: '' };
+    }
+    const qs = new URLSearchParams(window.location.search);
+    const rawStatus = qs.get('status') ?? '';
+    const validStatuses: PublicStatus[] = [
+      'DILAPORKAN_BELUM_MENERIMA_BANTUAN',
+      'AKSES_TERISOLIR',
+      'BELUM_TERVERIFIKASI',
+    ];
+    const status = validStatuses.includes(rawStatus as PublicStatus)
+      ? (rawStatus as PublicStatus)
+      : '';
+    const provinceCode = qs.get('prov') || qs.get('province') || '';
+    return { status, provinceCode };
+  });
+  const [statusFilter, setStatusFilter] = useState<PublicStatus | ''>(initialUrlFilters.status);
   const [activeProvinceCode, setActiveProvinceCode] = useState<string>(
-    initialFilters?.provinceCode ?? ''
+    initialUrlFilters.provinceCode
   );
   const activeProvinceRef = useRef(activeProvinceCode);
-  const [selectedCode, setSelectedCode] = useState<string | null>(initialFilters?.provinceCode ?? null);
-  const selectedCodeRef = useRef<string | null>(initialFilters?.provinceCode ?? null);
+  const [selectedCode, setSelectedCode] = useState<string | null>(
+    initialUrlFilters.provinceCode || null
+  );
+  const selectedCodeRef = useRef<string | null>(initialUrlFilters.provinceCode || null);
   const selectedFeatureStateRef = useRef<{ source: string; id: string } | null>(null);
   const [regencyLayerRev, setRegencyLayerRev] = useState(0);
   const [sidebarQuery, setSidebarQuery] = useState('');

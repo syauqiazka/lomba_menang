@@ -1,6 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 
-const DEFAULT_DB_TIMEOUT_MS = 8_000;
+const DEFAULT_DB_TIMEOUT_MS = 4_000;
 const DB_CIRCUIT_COOLDOWN_MS = 15_000;
 const WARN_THROTTLE_MS = 15_000;
 

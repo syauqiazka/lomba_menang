@@ -1,11 +1,9 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
 import Link from "next/link";
-import { connection } from "next/server";
 import { MainLayout, PageHero } from "@/components/layout";
 import { Card, CardContent } from "@/components/ui/Card";
-import { getMapRegions, getAllMapRegencies, getMapSummaryCounts } from "@/lib/map-data";
-import type { PublicStatus } from "@/types/map";
+import { getCachedMapBundle } from "@/lib/cached-loaders";
 import { DisasterMapClient } from "./DisasterMapClient";
 
 export const metadata: Metadata = {
@@ -20,37 +18,8 @@ export const metadata: Metadata = {
   },
 };
 
-async function getInitialFilters(
-  searchParams: Promise<{ status?: string; province?: string; prov?: string }>
-) {
-  const params = await searchParams;
-  const validStatuses: PublicStatus[] = [
-    "DILAPORKAN_BELUM_MENERIMA_BANTUAN",
-    "AKSES_TERISOLIR",
-    "BELUM_TERVERIFIKASI",
-  ];
-  const status =
-    params.status && validStatuses.includes(params.status as PublicStatus)
-      ? (params.status as PublicStatus)
-      : undefined;
-  return {
-    status,
-    provinceCode: params.prov || params.province,
-  };
-}
-
-async function MapPageContent({
-  searchParams,
-}: {
-  searchParams: Promise<{ status?: string; province?: string; prov?: string }>;
-}) {
-  await connection();
-  const [regions, regencies, summaryCounts, initialFilters] = await Promise.all([
-    getMapRegions(),
-    getAllMapRegencies(),
-    getMapSummaryCounts(),
-    getInitialFilters(searchParams),
-  ]);
+async function MapPageContent() {
+  const { regions, regencies, summaryCounts } = await getCachedMapBundle();
 
   return (
     <>
@@ -60,7 +29,6 @@ async function MapPageContent({
             initialRegions={regions}
             initialRegencies={regencies}
             summaryCounts={summaryCounts}
-            initialFilters={initialFilters}
           />
         </div>
       </Card>
@@ -230,11 +198,7 @@ function MapSectionSkeleton() {
   );
 }
 
-export default function MapPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ status?: string; province?: string; prov?: string }>;
-}) {
+export default function MapPage() {
   return (
     <MainLayout hasHero>
       <PageHero
@@ -247,7 +211,7 @@ export default function MapPage({
       <section className="py-10 md:py-14 bg-background" aria-label="Peta interaktif nasional">
         <div className="container-main">
           <Suspense fallback={<MapSectionSkeleton />}>
-            <MapPageContent searchParams={searchParams} />
+            <MapPageContent />
           </Suspense>
         </div>
       </section>

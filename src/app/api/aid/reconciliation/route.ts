@@ -34,6 +34,11 @@ export async function GET(request: Request) {
       includeSimulation,
       reconciliation: summary,
     },
-    { status: 200, headers: { 'Cache-Control': 'no-store' } }
+    {
+      status: 200,
+      headers: {
+        'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=120',
+      },
+    }
   );
 }

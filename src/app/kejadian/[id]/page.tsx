@@ -1,10 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { MainLayout, PageHero } from "@/components/layout";
 import { EventDetailClient } from "@/components/events/EventDetailClient";
-import { getDisasterEventDetailWithTimeline } from "@/lib/aid-store";
+import { getCachedEventDetail } from "@/lib/cached-loaders";
 
 interface EventDetailPageProps {
   params: Promise<{ id: string }>;
@@ -16,11 +15,9 @@ export const metadata: Metadata = {
     "Profil lengkap kejadian bencana: wilayah terdampak, kebutuhan terverifikasi, bantuan terkonfirmasi diterima, selisih kebutuhan, dan timeline sumber resmi.",
 };
 
-async function EventDetailLoader({ eventId }: { eventId: string }) {
-  await connection();
-  const detail = await getDisasterEventDetailWithTimeline(eventId, {
-    includeSimulation: false,
-  });
+async function EventDetailLoader({ params }: EventDetailPageProps) {
+  const { id: eventId } = await params;
+  const detail = await getCachedEventDetail(eventId);
   if (!detail) {
     notFound();
   }
@@ -53,9 +50,7 @@ async function EventDetailLoader({ eventId }: { eventId: string }) {
   );
 }
 
-export default async function EventDetailPage({ params }: EventDetailPageProps) {
-  const { id } = await params;
-
+export default function EventDetailPage({ params }: EventDetailPageProps) {
   return (
     <MainLayout hasHero>
       <Suspense
@@ -66,7 +61,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
           </div>
         }
       >
-        <EventDetailLoader eventId={id} />
+        <EventDetailLoader params={params} />
       </Suspense>
     </MainLayout>
   );

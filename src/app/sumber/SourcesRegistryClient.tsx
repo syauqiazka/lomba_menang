@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from "react";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { DataSourceIndicator } from "@/components/ui/DataSourceIndicator";
@@ -125,19 +126,16 @@ export function SourcesRegistryClient({ sources }: { sources: SourceRegistryItem
               <label htmlFor="category-filter" className="block text-sm font-medium text-primary mb-1">
                 Filter Kategori
               </label>
-              <select
+              <CustomSelect
                 id="category-filter"
-                className="input-field"
-                aria-label="Filter kategori sumber"
+                ariaLabel="Filter kategori sumber"
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
-              >
-                {categoryFilters.map((f) => (
-                  <option key={f.value || "all"} value={f.value}>
-                    {f.label === "Semua" ? "Semua Kategori" : f.label} ({countsByCategory[f.value] ?? 0})
-                  </option>
-                ))}
-              </select>
+                onChange={setCategory}
+                options={categoryFilters.map((f) => ({
+                  value: f.value,
+                  label: `${f.label === "Semua" ? "Semua Kategori" : f.label} (${countsByCategory[f.value] ?? 0})`,
+                }))}
+              />
             </div>
             <div className="flex-1 w-full">
               <label htmlFor="search-sources" className="block text-sm font-medium text-primary mb-1">

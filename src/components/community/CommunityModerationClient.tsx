@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
 import { notifyAuthChanged, useAuthSession } from "@/hooks/useAuthSession";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 import type {
   AccountEnforcementAction,
   CommunityAbuseCategory,
@@ -263,14 +264,15 @@ export function CommunityModerationClient() {
             placeholder="Nama Moderator / Admin"
             className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
           />
-          <select
+          <CustomSelect
+            ariaLabel="Peran Moderasi"
             value={roleInput}
-            onChange={(e) => setRoleInput(e.target.value as "MODERATOR" | "ADMIN")}
-            className="min-h-[44px] w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
-          >
-            <option value="MODERATOR">MODERATOR</option>
-            <option value="ADMIN">ADMIN</option>
-          </select>
+            onChange={(val) => setRoleInput(val as "MODERATOR" | "ADMIN")}
+            options={[
+              { value: "MODERATOR", label: "MODERATOR" },
+              { value: "ADMIN", label: "ADMIN" },
+            ]}
+          />
           <input
             type="password"
             required
@@ -312,29 +314,35 @@ export function CommunityModerationClient() {
           <span>
             Peran: <strong className="font-mono text-primary">{role}</strong>
           </span>
-          <select
+          <CustomSelect
+            variant="compact"
+            ariaLabel="Filter kategori moderasi"
+            className="w-auto min-w-[180px]"
             value={catFilter}
-            onChange={(e) => setCatFilter(e.target.value as CommunityReportCategory | "")}
-            className="min-h-[38px] rounded border border-border bg-white px-2.5 py-1"
-          >
-            <option value="">Semua Kategori</option>
-            <option value="DISASTER_CONDITION">Kondisi Bencana</option>
-            <option value="INFRASTRUCTURE_DAMAGE">Kerusakan Infrastruktur</option>
-            <option value="ROAD_ACCESS">Akses Jalan</option>
-            <option value="EVACUATION_SHELTER">Evakuasi &amp; Posko</option>
-            <option value="COMMUNITY_NEEDS">Kebutuhan Warga</option>
-          </select>
-          <select
+            onChange={(val) => setCatFilter(val as CommunityReportCategory | "")}
+            options={[
+              { value: "", label: "Semua Kategori" },
+              { value: "DISASTER_CONDITION", label: "Kondisi Bencana" },
+              { value: "INFRASTRUCTURE_DAMAGE", label: "Kerusakan Infrastruktur" },
+              { value: "ROAD_ACCESS", label: "Akses Jalan" },
+              { value: "EVACUATION_SHELTER", label: "Evakuasi & Posko" },
+              { value: "COMMUNITY_NEEDS", label: "Kebutuhan Warga" },
+            ]}
+          />
+          <CustomSelect
+            variant="compact"
+            ariaLabel="Filter risiko moderasi"
+            className="w-auto min-w-[140px]"
             value={riskFilter}
-            onChange={(e) => setRiskFilter(e.target.value as SafetyRiskLevel | "")}
-            className="min-h-[38px] rounded border border-border bg-white px-2.5 py-1"
-          >
-            <option value="">Semua Risiko</option>
-            <option value="LOW">LOW</option>
-            <option value="MEDIUM">MEDIUM</option>
-            <option value="HIGH">HIGH</option>
-            <option value="CRITICAL">CRITICAL</option>
-          </select>
+            onChange={(val) => setRiskFilter(val as SafetyRiskLevel | "")}
+            options={[
+              { value: "", label: "Semua Risiko" },
+              { value: "LOW", label: "LOW" },
+              { value: "MEDIUM", label: "MEDIUM" },
+              { value: "HIGH", label: "HIGH" },
+              { value: "CRITICAL", label: "CRITICAL" },
+            ]}
+          />
         </div>
         <button
           type="button"

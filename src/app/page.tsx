@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { connection } from "next/server";
 import { MainLayout } from "@/components/layout";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { HeroQuickExplorer } from "@/components/home/HeroQuickExplorer";
@@ -12,10 +11,11 @@ import { LinkButton } from "@/components/ui/Button";
 import { ArrowRightIcon, ArrowUpRightIcon } from "@/components/ui/DirectionIcon";
 import { StatisticDisplay } from "@/components/ui/StatisticDisplay";
 import { Badge, StatusBadge } from "@/components/ui/Badge";
-import { getAllCaseStudySummaries } from "@/lib/case-studies";
-import { getMapSummaryCounts } from "@/lib/map-data";
-import { getNationalStatsBundle } from "@/lib/site-data";
-import { getBmkgRealtimeEarthquakes } from "@/lib/bmkg-realtime";
+import {
+  getCachedCaseStudies,
+  getCachedHomeStats,
+  getCachedLiveSituation,
+} from "@/lib/cached-loaders";
 import {
   formatIndonesianDecimal,
   formatRelativeTimeId,
@@ -37,20 +37,8 @@ export const metadata: Metadata = {
 };
 
 async function LiveSituationBrief() {
-  await connection();
-  const [bmkgResult, summaryCounts] = await Promise.all([
-    Promise.race([
-      getBmkgRealtimeEarthquakes().catch(() => null),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500)),
-    ]),
-    getMapSummaryCounts(),
-  ]);
-
-  const latestEq = bmkgResult?.response.latestEarthquake ?? null;
-  const isInatewsLive = bmkgResult?.response.liveStatus.inatews === "live";
-  const refTimeMs = bmkgResult?.response.updatedAt
-    ? new Date(bmkgResult.response.updatedAt).getTime()
-    : undefined;
+  const { latestEq, isInatewsLive, updatedAt, summaryCounts } = await getCachedLiveSituation();
+  const refTimeMs = updatedAt ? new Date(updatedAt).getTime() : undefined;
 
   return (
     <aside
@@ -166,8 +154,7 @@ function HeroBriefSkeleton() {
 }
 
 async function NationalStatsFromDb() {
-  await connection();
-  const { dbStats, provinceCount, regencyCount, sourceCount } = await getNationalStatsBundle();
+  const { dbStats, provinceCount, regencyCount, sourceCount } = await getCachedHomeStats();
 
   if (dbStats.length > 0) {
     const formatted = dbStats.map((s) => ({
@@ -289,8 +276,7 @@ function getCaseStudyCover(slug: string): { src: string; alt: string } {
 }
 
 async function FeaturedCaseStudiesFromDb() {
-  await connection();
-  const summaries = await getAllCaseStudySummaries();
+  const summaries = await getCachedCaseStudies();
 
   return (
     <ScrollReveal className="grid gap-8 md:grid-cols-2" staggerSelector="article">

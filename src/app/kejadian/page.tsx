@@ -1,9 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { connection } from "next/server";
 import { MainLayout, PageHero } from "@/components/layout";
-import { listDisasterEventsWithSummary } from "@/lib/aid-store";
+import { getCachedDisasterEvents } from "@/lib/cached-loaders";
 
 export const metadata: Metadata = {
   title: "Daftar Kejadian Bencana & Dampak | ResQMap",
@@ -12,12 +11,7 @@ export const metadata: Metadata = {
 };
 
 async function EventsListLoader() {
-  await connection();
-  const { events } = await listDisasterEventsWithSummary({
-    includeSimulation: false,
-    page: 1,
-    limit: 30,
-  });
+  const { events } = await getCachedDisasterEvents();
 
   if (events.length === 0) {
     return (

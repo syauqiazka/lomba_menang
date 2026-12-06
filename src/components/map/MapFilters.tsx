@@ -1,6 +1,7 @@
 'use client';
 
 import type { PublicStatus } from '@/types/map';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 
 interface MapFiltersProps {
   provinces: Array<{ code: string; name: string }>;
@@ -58,64 +59,56 @@ export function MapFilters({
           <label htmlFor="province-filter" className="block text-xs font-medium text-secondary-text mb-1.5">
             Provinsi
           </label>
-          <select
+          <CustomSelect
             id="province-filter"
+            ariaLabel="Filter provinsi"
             value={provinceCode}
-            onChange={(e) => onProvinceChange(e.target.value)}
+            onChange={onProvinceChange}
             disabled={loading}
-            className="w-full min-h-[42px] pl-3.5 pr-10 py-2 border border-border rounded-xl bg-background text-primary text-sm focus:ring-2 focus:ring-accent focus:border-transparent transition"
-            aria-label="Filter provinsi"
-          >
-            <option value="">Semua Provinsi ({provinces.length})</option>
-            {provinces.map((p) => (
-              <option key={p.code} value={p.code}>
-                {p.code} — {p.name}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: '', label: `Semua Provinsi (${provinces.length})` },
+              ...provinces.map((p) => ({ value: p.code, label: `${p.code} — ${p.name}` })),
+            ]}
+          />
         </div>
 
         <div className="lg:col-span-3 min-w-0">
           <label htmlFor="status-filter" className="block text-xs font-medium text-secondary-text mb-1.5">
             Status Wilayah
           </label>
-          <select
+          <CustomSelect
             id="status-filter"
+            ariaLabel="Filter status bantuan"
             value={status}
-            onChange={(e) => onStatusChange(e.target.value as PublicStatus | '')}
+            onChange={(val) => onStatusChange(val as PublicStatus | '')}
             disabled={loading}
-            className="w-full min-h-[42px] pl-3.5 pr-10 py-2 border border-border rounded-xl bg-background text-primary text-sm focus:ring-2 focus:ring-accent focus:border-transparent transition"
-            aria-label="Filter status bantuan"
-          >
-            <option value="">Semua Status</option>
-            <option value="DILAPORKAN_BELUM_MENERIMA_BANTUAN">Dilaporkan belum menerima bantuan</option>
-            <option value="AKSES_TERISOLIR">Akses terisolir</option>
-            <option value="BELUM_TERVERIFIKASI">Belum terverifikasi</option>
-          </select>
+            options={[
+              { value: '', label: 'Semua Status' },
+              { value: 'DILAPORKAN_BELUM_MENERIMA_BANTUAN', label: 'Dilaporkan belum menerima bantuan' },
+              { value: 'AKSES_TERISOLIR', label: 'Akses terisolir' },
+              { value: 'BELUM_TERVERIFIKASI', label: 'Belum terverifikasi' },
+            ]}
+          />
         </div>
 
         <div className="lg:col-span-3 min-w-0">
           <label htmlFor="date-filter" className="block text-xs font-medium text-secondary-text mb-1.5">
             Rentang Waktu
           </label>
-          <select
+          <CustomSelect
             id="date-filter"
+            ariaLabel="Filter rentang waktu kejadian bencana"
             value={dateFilter}
-            onChange={(e) => onDateChange(e.target.value)}
+            onChange={onDateChange}
             disabled={loading}
-            className="w-full min-h-[42px] pl-3.5 pr-10 py-2 border border-border rounded-xl bg-background text-primary text-sm focus:ring-2 focus:ring-accent focus:border-transparent transition"
-            aria-label="Filter rentang waktu kejadian bencana"
-          >
-            <option value="24H">24 jam terakhir</option>
-            <option value="7D">7 hari terakhir</option>
-            <option value="30D">30 hari terakhir</option>
-            <option value="ALL">Semua tanggal</option>
-            {datesAvailable.map((d) => (
-              <option key={d} value={d}>
-                {formatShortDateLabel(d)}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: '24H', label: '24 jam terakhir' },
+              { value: '7D', label: '7 hari terakhir' },
+              { value: '30D', label: '30 hari terakhir' },
+              { value: 'ALL', label: 'Semua tanggal' },
+              ...datesAvailable.map((d) => ({ value: d, label: formatShortDateLabel(d) })),
+            ]}
+          />
         </div>
 
         <div className="sm:col-span-2 lg:col-span-3 flex items-center justify-end gap-2 min-w-0">

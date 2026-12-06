@@ -29,10 +29,15 @@ const VERIFICATION_TEXT: Record<CommunityVerificationLabel, { label: string; cls
   REJECTED: { label: "Ditolak", cls: "bg-red-50 text-red-900 border-red-200" },
 };
 
-export function CommunityFeedClient() {
+export interface CommunityFeedClientProps {
+  initialReports?: PublicCommunityReportDTO[];
+}
+
+export function CommunityFeedClient({ initialReports }: CommunityFeedClientProps = {}) {
   const { authenticated } = useAuthSession();
-  const [reports, setReports] = useState<PublicCommunityReportDTO[]>([]);
-  const [loading, setLoading] = useState(true);
+  const skipInitialFetchRef = useRef(initialReports !== undefined);
+  const [reports, setReports] = useState<PublicCommunityReportDTO[]>(initialReports ?? []);
+  const [loading, setLoading] = useState(initialReports === undefined);
   const [categoryFilter, setCategoryFilter] = useState("");
   const [provinceFilter, setProvinceFilter] = useState("");
   const feedGridRef = useRef<HTMLDivElement | null>(null);
@@ -70,12 +75,18 @@ export function CommunityFeedClient() {
   }, [loading, reports.length, categoryFilter, provinceFilter]);
 
   useEffect(() => {
+    if (skipInitialFetchRef.current && !categoryFilter && !provinceFilter.trim()) {
+      skipInitialFetchRef.current = false;
+      return;
+    }
+    skipInitialFetchRef.current = false;
+
     let active = true;
     const qs = new URLSearchParams();
     if (categoryFilter) qs.set("category", categoryFilter);
     if (provinceFilter.trim()) qs.set("province", provinceFilter.trim());
 
-    fetch(`/api/community/reports?${qs.toString()}`, { cache: "no-store" })
+    fetch(`/api/community/reports?${qs.toString()}`)
       .then((res) => (res.ok ? (res.json() as Promise<{ reports?: PublicCommunityReportDTO[] }>) : null))
       .then((data) => {
         if (active && data) setReports(data.reports ?? []);
