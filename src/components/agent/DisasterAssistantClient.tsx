@@ -216,21 +216,21 @@ export function DisasterAssistantClient() {
         </div>
 
         <div className="grid gap-2.5 sm:grid-cols-3 text-xs">
-          <div className="rounded-lg border border-sky-200/80 bg-sky-50/70 p-3">
-            <div className="font-semibold text-sky-950">1. ADK LlmAgent</div>
-            <div className="text-sky-900/80 mt-0.5">
+          <div className="rounded-lg bg-[#eef4f8] p-3">
+            <div className="font-semibold text-[#0f3548]">1. ADK LlmAgent</div>
+            <div className="text-secondary-text mt-0.5">
               Gemini ({health?.model ?? "gemini-2.5-flash"}) · Perencanaan &amp; sintesis
             </div>
           </div>
-          <div className="rounded-lg border border-teal-200/80 bg-teal-50/70 p-3">
-            <div className="font-semibold text-teal-950">2. MCP Data Bencana</div>
-            <div className="text-teal-900/80 mt-0.5">
+          <div className="rounded-lg bg-[#edf6f3] p-3">
+            <div className="font-semibold text-[#0f3548]">2. MCP Data Bencana</div>
+            <div className="text-secondary-text mt-0.5">
               Streamable HTTP · BMKG, BNPB, MAGMA, FIRMS, Tren
             </div>
           </div>
-          <div className="rounded-lg border border-amber-200/80 bg-amber-50/70 p-3">
-            <div className="font-semibold text-amber-950">3. MCP Geospasial &amp; inaRISK</div>
-            <div className="text-amber-900/80 mt-0.5">
+          <div className="rounded-lg bg-[#faf5ea] p-3">
+            <div className="font-semibold text-[#0f3548]">3. MCP Geospasial &amp; inaRISK</div>
+            <div className="text-secondary-text mt-0.5">
               Streamable HTTP · Cari wilayah, radius insiden, inaRISK
             </div>
           </div>
@@ -323,8 +323,8 @@ export function DisasterAssistantClient() {
                     msg.role === "user"
                       ? "ml-auto max-w-[85%] bg-primary text-white"
                       : msg.role === "error"
-                        ? "border border-red-200 bg-red-50 text-red-900"
-                        : "border border-border bg-[#faf9f5] text-primary-text"
+                        ? "bg-red-50 text-red-900"
+                        : "bg-[#f3f6f8] text-primary-text"
                   }`}
                 >
                   {msg.role === "assistant" ? (
@@ -340,14 +340,14 @@ export function DisasterAssistantClient() {
                   )}
 
                   {msg.role === "assistant" && (
-                    <div className="mt-3 pt-2.5 border-t border-border/70 flex flex-wrap items-center gap-2 text-[11px] text-secondary-text">
+                    <div className="mt-3 pt-2.5 border-t border-border/70 flex flex-wrap items-center gap-2 text-xs text-secondary-text">
                       {msg.toolsUsed && msg.toolsUsed.length > 0 ? (
                         <>
                           <span className="font-medium text-primary">Tool MCP:</span>
                           {msg.toolsUsed.map((tool) => (
                             <span
                               key={tool}
-                              className="rounded-md border border-border bg-white px-2 py-0.5 font-mono text-[11px] text-primary"
+                              className="rounded-md bg-white px-2 py-0.5 font-mono text-xs text-primary"
                             >
                               {tool}
                             </span>
@@ -368,7 +368,7 @@ export function DisasterAssistantClient() {
             )}
 
             {isLoading && (
-              <div className="rounded-xl border border-border bg-secondary-background/40 p-4 text-sm text-secondary-text">
+              <div className="rounded-xl bg-secondary-background/50 p-4 text-sm text-secondary-text">
                 Sedang menganalisis data melalui server MCP resmi...
               </div>
             )}

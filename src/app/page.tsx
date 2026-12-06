@@ -57,11 +57,11 @@ async function LiveSituationBrief() {
       aria-label="Ringkasan situasi terkini"
       className="rounded-3xl border border-border bg-white shadow-[0_12px_40px_rgba(15,53,72,0.08)] overflow-hidden"
     >
-      <div className="px-6 py-4 bg-gradient-to-r from-[#0f3548] to-[#16697a] text-white flex items-center justify-between gap-2">
-        <span className="font-mono text-xs font-medium tracking-widest uppercase text-white/85">
+      <div className="px-6 py-4 bg-[#0f3548] text-white flex items-center justify-between gap-2">
+        <span className="font-mono text-xs font-medium tracking-widest uppercase text-white/90">
           Situasi Terkini
         </span>
-        <span className="inline-flex items-center px-3 py-1 rounded-full border border-white/20 bg-white/10 text-[11px] font-medium text-white">
+        <span className="inline-flex items-center px-3 py-1 rounded-full border border-white/20 bg-white/10 text-xs font-medium text-white">
           {isInatewsLive ? "BMKG InaTEWS Live" : "Snapshot Resmi"}
         </span>
       </div>
@@ -73,14 +73,14 @@ async function LiveSituationBrief() {
               Gempabumi Terbaru (BMKG InaTEWS)
             </span>
             {latestEq && (
-              <span className="text-[11px] font-mono text-secondary-text">
+              <span className="text-xs font-mono text-secondary-text">
                 {formatRelativeTimeId(latestEq.occurredAt, refTimeMs)}
               </span>
             )}
           </div>
 
           {latestEq ? (
-            <div className="p-4 rounded-2xl border border-border bg-background space-y-1.5">
+            <div className="p-4 rounded-2xl bg-background space-y-1.5">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="font-display font-bold tabular-nums text-2xl text-[#b91c1c]">
                   M {formatIndonesianDecimal(latestEq.metrics?.magnitude ?? "?")}
@@ -98,7 +98,7 @@ async function LiveSituationBrief() {
               </p>
             </div>
           ) : (
-            <div className="p-4 rounded-2xl border border-border bg-background text-xs text-secondary-text">
+            <div className="p-4 rounded-2xl bg-background text-xs text-secondary-text">
               Pantauan gempabumi realtime BMKG InaTEWS tersedia di halaman Peta Nasional.
             </div>
           )}
@@ -109,15 +109,15 @@ async function LiveSituationBrief() {
             <span className="text-xs font-medium text-secondary-text">
               Status Akses &amp; Bantuan (BNPB &amp; PU)
             </span>
-            <span className="text-[11px] font-mono text-secondary-text">
+            <span className="text-xs font-mono text-secondary-text">
               {summaryCounts.regencyCount} kab/kota
             </span>
           </div>
 
-          <div className="space-y-2 text-sm">
+          <div className="divide-y divide-border-inner text-sm">
             <Link
               href="/peta?status=AKSES_TERISOLIR"
-              className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-border-inner hover:border-primary transition-colors"
+              className="flex items-center justify-between gap-3 py-2.5 px-2 hover:bg-background/80 rounded-lg transition-colors"
             >
               <span className="text-primary font-medium">Akses terisolir</span>
               <span className="font-mono text-xs font-semibold text-status-danger-text">
@@ -127,7 +127,7 @@ async function LiveSituationBrief() {
 
             <Link
               href="/peta?status=DILAPORKAN_BELUM_MENERIMA_BANTUAN"
-              className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-border-inner hover:border-primary transition-colors"
+              className="flex items-center justify-between gap-3 py-2.5 px-2 hover:bg-background/80 rounded-lg transition-colors"
             >
               <span className="text-primary font-medium">Dilaporkan belum terima bantuan</span>
               <span className="font-mono text-xs font-semibold text-status-warning-text">
@@ -137,7 +137,7 @@ async function LiveSituationBrief() {
 
             <Link
               href="/peta?status=BELUM_TERVERIFIKASI"
-              className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-border-inner hover:border-primary transition-colors"
+              className="flex items-center justify-between gap-3 py-2.5 px-2 hover:bg-background/80 rounded-lg transition-colors"
             >
               <span className="text-primary font-medium">Belum terverifikasi</span>
               <span className="font-mono text-xs font-semibold text-status-neutral-text">
@@ -310,7 +310,7 @@ async function FeaturedCaseStudiesFromDb() {
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
               />
               <div
-                className="absolute inset-0 bg-gradient-to-t from-[#092230]/85 via-[#0f3548]/25 to-transparent"
+                className="absolute inset-0 bg-gradient-to-t from-[#0a141c]/85 via-[#0a141c]/25 to-transparent"
                 aria-hidden="true"
               />
               <div className="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
@@ -324,7 +324,7 @@ async function FeaturedCaseStudiesFromDb() {
                 </div>
                 <time
                   dateTime={cs.isoDate}
-                  className="rounded-full bg-black/55 backdrop-blur-md px-3 py-1 font-mono text-[11px] text-white"
+                  className="rounded-full bg-black/55 backdrop-blur-md px-3 py-1 font-mono text-xs text-white"
                 >
                   {cs.dateLabel}
                 </time>
@@ -339,13 +339,13 @@ async function FeaturedCaseStudiesFromDb() {
             <div className="p-6 flex flex-col flex-1">
               <p className="text-secondary-text text-sm mb-5 flex-1 leading-relaxed">{cs.description}</p>
 
-              <div className="grid grid-cols-3 gap-2 text-center mb-4 p-3.5 rounded-2xl bg-white border border-border-inner">
+              <div className="grid grid-cols-3 divide-x divide-border-inner text-center mb-4 p-3 rounded-2xl bg-[#f1f5f7]">
                 {cs.quickStats.map((qs) => (
-                  <div key={qs.label}>
+                  <div key={qs.label} className="px-1">
                     <div className="font-display font-bold tabular-nums text-lg sm:text-xl text-primary">
                       {qs.value}
                     </div>
-                    <div className="text-[11px] text-secondary-text mt-0.5">{qs.label}</div>
+                    <div className="text-xs text-secondary-text mt-0.5">{qs.label}</div>
                   </div>
                 ))}
               </div>
@@ -419,7 +419,7 @@ export default function HomePage() {
   return (
     <MainLayout hasHero>
       {/* BAND 1 — Full-Bleed Atmospheric Peta Indonesia Hero */}
-      <section className="relative min-h-[92vh] flex flex-col justify-between pt-28 pb-10 md:pt-36 md:pb-12 overflow-hidden bg-[#143d4d] text-white">
+      <section className="relative min-h-[92vh] flex flex-col justify-between pt-28 pb-10 md:pt-36 md:pb-12 overflow-hidden bg-[#0c1a24] text-white">
         <Image
           src="/images/hero-indonesia-map.jpg"
           alt="Citra satelit Kepulauan Indonesia dan Laut Flores dari NASA MODIS"
@@ -429,11 +429,11 @@ export default function HomePage() {
           className="object-cover object-center"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-r from-[#08202d]/82 via-[#0f3548]/42 to-[#143d4d]/20"
+          className="absolute inset-0 bg-gradient-to-r from-[#0a151e]/82 via-[#0c1a24]/45 to-transparent"
           aria-hidden="true"
         />
         <div
-          className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#092230]/82 via-[#092230]/28 to-transparent"
+          className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#0a151e]/82 via-[#0a151e]/28 to-transparent"
           aria-hidden="true"
         />
 
@@ -477,7 +477,7 @@ export default function HomePage() {
               </div>
               <div className="pt-3 px-1 pb-1 flex items-center justify-between gap-2">
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-secondary-text">
+                  <p className="font-mono text-xs text-secondary-text">
                     Sorotan 2026
                   </p>
                   <p className="font-display font-semibold text-sm text-primary leading-tight mt-0.5">
@@ -548,9 +548,6 @@ export default function HomePage() {
         <div className="container-main">
           <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
-              <p className="font-mono text-xs uppercase tracking-widest text-secondary-text mb-2">
-                Arsitektur Informasi
-              </p>
               <h2 id="bento-heading" className="font-display font-medium text-3xl md:text-5xl text-primary tracking-tight">
                 Layanan &amp; Modul Utama
               </h2>
@@ -579,10 +576,10 @@ export default function HomePage() {
                 sizes="(max-width: 768px) 100vw, 33vw"
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
               />
-              <div className="absolute inset-0 bg-gradient-to-b from-[#092230]/60 via-[#0f3548]/15 to-[#092230]/75" aria-hidden="true" />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#0a141c]/65 via-[#0a141c]/20 to-[#0a141c]/80" aria-hidden="true" />
               <div className="relative z-10 h-full p-6 flex flex-col justify-between">
                 <div>
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-white/80">
+                  <span className="font-mono text-xs uppercase tracking-wider text-white/85">
                     01 · Geospasial
                   </span>
                   <h3 className="font-display font-semibold text-xl text-white mt-1">
@@ -590,7 +587,7 @@ export default function HomePage() {
                   </h3>
                 </div>
                 <div className="flex items-end justify-between gap-3">
-                  <p className="text-xs text-white/85 max-w-[200px]">
+                  <p className="text-xs text-white/90 max-w-[200px]">
                     BMKG InaTEWS, MAGMA, NASA FIRMS &amp; status akses 514 kab/kota.
                   </p>
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0f3548] group-hover:scale-110 transition-transform flex-shrink-0">
@@ -611,10 +608,10 @@ export default function HomePage() {
                 sizes="(max-width: 768px) 100vw, 33vw"
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
               />
-              <div className="absolute inset-0 bg-gradient-to-b from-[#092230]/55 via-[#0f3548]/15 to-[#092230]/75" aria-hidden="true" />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#0a141c]/65 via-[#0a141c]/20 to-[#0a141c]/80" aria-hidden="true" />
               <div className="relative z-10 h-full p-6 flex flex-col justify-between">
                 <div>
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-white/80">
+                  <span className="font-mono text-xs uppercase tracking-wider text-white/85">
                     02 · Analitik
                   </span>
                   <h3 className="font-display font-semibold text-xl text-white mt-1">
@@ -622,7 +619,7 @@ export default function HomePage() {
                   </h3>
                 </div>
                 <div className="flex items-end justify-between gap-3">
-                  <p className="text-xs text-white/85 max-w-[210px]">
+                  <p className="text-xs text-white/90 max-w-[210px]">
                     Grafik kejadian harian serta perbandingan mingguan dan tahunan.
                   </p>
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0f3548] group-hover:scale-110 transition-transform flex-shrink-0">
@@ -634,7 +631,7 @@ export default function HomePage() {
 
             <Link
               href="/asisten"
-              className="bento-card group relative min-w-0 md:col-span-4 min-h-[17rem] md:h-72 rounded-3xl overflow-hidden bg-[#0f3548] border border-border"
+              className="bento-card group relative min-w-0 md:col-span-4 min-h-[17rem] md:h-72 rounded-3xl overflow-hidden bg-[#0c1b26] border border-border"
             >
               <Image
                 src="/images/ops-command-desk.jpg"
@@ -643,10 +640,10 @@ export default function HomePage() {
                 sizes="(max-width: 768px) 100vw, 33vw"
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
               />
-              <div className="absolute inset-0 bg-gradient-to-b from-[#092230]/60 via-[#0f3548]/15 to-[#092230]/80" aria-hidden="true" />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#0a141c]/65 via-[#0a141c]/20 to-[#0a141c]/80" aria-hidden="true" />
               <div className="relative z-10 h-full p-6 flex flex-col justify-between">
                 <div>
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-white/80">
+                  <span className="font-mono text-xs uppercase tracking-wider text-white/85">
                     03 · Google ADK + MCP
                   </span>
                   <h3 className="font-display font-semibold text-xl text-white mt-1">
@@ -654,7 +651,7 @@ export default function HomePage() {
                   </h3>
                 </div>
                 <div className="flex items-end justify-between gap-3">
-                  <p className="text-xs text-white/85 max-w-[210px]">
+                  <p className="text-xs text-white/90 max-w-[210px]">
                     Tanya jawab berbasis dua server MCP read-only terverifikasi.
                   </p>
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0f3548] group-hover:scale-110 transition-transform flex-shrink-0">
@@ -681,10 +678,10 @@ export default function HomePage() {
                 sizes="(max-width: 768px) 100vw, 33vw"
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
               />
-              <div className="absolute inset-0 bg-gradient-to-b from-[#092230]/60 via-[#0f3548]/20 to-[#092230]/75" aria-hidden="true" />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#0a141c]/65 via-[#0a141c]/20 to-[#0a141c]/80" aria-hidden="true" />
               <div className="relative z-10 h-full p-6 flex flex-col justify-between">
                 <div>
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-white/80">
+                  <span className="font-mono text-xs uppercase tracking-wider text-white/85">
                     04 · Human-in-the-Loop
                   </span>
                   <h3 className="font-display font-semibold text-xl text-white mt-1">
@@ -692,7 +689,7 @@ export default function HomePage() {
                   </h3>
                 </div>
                 <div className="flex items-end justify-between gap-3">
-                  <p className="text-xs text-white/85 max-w-[210px]">
+                  <p className="text-xs text-white/90 max-w-[210px]">
                     Laporan lapangan warga dengan moderasi manusia &amp; privasi UU PDP.
                   </p>
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0f3548] group-hover:scale-110 transition-transform flex-shrink-0">
@@ -704,7 +701,7 @@ export default function HomePage() {
 
             <Link
               href="/kebutuhan"
-              className="bento-card-2 group relative min-w-0 md:col-span-4 min-h-[16rem] md:h-64 rounded-3xl overflow-hidden bg-[#0c2d3e] text-white border border-sky-200/20 hover:border-[#f5b731]/60 transition-colors"
+              className="bento-card-2 group relative min-w-0 md:col-span-4 min-h-[16rem] md:h-64 rounded-3xl overflow-hidden bg-[#0c1b26] text-white border border-border hover:border-[#f5b731]/60 transition-colors"
             >
               <Image
                 src="/images/aid-logistics-relief.jpg"
@@ -713,10 +710,10 @@ export default function HomePage() {
                 sizes="(max-width: 768px) 100vw, 33vw"
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
               />
-              <div className="absolute inset-0 bg-gradient-to-b from-[#092230]/70 via-[#0f3548]/35 to-[#092230]/85" aria-hidden="true" />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#0a141c]/70 via-[#0a141c]/35 to-[#0a141c]/85" aria-hidden="true" />
               <div className="relative z-10 h-full p-6 flex flex-col justify-between">
-                <div className="space-y-2">
-                  <span className="inline-block rounded-full border border-[#f5b731]/50 bg-[#092230]/60 backdrop-blur-xs px-3 py-0.5 font-mono text-[10px] uppercase tracking-widest text-[#fde047]">
+                <div className="space-y-1.5">
+                  <span className="font-mono text-xs uppercase tracking-wider text-[#fde047]">
                     05 · Rekonsiliasi Bukti
                   </span>
                   <h3 className="font-display font-semibold text-2xl text-white leading-snug">
@@ -724,7 +721,7 @@ export default function HomePage() {
                   </h3>
                 </div>
                 <div className="flex items-end justify-between gap-3">
-                  <p className="text-xs text-sky-100/90 max-w-[220px]">
+                  <p className="text-xs text-white/90 max-w-[220px]">
                     Hitung selisih antara kebutuhan valid warga dengan bantuan yang benar-benar diterima.
                   </p>
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#f5b731] text-[#092230] group-hover:scale-110 transition-transform flex-shrink-0">
@@ -734,7 +731,7 @@ export default function HomePage() {
               </div>
             </Link>
 
-            <div className="bento-card-2 group relative min-w-0 md:col-span-4 min-h-[16rem] md:h-64 rounded-3xl overflow-hidden border border-border bg-[#0f3548] text-white">
+            <div className="bento-card-2 group relative min-w-0 md:col-span-4 min-h-[16rem] md:h-64 rounded-3xl overflow-hidden border border-border bg-[#0c1b26] text-white">
               <Image
                 src="/images/verification-desk-audit.jpg"
                 alt="Peta dan kompas verifikasi metodologi data"
@@ -742,25 +739,25 @@ export default function HomePage() {
                 sizes="(max-width: 768px) 100vw, 33vw"
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
               />
-              <div className="absolute inset-0 bg-gradient-to-b from-[#092230]/75 via-[#0f3548]/45 to-[#092230]/90" aria-hidden="true" />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#0a141c]/75 via-[#0a141c]/45 to-[#0a141c]/90" aria-hidden="true" />
               <div className="relative z-10 h-full p-6 flex flex-col justify-between">
-                <div className="space-y-2">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#fde047]">
+                <div className="space-y-1.5">
+                  <span className="font-mono text-xs uppercase tracking-wider text-[#fde047]">
                     06 · Metodologi &amp; Tata Kelola
-                  </p>
+                  </span>
                   <h3 className="font-display font-semibold text-xl text-white">
                     Pelajari Standar Data &amp; Saluran Darurat Resmi
                   </h3>
                 </div>
                 <div className="flex items-end justify-between gap-4">
-                  <p className="text-xs text-sky-100/85 leading-relaxed">
+                  <p className="text-xs text-white/90 leading-relaxed">
                     Audit sumber data instansi resmi, normalisasi kode BIG 514, dan kontak BNPB 117 / Basarnas 115.
                   </p>
                   <div className="flex gap-2 flex-shrink-0">
                     <Link
                       href="/metodologi"
                       aria-label="Baca Metodologi"
-                      className="inline-flex h-10 px-4 items-center justify-center rounded-full bg-white text-xs font-semibold text-[#0f3548] hover:bg-sky-100 transition-colors"
+                      className="inline-flex h-10 px-4 items-center justify-center rounded-full bg-white text-xs font-semibold text-[#0f3548] hover:bg-secondary-background transition-colors"
                     >
                       Metodologi →
                     </Link>
@@ -776,7 +773,7 @@ export default function HomePage() {
       <EditorialSpotlightCarousel />
 
       {/* BAND 3 — Deep Ocean Contrast Band #1 (Kinetic Editorial Typography + 50/50 Visual Split) */}
-      <section className="py-16 md:py-24 bg-gradient-to-b from-[#081d29] via-[#0d3042] to-[#0a2433] text-[#faf9f6]" aria-label="Prinsip transparansi platform">
+      <section className="py-16 md:py-24 bg-[#0c1e2b] text-[#faf9f6]" aria-label="Prinsip transparansi platform">
         <div className="container-main space-y-12">
           <ScrollReveal className="max-w-5xl mx-auto text-center space-y-5">
             <div className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-7 gap-y-3 text-2xl sm:text-4xl lg:text-[2.75rem] font-display font-normal tracking-tight">
@@ -817,7 +814,7 @@ export default function HomePage() {
 
           {/* 50/50 Split Visual Showcase */}
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="group relative h-[380px] sm:h-[440px] rounded-3xl overflow-hidden border border-sky-200/20">
+            <div className="group relative h-[380px] sm:h-[440px] rounded-3xl overflow-hidden border border-white/15">
               <Image
                 src="/images/case-aceh-hydro.jpg"
                 alt="Pantauan geospasial dan akses wilayah Indonesia"
@@ -825,15 +822,12 @@ export default function HomePage() {
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#081d29]/92 via-[#0f3548]/30 to-transparent" aria-hidden="true" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0a141c]/90 via-[#0a141c]/30 to-transparent" aria-hidden="true" />
               <div className="relative z-10 h-full p-7 sm:p-9 flex flex-col justify-end items-start gap-3">
-                <span className="font-mono text-xs uppercase tracking-widest text-sky-200">
-                  Pantauan Real-Time
-                </span>
                 <h3 className="font-display font-semibold text-2xl sm:text-3xl text-white">
                   Titik Gempa &amp; Status Akses 514 Kab/Kota
                 </h3>
-                <p className="text-xs sm:text-sm text-sky-100/85 max-w-md">
+                <p className="text-xs sm:text-sm text-white/85 max-w-md">
                   Pantau sebaran gempabumi BMKG InaTEWS, gunung api MAGMA, dan wilayah dengan jalan terisolir.
                 </p>
                 <LinkButton variant="inverted" size="md" href="/peta">
@@ -842,7 +836,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="group relative h-[380px] sm:h-[440px] rounded-3xl overflow-hidden border border-sky-200/20">
+            <div className="group relative h-[380px] sm:h-[440px] rounded-3xl overflow-hidden border border-white/15">
               <Image
                 src="/images/aid-logistics-relief.jpg"
                 alt="Dokumentasi distribusi logistik bantuan di lapangan"
@@ -850,15 +844,12 @@ export default function HomePage() {
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#081d29]/92 via-[#0f3548]/30 to-transparent" aria-hidden="true" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0a141c]/90 via-[#0a141c]/30 to-transparent" aria-hidden="true" />
               <div className="relative z-10 h-full p-7 sm:p-9 flex flex-col justify-end items-start gap-3">
-                <span className="font-mono text-xs uppercase tracking-widest text-white/75">
-                  Rekonsiliasi Berbasis Bukti
-                </span>
                 <h3 className="font-display font-semibold text-2xl sm:text-3xl text-white">
                   Pelacakan Kebutuhan &amp; Bantuan Terkonfirmasi
                 </h3>
-                <p className="text-xs sm:text-sm text-white/80 max-w-md">
+                <p className="text-xs sm:text-sm text-white/85 max-w-md">
                   Pantau kebutuhan warga terdampak, bantuan yang terkonfirmasi diterima, bukti lapangan, dan selisih pemenuhan.
                 </p>
                 <LinkButton variant="inverted" size="md" href="/kebutuhan">
@@ -919,12 +910,12 @@ export default function HomePage() {
                   sizes="(max-width: 1024px) 100vw, 58vw"
                   className="object-cover object-center"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#092230]/70 via-transparent to-transparent" aria-hidden="true" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0a141c]/70 via-transparent to-transparent" aria-hidden="true" />
                 <div className="absolute bottom-5 left-6 right-6 flex flex-wrap items-center justify-between gap-2 text-white">
-                  <span className="font-mono text-xs uppercase tracking-widest text-white/85">
+                  <span className="font-mono text-xs uppercase tracking-widest text-white/90">
                     0% Non-Komersial · Audit Sumber Terbuka
                   </span>
-                  <span className="rounded-full bg-white/15 backdrop-blur-md border border-white/25 px-3 py-1 text-xs">
+                  <span className="rounded-full bg-black/45 backdrop-blur-md px-3 py-1 text-xs">
                     BIG / BPS 514 Kode Wilayah
                   </span>
                 </div>
@@ -939,9 +930,6 @@ export default function HomePage() {
         <div className="container-main space-y-16">
           <div>
             <header className="text-center max-w-2xl mx-auto mb-10 space-y-2">
-              <p className="font-mono text-xs uppercase tracking-widest text-secondary-text">
-                Ringkasan Basis Data Resmi
-              </p>
               <h2 id="national-context-heading" className="font-display font-semibold text-3xl md:text-4xl text-primary uppercase tracking-tight">
                 Konteks Nasional
               </h2>
@@ -958,9 +946,6 @@ export default function HomePage() {
           <div className="pt-8 border-t border-border">
             <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
               <div>
-                <p className="font-mono text-xs uppercase tracking-widest text-secondary-text mb-1">
-                  Dossier Dampak Daerah
-                </p>
                 <h2 className="font-display font-semibold text-2xl md:text-4xl text-primary">
                   Studi Kasus Prioritas
                 </h2>
@@ -981,24 +966,21 @@ export default function HomePage() {
       </section>
 
       {/* BAND 6 — Deep Ocean Contrast Band #2 ("Akuntabilitas Data, Prioritas Kami") */}
-      <section className="py-16 md:py-24 bg-gradient-to-br from-[#081d29] via-[#0f3548] to-[#12455a] text-white" aria-labelledby="ai-trust-heading">
+      <section className="py-16 md:py-24 bg-[#0c1e2b] text-white" aria-labelledby="ai-trust-heading">
         <div className="container-main space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <p className="font-mono text-xs uppercase tracking-widest text-[#f5b731] mb-2">
-                Teknologi &amp; Tata Kelola
-              </p>
               <h2 id="ai-trust-heading" className="font-display font-medium text-3xl md:text-5xl text-white">
                 Akuntabilitas Data, Prioritas Kami
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-sky-100/80 max-w-md">
+            <p className="text-xs sm:text-sm text-[#c7d6e0] max-w-md">
               Dirancang agar kecerdasan buatan dan laporan masyarakat berjalan dalam pagar verifikasi manusia yang ketat.
             </p>
           </div>
 
           <ScrollReveal className="grid gap-6 md:grid-cols-2" staggerSelector=".band6-card">
-            <div className="band6-card rounded-3xl border border-sky-200/20 bg-[#0d2a3a] overflow-hidden flex flex-col shadow-lg">
+            <div className="band6-card rounded-3xl border border-white/15 bg-[#122634] overflow-hidden flex flex-col shadow-lg">
               <div className="relative h-72 w-full overflow-hidden">
                 <Image
                   src="/images/ops-command-desk.jpg"
@@ -1007,20 +989,20 @@ export default function HomePage() {
                   sizes="(max-width: 768px) 100vw, 50vw"
                   className="object-cover object-center"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0d2a3a] via-transparent to-transparent" aria-hidden="true" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#122634] via-transparent to-transparent" aria-hidden="true" />
               </div>
               <div className="p-7 pt-2 flex flex-col flex-1 justify-between gap-5">
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-emerald-500/15 border border-emerald-400/35 px-3 py-0.5 text-[11px] font-mono text-emerald-300">
+                    <span className="rounded-full bg-emerald-500/15 border border-emerald-400/35 px-3 py-0.5 text-xs font-mono text-emerald-300">
                       Google ADK + 2 Zero-Trust MCP
                     </span>
-                    <span className="font-mono text-[11px] text-sky-100/65">Read-Only · HMAC-SHA256</span>
+                    <span className="font-mono text-xs text-[#c7d6e0]">Read-Only · HMAC-SHA256</span>
                   </div>
                   <h3 className="font-display font-semibold text-2xl text-white">
                     Asisten Analis Bencana AI
                   </h3>
-                  <p className="text-sm text-sky-100/75 leading-relaxed">
+                  <p className="text-sm text-[#d4e0e8] leading-relaxed">
                     Ajukan pertanyaan dalam bahasa alami tentang kejadian terkini, perbandingan tren 38
                     provinsi, status akses wilayah, dan indeks inaRISK — seluruh jawaban bersumber dari MCP terotorisasi.
                   </p>
@@ -1033,7 +1015,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="band6-card rounded-3xl border border-sky-200/20 bg-[#0d2a3a] overflow-hidden flex flex-col shadow-lg">
+            <div className="band6-card rounded-3xl border border-white/15 bg-[#122634] overflow-hidden flex flex-col shadow-lg">
               <div className="relative h-72 w-full overflow-hidden">
                 <Image
                   src="/images/verification-desk-audit.jpg"
@@ -1042,20 +1024,20 @@ export default function HomePage() {
                   sizes="(max-width: 768px) 100vw, 50vw"
                   className="object-cover object-center"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0d2a3a] via-transparent to-transparent" aria-hidden="true" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#122634] via-transparent to-transparent" aria-hidden="true" />
               </div>
               <div className="p-7 pt-2 flex flex-col flex-1 justify-between gap-5">
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-sky-400/15 border border-sky-300/35 px-3 py-0.5 text-[11px] font-mono text-sky-200">
+                    <span className="rounded-full bg-white/10 border border-white/25 px-3 py-0.5 text-xs font-mono text-white">
                       Community Trust &amp; Safety
                     </span>
-                    <span className="font-mono text-[11px] text-sky-100/65">Moderasi Manusia</span>
+                    <span className="font-mono text-xs text-[#c7d6e0]">Moderasi Manusia</span>
                   </div>
                   <h3 className="font-display font-semibold text-2xl text-white">
                     Laporan Warga &amp; Verifikasi Bantuan
                   </h3>
-                  <p className="text-sm text-sky-100/75 leading-relaxed">
+                  <p className="text-sm text-[#d4e0e8] leading-relaxed">
                     Wajib login sebelum melapor atau mencatat kebutuhan atau bantuan diterima. Pemisahan peran antara
                     Pengguna Biasa, Moderator, dan Admin memastikan akuntabilitas penuh serta proteksi PII.
                   </p>
@@ -1082,9 +1064,6 @@ export default function HomePage() {
         <div className="container-main space-y-16">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-start">
             <ScrollReveal className="min-w-0 lg:col-span-4 space-y-3" y={18}>
-              <p className="font-mono text-xs uppercase tracking-widest text-secondary-text">
-                Cakupan Pemantauan
-              </p>
               <h2 id="hazard-scope-heading" className="font-display font-semibold text-3xl text-primary">
                 Setiap Lapisan Ancaman Dipantau Terstruktur
               </h2>

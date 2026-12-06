@@ -85,7 +85,7 @@ export default function SourcesPage() {
               </p>
               <div className="grid gap-3 md:grid-cols-2">
                 {liveFeedsSummary.map((feed) => (
-                  <div key={feed.label} className="p-3 rounded-lg border border-border-inner bg-secondary-background/50 text-xs">
+                  <div key={feed.label} className="p-3.5 rounded-xl bg-secondary-background/60 text-xs">
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="font-semibold text-primary">{feed.label}</span>
                       <a

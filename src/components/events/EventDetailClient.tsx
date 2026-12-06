@@ -133,47 +133,47 @@ export function EventDetailClient({
 
         {/* Core KPI Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
-          <div className="min-w-0 rounded-xl border border-border bg-[#faf8f2] p-3.5 sm:p-4">
-            <p className="text-[11px] font-mono uppercase tracking-wider text-secondary-text">
+          <div className="min-w-0 rounded-xl bg-[#faf8f2] p-3.5 sm:p-4">
+            <p className="text-xs font-mono uppercase tracking-wider text-secondary-text">
               Wilayah Terdampak
             </p>
             <p className="font-display text-xl sm:text-2xl font-bold text-primary mt-1 tabular-nums leading-tight break-words">
               <span>{event.impactedRegionsCount}</span>{" "}
               <span className="text-xs sm:text-sm font-medium text-secondary-text">Kab/Kota</span>
             </p>
-            <p className="text-[11px] text-secondary-text mt-1">
+            <p className="text-xs text-secondary-text mt-1">
               {event.statsCount} metrik sumber resmi
             </p>
           </div>
 
-          <div className="min-w-0 rounded-xl border border-border bg-[#faf8f2] p-3.5 sm:p-4">
-            <p className="text-[11px] font-mono uppercase tracking-wider text-secondary-text">
+          <div className="min-w-0 rounded-xl bg-[#faf8f2] p-3.5 sm:p-4">
+            <p className="text-xs font-mono uppercase tracking-wider text-secondary-text">
               Kebutuhan Terverifikasi
             </p>
             <p className="font-display text-xl sm:text-2xl font-bold text-primary mt-1 tabular-nums leading-tight break-words">
               <span>{reconciliation.verifiedNeedCount}</span>{" "}
               <span className="text-xs sm:text-sm font-medium text-secondary-text">Catatan</span>
             </p>
-            <p className="text-[11px] text-secondary-text mt-1">
+            <p className="text-xs text-secondary-text mt-1">
               {reconciliation.unverifiedNeedCount} menunggu verifikasi
             </p>
           </div>
 
-          <div className="min-w-0 rounded-xl border border-border bg-[#faf8f2] p-3.5 sm:p-4">
-            <p className="text-[11px] font-mono uppercase tracking-wider text-secondary-text">
+          <div className="min-w-0 rounded-xl bg-[#faf8f2] p-3.5 sm:p-4">
+            <p className="text-xs font-mono uppercase tracking-wider text-secondary-text">
               Bantuan Diterima (Verified)
             </p>
             <p className="font-display text-xl sm:text-2xl font-bold text-emerald-800 mt-1 tabular-nums leading-tight break-words">
               <span>{reconciliation.confirmedDeliveryCount}</span>{" "}
               <span className="text-xs sm:text-sm font-medium text-emerald-700">Pengiriman</span>
             </p>
-            <p className="text-[11px] text-secondary-text mt-1">
+            <p className="text-xs text-secondary-text mt-1">
               {reconciliation.unverifiedDeliveryCount} menunggu · {reconciliation.rejectedCount} ditolak
             </p>
           </div>
 
-          <div className="min-w-0 rounded-xl border border-border bg-[#faf8f2] p-3.5 sm:p-4">
-            <p className="text-[11px] font-mono uppercase tracking-wider text-secondary-text">
+          <div className="min-w-0 rounded-xl bg-[#faf8f2] p-3.5 sm:p-4">
+            <p className="text-xs font-mono uppercase tracking-wider text-secondary-text">
               Status Selisih Kebutuhan
             </p>
             <p className="font-display text-lg font-bold text-primary mt-1 leading-snug break-words">
@@ -183,7 +183,7 @@ export function EventDetailClient({
                   ? `${reconciliation.overallFulfillmentPct}% Terpenuhi`
                   : "Terhitung per Satuan"}
             </p>
-            <p className="text-[11px] text-secondary-text mt-1">
+            <p className="text-xs text-secondary-text mt-1">
               {reconciliation.rows.length} kelompok item &amp; wilayah
             </p>
           </div>

@@ -338,26 +338,26 @@ export function AidTransparencyClient() {
         </div>
 
         {loadingData ? (
-          <div className="h-36 rounded-xl border border-border bg-secondary-background/50 animate-pulse" />
+          <div className="h-36 rounded-xl bg-secondary-background/50 animate-pulse" />
         ) : dataError ? (
           <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900">
             {dataError}
           </p>
         ) : !summary || summary.rows.length === 0 ? (
-          <div className="rounded-xl border border-border bg-[#faf8f2] p-6 text-center space-y-2">
+          <div className="rounded-xl bg-[#faf8f2] p-6 text-center space-y-2">
             <p className="font-display font-semibold text-base text-primary">
               Belum cukup data terverifikasi
             </p>
             <p className="text-xs text-secondary-text max-w-xl mx-auto">{NO_DATA_NOTICE_ID}</p>
             {summary && (
-              <p className="font-mono text-[11px] text-secondary-text">
+              <p className="font-mono text-xs text-secondary-text">
                 Antrean menunggu verifikasi: {summary.unverifiedNeedCount} kebutuhan,{" "}
                 {summary.unverifiedDeliveryCount} bantuan · Ditolak: {summary.rejectedCount}
               </p>
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto border border-border rounded-xl">
+          <div className="overflow-x-auto rounded-xl bg-secondary-background/25">
             <table className="w-full text-left text-xs sm:text-sm border-collapse">
               <thead>
                 <tr className="border-b border-border bg-secondary-background/50 text-secondary-text">
@@ -432,7 +432,7 @@ export function AidTransparencyClient() {
         {authLoading ? (
           <div className="h-24 rounded-xl bg-secondary-background/50 animate-pulse" />
         ) : !authenticated ? (
-          <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-xl bg-amber-50/75 p-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs sm:text-sm text-amber-950">
               Masuk terlebih dahulu untuk mencatat kebutuhan warga atau melaporkan bantuan diterima
               dengan lampiran bukti pendukung.
@@ -447,7 +447,7 @@ export function AidTransparencyClient() {
           </div>
         ) : (
           <div className="space-y-5">
-            <div className="inline-flex flex-wrap rounded-lg border border-border bg-secondary-background/60 p-1 gap-1">
+            <div className="inline-flex flex-wrap rounded-lg bg-secondary-background/60 p-1 gap-1">
               <button
                 type="button"
                 onClick={() => {

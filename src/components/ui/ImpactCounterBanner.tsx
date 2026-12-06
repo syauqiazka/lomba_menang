@@ -20,7 +20,7 @@ interface ImpactCounterBannerProps {
 }
 
 export function ImpactCounterBanner({
-  eyebrow = "Transparansi Kebencanaan & Bantuan",
+  eyebrow: _eyebrow,
   heading = "Informasi Akurat Membantu Respon Lebih Cepat",
   subtitle = "ResQMap menghubungkan telemetri resmi BMKG, BNPB, dan Kementerian PU dengan pelacakan kebutuhan warga serta bantuan terkonfirmasi diterima — 0% penggalangan dana.",
   metricValue = "514 Kab/Kota",
@@ -63,7 +63,8 @@ export function ImpactCounterBanner({
   return (
     <div
       ref={bannerRef}
-      className="relative rounded-[28px] overflow-hidden border border-sky-200/20 bg-[#081d29] text-white px-6 py-14 sm:px-12 sm:py-20 text-center shadow-2xl"
+      className="relative rounded-[28px] overflow-hidden border border-white/15 bg-[#0c1b26] text-white px-6 py-14 sm:px-12 sm:py-20 text-center shadow-2xl"
+      data-eyebrow={_eyebrow ? "1" : undefined}
     >
       <Image
         src="/images/hero-indonesia-map.jpg"
@@ -73,7 +74,7 @@ export function ImpactCounterBanner({
         className="object-cover object-center opacity-25"
       />
       <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#081d29]/90 via-[#0f3548]/80 to-[#145166]/75"
+        className="pointer-events-none absolute inset-0 bg-[#0c1b26]/84"
         aria-hidden="true"
       />
 
@@ -104,9 +105,6 @@ export function ImpactCounterBanner({
       </div>
 
       <ScrollReveal className="relative z-10 max-w-2xl mx-auto space-y-5" y={20}>
-        <p className="font-mono text-xs uppercase tracking-widest text-[#fde047]">
-          {eyebrow}
-        </p>
         <h2 className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-white leading-tight">
           {heading}
         </h2>
@@ -131,7 +129,7 @@ export function ImpactCounterBanner({
           <p className="font-display font-extrabold tabular-nums tracking-tight text-5xl sm:text-6xl lg:text-7xl text-white">
             <AnimatedCounter value={metricValue} />
           </p>
-          <p className="mt-2 font-mono text-[11px] uppercase tracking-widest text-white/75">
+          <p className="mt-2 font-mono text-xs uppercase tracking-widest text-white/80">
             {metricCaption}
           </p>
         </div>

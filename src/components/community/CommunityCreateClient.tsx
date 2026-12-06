@@ -779,9 +779,9 @@ export function CommunityCreateClient() {
         </section>
 
         {/* Sticky Privacy & Safety Compliance Sidebar */}
-        <aside className="lg:col-span-4 lg:sticky lg:top-24 rounded-3xl bg-gradient-to-b from-[#0b2738] to-[#13455c] text-white p-6 space-y-5 shadow-lg border border-sky-200/20">
+        <aside className="lg:col-span-4 lg:sticky lg:top-24 rounded-3xl bg-[#0d2231] text-white p-6 space-y-5 shadow-lg border border-white/15">
           <div className="space-y-1.5">
-            <span className="inline-block rounded-full border border-white/20 bg-white/10 px-3 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#4ade80]">
+            <span className="inline-block rounded-full border border-white/20 bg-white/10 px-3 py-0.5 font-mono text-xs text-[#4ade80]">
               Perlindungan Privasi UU PDP
             </span>
             <h3 className="font-display text-xl font-semibold text-white">

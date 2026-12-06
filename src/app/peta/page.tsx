@@ -67,9 +67,9 @@ async function MapPageContent({
 
       <Card>
         <CardContent>
-          <h3 className="font-display font-semibold text-lg text-primary mb-4">Legenda &amp; Atribusi</h3>
+          <h2 className="font-display font-semibold text-lg text-primary mb-4">Legenda &amp; Atribusi</h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
-            <div className="border border-border rounded-lg p-3 bg-background">
+            <div className="rounded-lg p-3 bg-background">
               <div className="flex items-center justify-between gap-2 mb-1.5">
                 <div className="flex items-center gap-2">
                   <span className="w-4 h-4 rounded bg-[#f8fafc] border border-[#64748b] flex-shrink-0" aria-hidden="true" />
@@ -84,7 +84,7 @@ async function MapPageContent({
               </p>
             </div>
 
-            <div className="border border-border rounded-lg p-3 bg-background">
+            <div className="rounded-lg p-3 bg-background">
               <div className="flex items-center justify-between gap-2 mb-1.5">
                 <div className="flex items-center gap-2">
                   <span className="w-4 h-4 rounded bg-status-warning-bg border border-status-warning-text flex-shrink-0" aria-hidden="true" />
@@ -99,7 +99,7 @@ async function MapPageContent({
               </p>
             </div>
 
-            <div className="border border-border rounded-lg p-3 bg-background">
+            <div className="rounded-lg p-3 bg-background">
               <div className="flex items-center justify-between gap-2 mb-1.5">
                 <div className="flex items-center gap-2">
                   <span className="w-4 h-4 rounded bg-status-danger-bg border border-status-danger-text flex-shrink-0" aria-hidden="true" />
@@ -114,7 +114,7 @@ async function MapPageContent({
               </p>
             </div>
 
-            <div className="border border-border rounded-lg p-3 bg-background">
+            <div className="rounded-lg p-3 bg-background">
               <div className="flex items-center justify-between gap-2 mb-1.5">
                 <div className="flex items-center gap-2">
                   <span className="w-4 h-4 rounded bg-[#e2e8f0] border border-status-neutral-text flex-shrink-0" aria-hidden="true" />
@@ -183,7 +183,7 @@ async function MapPageContent({
               </div>
             </div>
           </div>
-          <div className="border-t border-border pt-4 text-sm text-secondary-text">
+          <div className="border-t border-border pt-4 text-sm text-secondary-text max-w-[70ch]">
             <p className="mb-2">
               <strong>Peta Dasar (Basemap):</strong> OpenFreeMap &amp; OpenMapTiles (© kontributor OpenStreetMap), dilengkapi mode cadangan vektor lokal offline.
             </p>

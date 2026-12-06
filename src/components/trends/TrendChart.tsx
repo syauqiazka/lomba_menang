@@ -281,7 +281,7 @@ export function TrendChart({ points, rangeDays, unitLabel, hasPrevYear }: TrendC
             <p className="font-semibold text-primary">{activePoint.label} ({activePoint.date})</p>
             <p className="text-primary mt-1">
               Periode ini:{' '}
-              <strong className="text-[#ea580c] font-mono">
+              <strong className="text-[#c2410c] font-mono">
                 {activePoint.count.toLocaleString('id-ID')}
               </strong>{' '}
               {unitLabel}

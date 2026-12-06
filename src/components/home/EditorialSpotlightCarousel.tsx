@@ -142,7 +142,7 @@ export function EditorialSpotlightCarousel() {
           </h2>
         </div>
 
-        <div className="relative rounded-[28px] bg-gradient-to-br from-[#081d29] via-[#0f3548] to-[#155066] overflow-hidden border border-sky-200/20 shadow-xl p-4 sm:p-8 lg:p-10">
+        <div className="relative rounded-[28px] bg-[#0d2231] overflow-hidden shadow-xl p-4 sm:p-8 lg:p-10">
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-center">
             {/* Left Thumbnail Preview */}
             <button
@@ -183,7 +183,7 @@ export function EditorialSpotlightCarousel() {
                   handleSwipeEnd(e.clientX, e.clientY);
                 }
               }}
-              className="min-w-0 lg:col-span-8 relative min-h-[380px] sm:min-h-[410px] rounded-2xl overflow-hidden border border-white/25 touch-pan-y select-none cursor-grab active:cursor-grabbing"
+              className="min-w-0 lg:col-span-8 relative min-h-[380px] sm:min-h-[410px] rounded-2xl overflow-hidden touch-pan-y select-none cursor-grab active:cursor-grabbing"
             >
               <div ref={imageWrapRef} className="absolute inset-0">
                 <Image
@@ -195,7 +195,7 @@ export function EditorialSpotlightCarousel() {
                 />
               </div>
               <div
-                className="absolute inset-0 bg-gradient-to-t from-[#071d2a]/90 via-[#0f3548]/25 to-transparent"
+                className="absolute inset-0 bg-gradient-to-t from-[#0a141c]/90 via-[#0a141c]/25 to-transparent"
                 aria-hidden="true"
               />
 
@@ -208,7 +208,7 @@ export function EditorialSpotlightCarousel() {
                   <ArrowLeftIcon className="w-3.5 h-3.5" />
                   <span>Prev</span>
                 </button>
-                <span className="rounded-full bg-[#092230]/75 backdrop-blur-md border border-white/20 px-3 py-1 font-mono text-[11px] text-white">
+                <span className="rounded-full bg-[#0c1b26]/80 backdrop-blur-md border border-white/20 px-3 py-1 font-mono text-xs text-white">
                   {activeIndex + 1} / {total}
                 </span>
                 <button
@@ -226,7 +226,7 @@ export function EditorialSpotlightCarousel() {
                 className="absolute bottom-4 left-4 right-4 rounded-2xl bg-white/96 backdrop-blur-md p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-primary-text shadow-lg"
               >
                 <div className="space-y-1 max-w-xl">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-accent">
+                  <p className="text-xs font-medium text-accent">
                     {active.eyebrow}
                   </p>
                   <h3 className="font-display font-bold text-xl sm:text-2xl text-primary">

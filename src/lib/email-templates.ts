@@ -153,7 +153,7 @@ export function buildResqmapOtpEmail(input: BuildResqmapOtpEmailInput): Rendered
 
                 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                   <tr>
-                    <td style="background-color:#f4f1ea;border-left:3px solid #d49617;border-radius:6px;padding:12px 14px;font-size:12px;line-height:1.6;color:#4a4332;">
+                    <td style="background-color:#f4f1ea;border:1px solid #dfd3b5;border-radius:8px;padding:12px 14px;font-size:12px;line-height:1.6;color:#4a4332;">
                       <strong>Peringatan Keamanan:</strong> ${escapeHtml(spec.securityNote)}
                     </td>
                   </tr>

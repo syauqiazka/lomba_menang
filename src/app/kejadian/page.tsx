@@ -70,24 +70,24 @@ async function EventsListLoader() {
           </div>
 
           <div className="space-y-4 pt-3 border-t border-border">
-            <div className="grid grid-cols-3 gap-2 text-center text-xs">
-              <div className="rounded-lg bg-[#faf8f2] border border-border p-2">
+            <div className="grid grid-cols-3 divide-x divide-border text-center text-xs rounded-lg bg-[#faf8f2] py-2">
+              <div className="px-2">
                 <p className="font-display text-base font-bold text-primary">
                   {ev.impactedRegionsCount}
                 </p>
-                <p className="text-[11px] text-secondary-text">Kab/Kota</p>
+                <p className="text-xs text-secondary-text">Kab/Kota</p>
               </div>
-              <div className="rounded-lg bg-[#faf8f2] border border-border p-2">
+              <div className="px-2">
                 <p className="font-display text-base font-bold text-primary">
                   {ev.verifiedNeedsCount}
                 </p>
-                <p className="text-[11px] text-secondary-text">Kebutuhan Valid</p>
+                <p className="text-xs text-secondary-text">Kebutuhan Valid</p>
               </div>
-              <div className="rounded-lg bg-[#faf8f2] border border-border p-2">
+              <div className="px-2">
                 <p className="font-display text-base font-bold text-emerald-800">
                   {ev.confirmedDeliveriesCount}
                 </p>
-                <p className="text-[11px] text-secondary-text">Bantuan Diterima</p>
+                <p className="text-xs text-secondary-text">Bantuan Diterima</p>
               </div>
             </div>
 

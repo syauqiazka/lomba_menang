@@ -205,7 +205,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
             {loading ? (
               <span
                 className={`text-xs px-3 ${
-                  useDarkOverlayHeader ? "text-white/70" : "text-secondary-text"
+                  useDarkOverlayHeader ? "text-white/90" : "text-secondary-text"
                 }`}
               >
                 ...

@@ -32,7 +32,7 @@ export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail 
 
   return (
     <>
-      <section className="relative overflow-hidden bg-[#092230] text-white pt-28 pb-12 md:pt-36 md:pb-16">
+      <section className="relative overflow-hidden bg-[#0c1821] text-white pt-28 pb-12 md:pt-36 md:pb-16">
         <Image
           src={heroImage}
           alt={`Topografi wilayah ${caseStudy.region}`}
@@ -42,7 +42,7 @@ export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail 
           className="object-cover object-center opacity-50"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-r from-[#071d2a]/94 via-[#0f3548]/80 to-[#165b70]/55"
+          className="absolute inset-0 bg-[#0c1821]/82"
           aria-hidden="true"
         />
         <div className="container-main relative z-10 space-y-5">
@@ -77,7 +77,7 @@ export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail 
               <h1 id="case-heading" className="font-display font-bold text-3xl md:text-4xl lg:text-5xl text-white mb-4">
                 {caseStudy.title}
               </h1>
-              <p className="text-white/80 text-base md:text-lg max-w-3xl leading-relaxed">
+              <p className="text-white/85 text-base md:text-lg max-w-[68ch] leading-relaxed">
                 {caseStudy.description}
               </p>
             </div>
@@ -95,7 +95,7 @@ export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail 
             </div>
           </div>
 
-          <div className="mt-4 p-4 rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md text-xs sm:text-sm text-white/85 max-w-4xl">
+          <div className="mt-4 p-4 rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md text-xs sm:text-sm text-white/90 max-w-[68ch]">
             <strong className="text-white">Provenansi Data Resmi:</strong> {caseStudy.dataNotice}
           </div>
         </div>
@@ -206,7 +206,7 @@ export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail 
                       </Badge>
                     </div>
                     <h3 className="font-display font-semibold text-lg text-primary">{item.title}</h3>
-                    <p className="text-secondary-text text-sm mt-1 leading-relaxed">{item.description}</p>
+                    <p className="text-secondary-text text-sm mt-1 leading-relaxed max-w-[68ch]">{item.description}</p>
                   </div>
                 </div>
               ))}

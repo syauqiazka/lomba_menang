@@ -49,7 +49,7 @@ export function MapFilters({
 
   return (
     <div
-      className="rounded-2xl bg-white border border-border p-4 shadow-[0_1px_3px_rgba(15,53,72,0.05)]"
+      className="rounded-2xl bg-secondary-background/55 p-4"
       role="search"
       aria-label="Filter peta"
     >

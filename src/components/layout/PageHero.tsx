@@ -28,7 +28,7 @@ export function PageHero({
 }: PageHeroProps) {
   return (
     <section
-      className={`relative overflow-hidden bg-[#092230] text-white ${
+      className={`relative overflow-hidden bg-[#0c1821] text-white ${
         compact ? "pt-28 pb-10 md:pt-32 md:pb-12" : "pt-28 pb-12 md:pt-36 md:pb-16"
       }`}
     >
@@ -41,11 +41,11 @@ export function PageHero({
         className="object-cover object-center opacity-50 scale-[1.01]"
       />
       <div
-        className="absolute inset-0 bg-gradient-to-r from-[#071d2a]/92 via-[#0f3548]/78 to-[#165b70]/50"
+        className="absolute inset-0 bg-[#0c1821]/78"
         aria-hidden="true"
       />
       <div
-        className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#092230]/85 to-transparent"
+        className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0c1821]/80 to-transparent"
         aria-hidden="true"
       />
 
@@ -53,7 +53,7 @@ export function PageHero({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-3xl space-y-3">
             <div className="hero-stagger flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-white/90">
+              <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-3 py-1 font-mono text-xs uppercase tracking-wider text-white/90">
                 {eyebrow}
               </span>
               {badges}
@@ -62,7 +62,7 @@ export function PageHero({
               {title}
             </h1>
             {description && (
-              <p className="hero-stagger text-sm sm:text-base text-white/80 leading-relaxed max-w-2xl">
+              <p className="hero-stagger text-sm sm:text-base text-white/90 leading-relaxed max-w-[60ch]">
                 {description}
               </p>
             )}

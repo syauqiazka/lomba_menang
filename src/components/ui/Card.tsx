@@ -12,7 +12,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
         "bg-surface-elevated border border-border shadow-[0_1px_2px_rgba(15,53,72,0.05),0_8px_20px_-6px_rgba(15,53,72,0.06)]",
       bordered:
         "bg-surface-elevated border-2 border-border shadow-[0_2px_6px_rgba(15,53,72,0.07)]",
-      dark: "bg-gradient-to-br from-surface-dark to-primary text-white border border-sky-200/15 shadow-[0_12px_32px_rgba(9,34,48,0.22)]",
+      dark: "bg-[#0d2231] text-white border border-white/15 shadow-[0_12px_32px_rgba(9,34,48,0.22)]",
     };
 
     const paddingStyles = {

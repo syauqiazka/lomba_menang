@@ -50,7 +50,7 @@ async function CaseStudiesListFromDb() {
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover object-center"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#092230]/85 via-[#0f3548]/25 to-transparent" aria-hidden="true" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0a141c]/85 via-[#0a141c]/25 to-transparent" aria-hidden="true" />
               <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2 text-xs">
                 <Badge variant={eventTypeConfig[caseStudy.eventType].badge} size="sm">
                   {eventTypeConfig[caseStudy.eventType].label}
@@ -61,7 +61,7 @@ async function CaseStudiesListFromDb() {
               </div>
               <time
                 dateTime={caseStudy.isoDate}
-                className="absolute top-4 right-4 rounded-full bg-black/55 backdrop-blur-md px-3 py-1 text-white font-mono text-[11px]"
+                className="absolute top-4 right-4 rounded-full bg-black/55 backdrop-blur-md px-3 py-1 text-white font-mono text-xs"
               >
                 {caseStudy.dateLabel}
               </time>
@@ -76,9 +76,9 @@ async function CaseStudiesListFromDb() {
                 ))}
               </div>
 
-              <div className="grid grid-cols-3 gap-3 text-center mb-5 p-4 bg-secondary-background rounded-2xl border border-border-inner">
+              <div className="grid grid-cols-3 divide-x divide-border-inner text-center mb-5 p-4 bg-secondary-background rounded-2xl">
                 {caseStudy.quickStats.map((stat) => (
-                  <div key={stat.label}>
+                  <div key={stat.label} className="px-1">
                     <div className="font-display font-bold tabular-nums text-xl sm:text-2xl text-primary">{stat.value}</div>
                     <div className="text-secondary-text text-xs mt-1">{stat.label}</div>
                   </div>

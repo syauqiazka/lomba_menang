@@ -281,7 +281,7 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
               <p
                 className={`mt-2 font-display font-bold text-3xl ${
                   (data.summary.pctVsPrevWeek ?? 0) > 0
-                    ? 'text-[#ea580c]'
+                    ? 'text-[#c2410c]'
                     : (data.summary.pctVsPrevWeek ?? 0) < 0
                       ? 'text-[#15803d]'
                       : 'text-primary'
@@ -317,7 +317,7 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
               <p
                 className={`mt-2 font-display font-bold text-3xl ${
                   data.summary.last7dCount > data.summary.prevYear7dCount
-                    ? 'text-[#ea580c]'
+                    ? 'text-[#c2410c]'
                     : data.summary.last7dCount < data.summary.prevYear7dCount
                       ? 'text-[#15803d]'
                       : 'text-primary'
@@ -370,7 +370,7 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-lg border border-border bg-secondary-background/60 p-0.5" role="group" aria-label="Pilih rentang hari">
+            <div className="inline-flex rounded-lg bg-secondary-background/60 p-0.5" role="group" aria-label="Pilih rentang hari">
               {RANGE_OPTIONS.map((r) => {
                 const active = data.rangeDays === r;
                 return (
@@ -382,7 +382,7 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
                     aria-pressed={active}
                     className={`min-h-[34px] px-3 py-1 rounded-md text-xs font-medium transition-colors ${
                       active
-                        ? 'bg-[#ea580c] text-white'
+                        ? 'bg-[#c2410c] text-white'
                         : 'text-secondary-text hover:text-primary'
                     }`}
                   >
@@ -410,26 +410,26 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
         />
 
         <div className="grid gap-3 md:grid-cols-3 pt-1">
-          <div className="rounded-lg border border-border bg-secondary-background/40 p-3.5">
+          <div className="rounded-lg bg-secondary-background/55 p-3.5">
             <p className="text-xs text-secondary-text">Total {data.rangeDays} hari</p>
             <p className="font-display font-bold text-2xl text-primary mt-1">
               {data.summary.totalRangeCount.toLocaleString('id-ID')}
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-secondary-background/40 p-3.5">
+          <div className="rounded-lg bg-secondary-background/55 p-3.5">
             <p className="text-xs text-secondary-text">Rata-rata per hari</p>
             <p className="font-display font-bold text-2xl text-primary mt-1">
               {data.summary.avgPerDay.toLocaleString('id-ID')}
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-secondary-background/40 p-3.5">
+          <div className="rounded-lg bg-secondary-background/55 p-3.5">
             <p className="text-xs text-secondary-text">Puncak harian</p>
             <p className="mt-1 flex items-baseline gap-2">
               <span className="font-display font-bold text-2xl text-primary">
                 {(data.summary.peakDay?.count ?? 0).toLocaleString('id-ID')}
               </span>
               {data.summary.peakDay && (
-                <span className="text-xs font-medium text-[#ea580c]">
+                <span className="text-xs font-medium text-[#c2410c]">
                   {data.summary.peakDay.label}
                 </span>
               )}
@@ -473,24 +473,24 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
                 <div key={prov.code} className="space-y-1.5">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="w-6 h-6 rounded-full bg-orange-50 border border-orange-200 text-[#ea580c] text-xs font-bold inline-flex items-center justify-center flex-shrink-0">
+                      <span className="w-6 h-6 rounded-full bg-orange-50 text-[#c2410c] text-xs font-bold inline-flex items-center justify-center flex-shrink-0">
                         {idx + 1}
                       </span>
                       <Link
                         href={`/peta?prov=${encodeURIComponent(prov.code)}`}
-                        className="font-medium text-sm text-primary hover:text-[#ea580c] hover:underline truncate"
+                        className="font-medium text-sm text-primary hover:text-[#c2410c] hover:underline truncate"
                       >
                         {prov.name}
                       </Link>
                     </div>
-                    <span className="font-display font-bold text-sm text-[#ea580c] whitespace-nowrap">
+                    <span className="font-display font-bold text-sm text-[#c2410c] whitespace-nowrap">
                       +{barValue.toLocaleString('id-ID')}
                     </span>
                   </div>
 
                   <div className="h-1.5 w-full rounded-full bg-secondary-background overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#ea580c]"
+                      className="h-full rounded-full bg-[#c2410c]"
                       style={{ width: `${widthPct}%` }}
                     />
                   </div>
@@ -551,7 +551,7 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
           </div>
         </div>
 
-        <div className="overflow-x-auto max-h-[540px] overflow-y-auto border border-border rounded-lg">
+        <div className="overflow-x-auto max-h-[540px] overflow-y-auto border-t border-border pt-2">
           <table className="w-full text-left border-collapse text-sm">
             <thead className="sticky top-0 bg-secondary-background border-b border-border text-xs text-secondary-text z-10">
               <tr>
@@ -636,13 +636,13 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
                       <div className="flex items-center gap-3 min-w-[190px]">
                         <Link
                           href={`/peta?prov=${encodeURIComponent(prov.code)}`}
-                          className="font-medium text-primary hover:text-[#ea580c] hover:underline whitespace-nowrap"
+                          className="font-medium text-primary hover:text-[#c2410c] hover:underline whitespace-nowrap"
                         >
                           {prov.name} →
                         </Link>
                         <div className="hidden sm:block flex-1 h-1.5 rounded-full bg-secondary-background max-w-[90px] overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-[#ea580c]"
+                            className="h-full rounded-full bg-[#c2410c]"
                             style={{
                               width: `${prov.count7d > 0 ? Math.max(6, Math.round((prov.count7d / maxProv7d) * 100)) : 0}%`,
                             }}
@@ -688,7 +688,7 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
                             const barColor = !isLatest
                               ? 'bg-slate-300'
                               : prov.reportStatus.startsWith('WORSENING')
-                                ? 'bg-[#ea580c]'
+                                ? 'bg-[#c2410c]'
                                 : prov.reportStatus.startsWith('IMPROVING')
                                   ? 'bg-[#059669]'
                                   : 'bg-slate-400';

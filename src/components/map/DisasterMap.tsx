@@ -2193,25 +2193,25 @@ export function DisasterMap({
     <div className="space-y-4 p-3 sm:p-4 min-w-0 max-w-full">
       {/* Live Neon DB KPI Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Ringkasan cakupan peta">
-        <div className="border border-border rounded-xl p-3 bg-secondary-background/60">
+        <div className="rounded-xl p-3 bg-secondary-background/60">
           <p className="text-xs text-secondary-text">Provinsi Terpetakan</p>
           <p className="font-display font-bold text-2xl text-primary mt-0.5">
             <AnimatedCounter value={summaryCounts.provinceCount} />
           </p>
         </div>
-        <div className="border border-border rounded-xl p-3 bg-secondary-background/60">
+        <div className="rounded-xl p-3 bg-secondary-background/60">
           <p className="text-xs text-secondary-text">Kab/Kota Terpetakan</p>
           <p className="font-display font-bold text-2xl text-primary mt-0.5">
             <AnimatedCounter value={summaryCounts.regencyCount} />
           </p>
         </div>
-        <div className="border border-border rounded-xl p-3 bg-secondary-background/60">
+        <div className="rounded-xl p-3 bg-secondary-background/60">
           <p className="text-xs text-secondary-text">Laporan Status Aktif</p>
           <p className="font-display font-bold text-2xl text-primary mt-0.5">
             <AnimatedCounter value={summaryCounts.activeStatusCount} />
           </p>
         </div>
-        <div className="border border-border rounded-xl p-3 bg-secondary-background/60">
+        <div className="rounded-xl p-3 bg-secondary-background/60">
           <p className="text-xs text-secondary-text">Sumber Terdaftar</p>
           <p className="font-display font-bold text-2xl text-primary mt-0.5">
             <AnimatedCounter value={summaryCounts.sourceCount} />
@@ -2264,7 +2264,7 @@ export function DisasterMap({
                 >
                   <span>{cat.label}</span>
                   {typeof count === 'number' && (
-                    <span className={`font-mono text-[11px] ${active ? 'text-white/85' : 'text-secondary-text'}`}>
+                    <span className={`font-mono text-xs ${active ? 'text-white/85' : 'text-secondary-text'}`}>
                       {count.toLocaleString('id-ID')}
                     </span>
                   )}
@@ -2313,7 +2313,7 @@ export function DisasterMap({
           >
             <span>Opsi Lapisan &amp; Peta</span>
             {activeAdvancedOptionsCount > 0 && (
-              <span className="rounded-full bg-[#0f3548] px-1.5 py-0.5 text-[10px] font-mono text-white leading-none">
+              <span className="rounded-full bg-[#0f3548] px-1.5 py-0.5 text-xs font-mono text-white leading-none">
                 {activeAdvancedOptionsCount}
               </span>
             )}
@@ -2329,7 +2329,7 @@ export function DisasterMap({
         {showAdvancedLayers && (
           <div
             ref={advancedPanelRef}
-            className="rounded-2xl border border-border bg-white p-4 space-y-3 shadow-xs"
+            className="rounded-2xl bg-secondary-background/55 p-4 space-y-3"
           >
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-xs font-medium text-secondary-text mr-1">Zona Rawan (inaRISK BNPB):</span>
@@ -2489,7 +2489,7 @@ export function DisasterMap({
 
         {/* Row 3: Unified BMKG InaTEWS Live Stream & Source Sync Bar */}
         <div
-          className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-border bg-secondary-background/55 text-xs"
+          className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-secondary-background/60 text-xs"
           aria-label="Stream gempabumi realtime BMKG InaTEWS"
         >
           <div className="flex flex-wrap items-center gap-2 min-w-0">
@@ -2508,7 +2508,7 @@ export function DisasterMap({
                 className="text-left text-primary hover:underline truncate max-w-full sm:max-w-[600px] cursor-pointer"
                 title="Klik untuk memusatkan peta ke gempabumi terbaru"
               >
-                <span className="font-mono font-bold text-[#dc2626]">
+                <span className="font-mono font-bold text-[#b91c1c]">
                   M {formatIndonesianDecimal(latestRealtimeEq.metrics?.magnitude ?? '?')}
                 </span>{' '}
                 · {latestRealtimeEq.locationText} · {latestRealtimeEq.metrics?.depth ?? '-'} ·{' '}
@@ -2528,14 +2528,14 @@ export function DisasterMap({
           <div className="w-full sm:w-auto min-w-0 flex flex-wrap items-center gap-2">
             {incidentsData && (
               <span
-                className="hidden xl:inline text-[11px] text-secondary-text"
+                className="hidden xl:inline text-xs text-secondary-text"
                 title={`BMKG ${incidentsData.liveStatus.bmkgInatews ?? incidentsData.liveStatus.bmkg} · CAP ${incidentsData.liveStatus.bmkgNowcast} · MAGMA ${incidentsData.liveStatus.magmaVolcano} · FIRMS ${incidentsData.liveStatus.nasaFirms} · USGS ${incidentsData.liveStatus.usgs} · BNPB ${incidentsData.liveStatus.bnpbWeekly}`}
               >
                 Update {formatDateTimeWIB(incidentsData.updatedAt)}
               </span>
             )}
             {realtimeEqUpdatedAt && (
-              <span className="font-mono text-[11px] text-secondary-text">
+              <span className="font-mono text-xs text-secondary-text">
                 Sync: {formatTimeWIBWithSeconds(realtimeEqUpdatedAt)}
               </span>
             )}
@@ -2543,7 +2543,7 @@ export function DisasterMap({
               type="button"
               onClick={() => setRealtimeEqAutoPoll((prev) => !prev)}
               aria-pressed={realtimeEqAutoPoll}
-              className={`min-h-[32px] px-3 py-1 rounded-full border text-[11px] font-medium transition-colors cursor-pointer ${
+              className={`min-h-[32px] px-3 py-1 rounded-full border text-xs font-medium transition-colors cursor-pointer ${
                 realtimeEqAutoPoll
                   ? 'bg-[#0f3548] text-white border-[#0f3548]'
                   : 'bg-white border-border text-primary hover:bg-secondary-background'
@@ -2555,7 +2555,7 @@ export function DisasterMap({
               type="button"
               onClick={() => void handleUnifiedRefresh()}
               disabled={incidentsLoading || realtimeEqSyncing}
-              className="min-h-[32px] px-3.5 py-1 rounded-full border border-border bg-white text-[11px] font-medium text-primary hover:bg-secondary-background transition-colors disabled:opacity-50 cursor-pointer"
+              className="min-h-[32px] px-3.5 py-1 rounded-full border border-border bg-white text-xs font-medium text-primary hover:bg-secondary-background transition-colors disabled:opacity-50 cursor-pointer"
             >
               {incidentsLoading || realtimeEqSyncing ? 'Memperbarui…' : 'Perbarui'}
             </button>
@@ -2597,7 +2597,7 @@ export function DisasterMap({
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           {/* WebGL Map Viewport */}
-          <div className="min-w-0 w-full lg:col-span-8 relative border border-border rounded-lg overflow-hidden bg-[#d8e7f2]">
+          <div className="min-w-0 w-full lg:col-span-8 relative rounded-lg overflow-hidden bg-[#d8e7f2]">
             <div
               ref={mapContainerRef}
               className="w-full h-[380px] sm:h-[460px] lg:h-[600px]"
@@ -2685,7 +2685,7 @@ export function DisasterMap({
               </div>
             )}
 
-            <div className="pointer-events-none absolute bottom-11 right-2 sm:bottom-10 sm:right-3 z-10 bg-background/90 border border-border rounded px-2 py-1 text-[10px] sm:text-[11px] font-mono text-secondary-text max-w-[calc(100%-16px)] truncate">
+            <div className="pointer-events-none absolute bottom-11 right-2 sm:bottom-10 sm:right-3 z-10 bg-background/95 rounded px-2 py-1 text-xs font-mono text-secondary-text max-w-[calc(100%-16px)] truncate">
               {cursorCoords
                 ? `${cursorCoords.lat.toFixed(2)}°, ${cursorCoords.lng.toFixed(2)}° · Z ${cursorCoords.zoom.toFixed(1)}`
                 : `${viewport.center[1].toFixed(2)}°, ${viewport.center[0].toFixed(2)}° · Z ${viewport.zoom.toFixed(1)}`}
@@ -2694,7 +2694,7 @@ export function DisasterMap({
 
           {/* Searchable Tracker Sidebar */}
           <aside
-            className="min-w-0 w-full lg:col-span-4 border border-border rounded-lg bg-background flex flex-col h-[420px] sm:h-[460px] lg:h-[600px] overflow-hidden"
+            className="min-w-0 w-full lg:col-span-4 rounded-lg bg-secondary-background/35 flex flex-col h-[420px] sm:h-[460px] lg:h-[600px] overflow-hidden"
             aria-label="Daftar wilayah interaktif"
           >
             <div className="p-3 border-b border-border space-y-2">

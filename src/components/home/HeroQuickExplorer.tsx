@@ -2,6 +2,7 @@
 
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowRightIcon } from "@/components/ui/DirectionIcon";
 
 const PROVINCES = [
   { code: "", label: "Seluruh Indonesia (38 Prov)" },
@@ -56,11 +57,11 @@ export function HeroQuickExplorer() {
       aria-label="Navigasi cepat data bencana nasional"
       className="w-full rounded-2xl bg-white/96 backdrop-blur-xl text-primary-text border border-white/80 shadow-[0_20px_50px_rgba(0,0,0,0.3)] p-2.5 sm:p-3"
     >
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12 items-center">
-        <div className="min-w-0 lg:col-span-4 px-3 py-1.5 rounded-xl bg-[#f3f7f9] border border-[#d5e2ea]">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-12 lg:gap-0 lg:divide-x lg:divide-border items-center">
+        <div className="min-w-0 lg:col-span-4 px-3 py-1.5">
           <label
             htmlFor="hero-prov"
-            className="block font-mono text-[10px] uppercase tracking-wider text-[#16697a]"
+            className="block font-mono text-xs uppercase tracking-wider text-primary"
           >
             Wilayah / Provinsi
           </label>
@@ -78,10 +79,10 @@ export function HeroQuickExplorer() {
           </select>
         </div>
 
-        <div className="lg:col-span-3 px-3 py-1.5 rounded-xl bg-[#f3f7f9] border border-[#d5e2ea]">
+        <div className="lg:col-span-3 px-3 py-1.5">
           <label
             htmlFor="hero-status"
-            className="block font-mono text-[10px] uppercase tracking-wider text-[#16697a]"
+            className="block font-mono text-xs uppercase tracking-wider text-primary"
           >
             Status Akses
           </label>
@@ -99,10 +100,10 @@ export function HeroQuickExplorer() {
           </select>
         </div>
 
-        <div className="lg:col-span-3 px-3 py-1.5 rounded-xl bg-[#f3f7f9] border border-[#d5e2ea]">
+        <div className="lg:col-span-3 px-3 py-1.5">
           <label
             htmlFor="hero-dest"
-            className="block font-mono text-[10px] uppercase tracking-wider text-[#16697a]"
+            className="block font-mono text-xs uppercase tracking-wider text-primary"
           >
             Modul Tujuan
           </label>
@@ -120,12 +121,13 @@ export function HeroQuickExplorer() {
           </select>
         </div>
 
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-2 lg:pl-3">
           <button
             type="submit"
-            className="w-full min-h-[48px] rounded-xl bg-[#0f3548] px-4 py-2.5 text-xs sm:text-sm font-medium text-white hover:bg-[#16697a] transition-colors cursor-pointer"
+            className="w-full min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0f3548] px-4 py-2.5 text-xs sm:text-sm font-medium text-white hover:bg-[#16697a] transition-colors cursor-pointer"
           >
-            Jelajahi Data →
+            <span>Jelajahi Data</span>
+            <ArrowRightIcon className="h-4 w-4" />
           </button>
         </div>
       </div>

@@ -47,42 +47,35 @@ function FaqPanel({ id, btnId, answer }: { id: string; btnId: string; answer: st
       id={id}
       role="region"
       aria-labelledby={btnId}
-      className="px-5 pb-5 pt-1 text-xs sm:text-sm text-secondary-text leading-relaxed border-t border-border-inner"
+      className="px-5 pb-5 pt-2 text-xs sm:text-sm text-secondary-text leading-relaxed border-t border-border-inner"
     >
-      {answer}
+      <p className="max-w-[65ch]">{answer}</p>
     </div>
   );
 }
 
-export function FaqAccordion({ eyebrow, heading, subtitle, items }: FaqAccordionProps) {
+export function FaqAccordion({ eyebrow: _eyebrow, heading, subtitle, items }: FaqAccordionProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
     <section
-      className="rounded-3xl border border-[#cfdde6] bg-[#eaf2f7] p-6 sm:p-10 space-y-6"
+      className="space-y-6 py-2"
       aria-label={heading}
+      data-has-eyebrow={_eyebrow ? "1" : undefined}
     >
       <div className="text-center max-w-2xl mx-auto space-y-2">
-        {eyebrow && (
-          <p className="font-mono text-xs uppercase tracking-widest text-accent">
-            {eyebrow}
-          </p>
-        )}
         <h2 className="font-display font-semibold text-2xl sm:text-3xl text-primary">{heading}</h2>
         {subtitle && <p className="text-sm text-secondary-text">{subtitle}</p>}
       </div>
 
-      <ScrollReveal className="max-w-3xl mx-auto space-y-3" y={16}>
+      <ScrollReveal className="max-w-3xl mx-auto rounded-2xl border border-border bg-white divide-y divide-border overflow-hidden shadow-[0_1px_2px_rgba(15,53,72,0.04)]" y={16}>
         {items.map((item, idx) => {
           const isOpen = openIndex === idx;
           const panelId = `faq-panel-${idx}`;
           const btnId = `faq-btn-${idx}`;
 
           return (
-            <div
-              key={item.question}
-              className="rounded-2xl border border-border bg-white overflow-hidden shadow-[0_1px_2px_rgba(15,53,72,0.04)]"
-            >
+            <div key={item.question}>
               <button
                 id={btnId}
                 type="button"

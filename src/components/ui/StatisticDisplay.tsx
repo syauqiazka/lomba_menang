@@ -64,20 +64,20 @@ export function StatisticDisplay({ data, variant = "default", className = "", ..
   if (variant === "featured") {
     return (
       <article
-        className={`card p-6 md:p-8 text-left flex flex-col justify-between h-full border-t-2 border-t-[#1c4c5c] hover:border-primary/25 transition-colors ${className}`}
+        className={`card p-6 md:p-8 text-left flex flex-col justify-between h-full hover:border-primary/25 transition-colors ${className}`}
         {...props}
       >
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-widest text-secondary-text mb-3">
+          <p className="font-mono text-xs uppercase tracking-wider text-secondary-text mb-0">
             Data per {formatDate(asOfDate)}
           </p>
-          <div className="mb-3 flex items-baseline gap-2 flex-wrap">
+          <h3 className="font-display font-semibold text-base text-primary mt-4 mb-1.5">{label}</h3>
+          <div className="mb-2 flex items-baseline gap-2 flex-wrap">
             <span className="font-display font-bold tabular-nums tracking-tight text-4xl md:text-5xl text-primary">
               <AnimatedCounter value={formattedValue} />
             </span>
             {unit && <span className="text-secondary-text text-sm font-medium">{unit}</span>}
           </div>
-          <h3 className="font-display font-semibold text-lg text-primary mb-2">{label}</h3>
         </div>
         <div className="pt-4 mt-4 border-t border-border-inner">
           <DataSourceIndicator source={source} />

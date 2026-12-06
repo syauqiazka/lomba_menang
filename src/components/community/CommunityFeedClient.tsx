@@ -207,11 +207,11 @@ export function CommunityFeedClient() {
               <span className="font-mono uppercase tracking-wider text-secondary-text">
                 Contoh Format Kartu Terverifikasi (Ilustrasi — Bukan Data Aktif)
               </span>
-              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-900">
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-900">
                 Pra-Moderasi + Redaksi UU PDP
               </span>
             </div>
-            <div className="rounded-xl border border-border bg-white p-4 space-y-2 text-xs">
+            <div className="rounded-xl bg-white p-4 space-y-2 text-xs">
               <div className="flex flex-wrap gap-1.5">
                 <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-indigo-900">
                   Laporan Komunitas (Non-Resmi)
@@ -300,7 +300,7 @@ export function CommunityFeedClient() {
                 </div>
 
                 <div className="flex items-center justify-between pt-2">
-                  <span className="text-[11px] font-mono text-secondary-text">
+                  <span className="text-xs font-mono text-secondary-text">
                     Diperbarui: {new Date(rep.updatedAt).toLocaleDateString("id-ID")}
                   </span>
                   <Link

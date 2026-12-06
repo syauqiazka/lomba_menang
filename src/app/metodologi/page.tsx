@@ -186,7 +186,7 @@ export default function MethodologyPage() {
             <h2 id="streams-heading" className="font-display font-semibold text-2xl text-primary mb-4">
               Aliran Data Multi-Sumber (Realtime &amp; Terverifikasi)
             </h2>
-            <p className="text-secondary-text mb-6 text-sm leading-relaxed">
+            <p className="text-secondary-text mb-6 text-sm leading-relaxed max-w-[68ch]">
               Peta Nasional dan Analisis Tren memadukan telemetri sensor resmi secara langsung (dengan cadangan
               snapshot lokal bila server eksternal sedang tidak terjangkau) serta basis data dampak terkurasi.
             </p>
@@ -207,7 +207,7 @@ export default function MethodologyPage() {
             <h2 id="sources-heading" className="font-display font-semibold text-2xl text-primary mb-4">
               Kategori Sumber Data
             </h2>
-            <p className="text-secondary-text mb-6">
+            <p className="text-secondary-text mb-6 max-w-[68ch]">
               Setiap sumber diklasifikasikan untuk membantu pengguna menilai tingkat otoritas dan karakter informasi.
             </p>
             <div className="space-y-4">
@@ -255,8 +255,8 @@ export default function MethodologyPage() {
                         <h3 className="font-semibold text-primary">
                           {item.label} ({item.category})
                         </h3>
-                        <p className="text-secondary-text text-sm mt-1 leading-relaxed">{item.description}</p>
-                        <p className="text-secondary-text text-xs mt-2">
+                        <p className="text-secondary-text text-sm mt-1 leading-relaxed max-w-[68ch]">{item.description}</p>
+                        <p className="text-secondary-text text-xs mt-2 max-w-[68ch]">
                           <strong>Contoh:</strong> {item.examples}
                         </p>
                       </div>
@@ -276,11 +276,11 @@ export default function MethodologyPage() {
               <Card>
                 <CardContent>
                   <h3 className="font-display font-semibold text-lg text-primary mb-2">1. Identifikasi Sumber Primer</h3>
-                  <p className="text-secondary-text text-sm mb-3 leading-relaxed">
+                  <p className="text-secondary-text text-sm mb-3 leading-relaxed max-w-[68ch]">
                     Memetakan kanal resmi (BNPB, BPBD provinsi/kabupaten, BMKG, PVMBG, Kementerian PU, BIG) dan
                     feed pemantauan terbuka yang memiliki mandat pencatatan resmi.
                   </p>
-                  <ul className="list-disc list-inside text-secondary-text text-sm space-y-1">
+                  <ul className="list-disc list-inside text-secondary-text text-sm space-y-1 max-w-[68ch]">
                     <li>Integrasi langsung endpoint JSON, XML, CAP 1.2, CSV satelit, dan layanan REST ArcGIS resmi.</li>
                     <li>Penyimpanan snapshot berkala sebagai cadangan saat layanan eksternal mengalami gangguan.</li>
                   </ul>
@@ -290,10 +290,10 @@ export default function MethodologyPage() {
               <Card>
                 <CardContent>
                   <h3 className="font-display font-semibold text-lg text-primary mb-2">2. Ekstraksi &amp; Normalisasi</h3>
-                  <p className="text-secondary-text text-sm mb-3 leading-relaxed">
+                  <p className="text-secondary-text text-sm mb-3 leading-relaxed max-w-[68ch]">
                     Data dari berbagai instansi dinormalisasi ke skema standar agar dapat dibandingkan antar wilayah dan periode.
                   </p>
-                  <ul className="list-disc list-inside text-secondary-text text-sm space-y-1">
+                  <ul className="list-disc list-inside text-secondary-text text-sm space-y-1 max-w-[68ch]">
                     <li>Kode wilayah administratif dinormalisasi ke standar 4-digit BIG/Kemendagri (misalnya <code className="font-mono text-xs">5307</code> atau <code className="font-mono text-xs">53.07</code> untuk Kabupaten Sikka).</li>
                     <li>Tanggal publikasi sumber, tanggal akses, dan tanggal pengamatan (<em>as-of date</em>) dicatat terpisah.</li>
                     <li>Deduplikasi kejadian seismik dilakukan antara BMKG InaTEWS, USGS, dan GDACS agar tidak terjadi penghitungan ganda.</li>
@@ -304,10 +304,10 @@ export default function MethodologyPage() {
               <Card>
                 <CardContent>
                   <h3 className="font-display font-semibold text-lg text-primary mb-2">3. Penetapan Status Wilayah</h3>
-                  <p className="text-secondary-text text-sm mb-3 leading-relaxed">
+                  <p className="text-secondary-text text-sm mb-3 leading-relaxed max-w-[68ch]">
                     Status wilayah pada peta dan studi kasus ditentukan oleh aturan berbasis bukti:
                   </p>
-                  <ul className="list-disc list-inside text-secondary-text text-sm space-y-1">
+                  <ul className="list-disc list-inside text-secondary-text text-sm space-y-1 max-w-[68ch]">
                     <li><strong>Akses terisolir:</strong> Terdapat bukti resmi jalan atau jembatan putus akses (SITABA Kementerian PU / PERB BNPB / Pusdalops).</li>
                     <li><strong>Dilaporkan belum menerima bantuan:</strong> Terdapat gap usulan vs realisasi hunian/bantuan (huntap/huntara/DTH) atau kebutuhan pengungsi aktif pada laporan resmi/terverifikasi.</li>
                     <li><strong>Belum terverifikasi:</strong> Laporan awal dampak tercatat namun verifikasi lapangan atau pencatatan rincian masih berjalan.</li>
@@ -318,7 +318,7 @@ export default function MethodologyPage() {
               <Card>
                 <CardContent>
                   <h3 className="font-display font-semibold text-lg text-primary mb-2">4. Jejak Audit &amp; Pembaruan</h3>
-                  <p className="text-secondary-text text-sm leading-relaxed">
+                  <p className="text-secondary-text text-sm leading-relaxed max-w-[68ch]">
                     Setiap batch impor memiliki pengenal <code className="font-mono text-xs">importBatchId</code> di halaman{" "}
                     <a href="/sumber" className="underline text-primary hover:text-black">Sumber Data</a> untuk
                     memudahkan pelacakan asal data dan pembaruan berkala.
@@ -368,7 +368,7 @@ export default function MethodologyPage() {
             <h2 id="ai-security-heading" className="font-display font-semibold text-2xl text-primary mb-4">
               Arsitektur Asisten AI (Google ADK + MCP) &amp; Keamanan Shift-Left
             </h2>
-            <p className="text-secondary-text mb-6 text-sm leading-relaxed">
+            <p className="text-secondary-text mb-6 text-sm leading-relaxed max-w-[68ch]">
               Selain visualisasi peta dan grafik tren, platform menyediakan asisten tanya jawab berbasis
               Google Agent Development Kit (ADK) dengan prinsip <em>read-only</em> dan keamanan berlapis.
             </p>
@@ -423,7 +423,7 @@ export default function MethodologyPage() {
                       <svg className="w-5 h-5 text-status-warning-text flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                       </svg>
-                      <p className="text-secondary-text text-sm leading-relaxed">{limitation}</p>
+                      <p className="text-secondary-text text-sm leading-relaxed max-w-[68ch]">{limitation}</p>
                     </div>
                   </CardContent>
                 </Card>

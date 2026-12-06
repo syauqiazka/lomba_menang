@@ -8,7 +8,7 @@ export function Footer() {
   const currentYear = 2026;
 
   return (
-    <footer className="bg-gradient-to-b from-[#0a2332] to-[#071924] text-white border-t border-sky-200/15 mt-auto overflow-hidden" role="contentinfo">
+    <footer className="bg-[#0c202e] text-white border-t border-white/15 mt-auto overflow-hidden" role="contentinfo">
       <div className="container-main pt-12 md:pt-16 pb-8">
         <ScrollReveal className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12" y={18} staggerSelector=".footer-col">
           {/* Brand Column */}
@@ -25,7 +25,7 @@ export function Footer() {
               </span>
               <span>ResQMap</span>
             </Link>
-            <p className="text-sky-100/75 text-xs md:text-sm leading-relaxed max-w-sm">
+            <p className="text-[#c7d6e0] text-xs md:text-sm leading-relaxed max-w-sm">
               Platform transparansi informasi kebencanaan Indonesia: memetakan lokasi kejadian,
               dampak wilayah, kebutuhan warga, dan bantuan terkonfirmasi diterima secara terbuka —
               tanpa penggalangan dana maupun donasi.
@@ -37,7 +37,7 @@ export function Footer() {
             <h4 className="font-mono text-xs uppercase tracking-widest text-[#f5b731] mb-4">
               Fitur Utama
             </h4>
-            <ul className="space-y-2.5 text-sm text-sky-100/75">
+            <ul className="space-y-2.5 text-sm text-[#c7d6e0]">
               <li><Link href="/" className="hover:text-white transition-colors">Beranda</Link></li>
               <li><Link href="/peta" className="hover:text-white transition-colors">Peta Kebencanaan</Link></li>
               <li><Link href="/kejadian" className="hover:text-white transition-colors">Daftar Kejadian &amp; Dampak</Link></li>
@@ -51,7 +51,7 @@ export function Footer() {
             <h4 className="font-mono text-xs uppercase tracking-widest text-[#f5b731] mb-4">
               Komunitas &amp; Verifikasi
             </h4>
-            <ul className="space-y-2.5 text-sm text-sky-100/75">
+            <ul className="space-y-2.5 text-sm text-[#c7d6e0]">
               <li><Link href="/community" className="hover:text-white transition-colors">Laporan Masyarakat</Link></li>
               <li><Link href="/community/guidelines" className="hover:text-white transition-colors">Pedoman Verifikasi</Link></li>
               <li><Link href="/asisten" className="hover:text-white transition-colors">Asisten Analis AI</Link></li>
@@ -65,7 +65,7 @@ export function Footer() {
             <h4 className="font-mono text-xs uppercase tracking-widest text-[#f5b731] mb-4">
               Transparansi
             </h4>
-            <ul className="space-y-2.5 text-sm text-sky-100/75">
+            <ul className="space-y-2.5 text-sm text-[#c7d6e0]">
               <li><Link href="/metodologi" className="hover:text-white transition-colors">Metodologi</Link></li>
               <li><Link href="/sumber" className="hover:text-white transition-colors">Sumber Data Resmi</Link></li>
               <li><Link href="/akun" className="hover:text-white transition-colors">Dasbor Akun</Link></li>
@@ -75,26 +75,19 @@ export function Footer() {
         </ScrollReveal>
 
         {/* 3-Pill Trust Verification Bar */}
-        <div className="mt-10 pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-3 text-xs text-white/85">
-          <span className="inline-flex items-center rounded-full border border-white/15 bg-white/8 px-4 py-1.5 font-mono text-[11px]">
+        <div className="mt-10 pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-3 text-xs text-white/90">
+          <span className="inline-flex items-center rounded-full border border-white/15 bg-white/8 px-4 py-1.5 font-mono text-xs">
             0% Penggalangan Dana &amp; Pembayaran
           </span>
-          <span className="inline-flex items-center rounded-full border border-white/15 bg-white/8 px-4 py-1.5 font-mono text-[11px]">
+          <span className="inline-flex items-center rounded-full border border-white/15 bg-white/8 px-4 py-1.5 font-mono text-xs">
             Data Resmi BMKG · BNPB · PVMBG
           </span>
-          <span className="inline-flex items-center rounded-full border border-white/15 bg-white/8 px-4 py-1.5 font-mono text-[11px]">
+          <span className="inline-flex items-center rounded-full border border-white/15 bg-white/8 px-4 py-1.5 font-mono text-xs">
             Perlindungan Privasi UU PDP 27/2022
           </span>
         </div>
 
-        {/* Monumental Edge-to-Edge Architectural Wordmark */}
-        <div className="mt-8 mb-6 overflow-hidden" aria-hidden="true">
-          <p className="text-[clamp(2.25rem,8.5vw,7.5rem)] font-display font-extrabold tracking-[-0.04em] leading-none text-sky-200/[0.08] select-none text-center uppercase whitespace-nowrap">
-            RESQMAP
-          </p>
-        </div>
-
-        <div className="pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/55">
+        <div className="mt-8 pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#c3d3de]">
           <p>© {currentYear} ResQMap — Transparency of Disaster Needs and Confirmed Assistance.</p>
           <div className="flex items-center gap-4">
             <Link href="/metodologi" className="hover:text-white transition-colors">
