@@ -82,7 +82,7 @@ async function LiveSituationBrief() {
               </p>
               <p className="text-xs text-secondary-text">
                 Kedalaman {latestEq.metrics?.depth ?? "-"}
-                {latestEq.metrics?.eventStatus ? ` · ${latestEq.metrics.eventStatus}` : ""}
+                {latestEq.metrics?.eventStatus ? ` — ${latestEq.metrics.eventStatus}` : ""}
               </p>
             </div>
           ) : (
@@ -149,6 +149,83 @@ function HeroBriefSkeleton() {
       className="h-[410px] rounded-3xl border border-border bg-secondary-background/60 animate-pulse"
       role="status"
       aria-label="Memuat ringkasan situasi terkini"
+    />
+  );
+}
+
+async function HeroLiveTelemetry() {
+  const { latestEq, isInatewsLive, updatedAt, summaryCounts } = await getCachedLiveSituation();
+  const refTimeMs = updatedAt ? new Date(updatedAt).getTime() : undefined;
+
+  return (
+    <aside
+      aria-label="Telemetri resmi dan status akses terkini"
+      className="hidden xl:flex flex-col w-80 rounded-2xl bg-[#071822]/80 backdrop-blur-xl border border-white/15 text-white p-4 shadow-[0_24px_60px_rgba(0,0,0,0.42)] flex-shrink-0"
+    >
+      <div className="border-b border-white/10 pb-2.5 flex items-center justify-between gap-2">
+        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#f5b731]">
+          TELEMETRI BMKG / BNPB
+        </span>
+        <span className="font-mono text-[11px] text-white/75">
+          {isInatewsLive ? "InaTEWS Live" : "Snapshot Resmi"}
+        </span>
+      </div>
+
+      <div className="py-3 space-y-1">
+        {latestEq ? (
+          <>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-display font-bold tabular-nums text-2xl text-white">
+                M {formatIndonesianDecimal(latestEq.metrics?.magnitude ?? "?")}
+              </span>
+              <span className="font-mono text-[11px] text-white/70">
+                {latestEq.metrics?.depth ?? "-"} | {formatTimeWIBWithSeconds(latestEq.occurredAt)}
+              </span>
+            </div>
+            <p className="text-xs text-white/90 leading-snug line-clamp-2">
+              {latestEq.locationText}
+            </p>
+            <p className="font-mono text-[11px] text-white/60">
+              {formatRelativeTimeId(latestEq.occurredAt, refTimeMs)}
+            </p>
+          </>
+        ) : (
+          <p className="text-xs text-white/80 leading-relaxed">
+            Pantauan seismik BMKG InaTEWS aktif di Peta Nasional.
+          </p>
+        )}
+      </div>
+
+      <div className="pt-3 border-t border-white/10 grid grid-cols-2 gap-2.5">
+        <Link
+          href="/peta?status=AKSES_TERISOLIR"
+          className="rounded-xl bg-white/8 hover:bg-white/14 border border-white/10 px-3 py-2 transition-colors"
+        >
+          <p className="font-display font-bold tabular-nums text-lg text-[#fca5a5] leading-tight">
+            {summaryCounts.statusCounts.aksesTerisolir}
+          </p>
+          <p className="text-[11px] text-white/80 mt-0.5">Akses Terisolir</p>
+        </Link>
+        <Link
+          href="/peta?status=DILAPORKAN_BELUM_MENERIMA_BANTUAN"
+          className="rounded-xl bg-white/8 hover:bg-white/14 border border-white/10 px-3 py-2 transition-colors"
+        >
+          <p className="font-display font-bold tabular-nums text-lg text-[#fcd34d] leading-tight">
+            {summaryCounts.statusCounts.belumMenerimaBantuan}
+          </p>
+          <p className="text-[11px] text-white/80 mt-0.5">Belum Terima Bantuan</p>
+        </Link>
+      </div>
+    </aside>
+  );
+}
+
+function HeroLiveTelemetrySkeleton() {
+  return (
+    <div
+      className="hidden xl:flex w-80 h-[206px] rounded-2xl bg-[#071822]/60 border border-white/10 animate-pulse flex-shrink-0"
+      role="status"
+      aria-label="Memuat telemetri resmi terkini"
     />
   );
 }
@@ -439,34 +516,10 @@ export default function HomePage() {
               </p>
             </ScrollReveal>
 
-            {/* Floating Editorial Highlight Card */}
-            <Link
-              href="/kasus"
-              className="hidden xl:flex flex-col w-64 rounded-2xl bg-white/95 backdrop-blur-md text-primary-text p-2.5 border border-white shadow-[0_20px_50px_rgba(0,0,0,0.3)] hover:scale-[1.02] transition-transform flex-shrink-0"
-            >
-              <div className="relative h-32 w-full rounded-xl overflow-hidden">
-                <Image
-                  src="/images/case-ntt-volcano.jpg"
-                  alt="Sorotan Studi Kasus 2026 Aceh dan Flores NTT"
-                  fill
-                  sizes="256px"
-                  className="object-cover"
-                />
-              </div>
-              <div className="pt-3 px-1 pb-1 flex items-center justify-between gap-2">
-                <div>
-                  <p className="font-mono text-xs text-secondary-text">
-                    Sorotan 2026
-                  </p>
-                  <p className="font-display font-semibold text-sm text-primary leading-tight mt-0.5">
-                    Aceh &amp; Flores NTT
-                  </p>
-                </div>
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#0f3548] text-white flex-shrink-0">
-                  <ArrowUpRightIcon className="w-4 h-4" />
-                </span>
-              </div>
-            </Link>
+            {/* Live Telemetry & Field Access Panel */}
+            <Suspense fallback={<HeroLiveTelemetrySkeleton />}>
+              <HeroLiveTelemetry />
+            </Suspense>
           </div>
 
           <div className="space-y-4">
@@ -486,7 +539,7 @@ export default function HomePage() {
                 </div>
                 <div>
                   <p className="font-display font-semibold text-lg sm:text-xl text-white leading-tight">
-                    38 Provinsi · 514 Kab/Kota
+                    38 Provinsi, 514 Kab/Kota
                   </p>
                   <p className="text-xs text-white/80">Telemetri Resmi &amp; Terverifikasi</p>
                 </div>
@@ -587,7 +640,7 @@ export default function HomePage() {
               <div className="relative z-10 h-full p-6 flex flex-col justify-between">
                 <div>
                   <span className="font-mono text-xs uppercase tracking-wider text-white/85">
-                    01 · Geospasial
+                    01 / Geospasial
                   </span>
                   <h3 className="font-display font-semibold text-xl text-white mt-1">
                     Peta Nasional Live
@@ -619,7 +672,7 @@ export default function HomePage() {
               <div className="relative z-10 h-full p-6 flex flex-col justify-between">
                 <div>
                   <span className="font-mono text-xs uppercase tracking-wider text-white/85">
-                    02 · Analitik
+                    02 / Analitik
                   </span>
                   <h3 className="font-display font-semibold text-xl text-white mt-1">
                     Tren &amp; Rapor 38 Provinsi
@@ -651,7 +704,7 @@ export default function HomePage() {
               <div className="relative z-10 h-full p-6 flex flex-col justify-between">
                 <div>
                   <span className="font-mono text-xs uppercase tracking-wider text-white/85">
-                    03 · Google ADK + MCP
+                    03 / Google ADK + MCP
                   </span>
                   <h3 className="font-display font-semibold text-xl text-white mt-1">
                     Asisten Analis Bencana AI
@@ -689,7 +742,7 @@ export default function HomePage() {
               <div className="relative z-10 h-full p-6 flex flex-col justify-between">
                 <div>
                   <span className="font-mono text-xs uppercase tracking-wider text-white/85">
-                    04 · Human-in-the-Loop
+                    04 / Human-in-the-Loop
                   </span>
                   <h3 className="font-display font-semibold text-xl text-white mt-1">
                     Komunitas Terverifikasi
@@ -721,7 +774,7 @@ export default function HomePage() {
               <div className="relative z-10 h-full p-6 flex flex-col justify-between">
                 <div className="space-y-1.5">
                   <span className="font-mono text-xs uppercase tracking-wider text-[#fde047]">
-                    05 · Rekonsiliasi Bukti
+                    05 / Rekonsiliasi Bukti
                   </span>
                   <h3 className="font-display font-semibold text-2xl text-white leading-snug">
                     Kebutuhan &amp; Bantuan Terkonfirmasi
@@ -753,7 +806,7 @@ export default function HomePage() {
               <div className="relative z-10 h-full p-6 flex flex-col justify-between">
                 <div className="space-y-1.5">
                   <span className="font-mono text-xs uppercase tracking-wider text-[#fde047]">
-                    06 · Metodologi &amp; Tata Kelola
+                    06 / Metodologi &amp; Tata Kelola
                   </span>
                   <h3 className="font-display font-semibold text-xl text-white">
                     Standar Data &amp; Saluran Darurat Resmi
@@ -906,7 +959,7 @@ export default function HomePage() {
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0a141c]/70 via-transparent to-transparent" aria-hidden="true" />
                 <div className="absolute bottom-5 left-6 right-6 flex flex-wrap items-center justify-between gap-2 text-white">
                   <span className="font-mono text-xs uppercase tracking-widest text-white/90">
-                    0% Non-Komersial · Audit Sumber Terbuka
+                    0% Non-Komersial — Audit Sumber Terbuka
                   </span>
                   <span className="rounded-full bg-black/45 backdrop-blur-md px-3 py-1 text-xs">
                     BIG / BPS 514 Kode Wilayah
@@ -990,7 +1043,7 @@ export default function HomePage() {
                     <span className="rounded-full bg-emerald-500/15 border border-emerald-400/35 px-3 py-0.5 text-xs font-mono text-emerald-300">
                       Google ADK + 2 Zero-Trust MCP
                     </span>
-                    <span className="font-mono text-xs text-[#c7d6e0]">Read-Only · HMAC-SHA256</span>
+                    <span className="font-mono text-xs text-[#c7d6e0]">Read-Only / HMAC-SHA256</span>
                   </div>
                   <h3 className="font-display font-semibold text-2xl text-white">
                     Asisten Analis Bencana AI

@@ -80,20 +80,26 @@ export function Footer() {
             0% Penggalangan Dana &amp; Pembayaran
           </span>
           <span className="inline-flex items-center rounded-full border border-white/15 bg-white/8 px-4 py-1.5 font-mono text-xs">
-            Data Resmi BMKG · BNPB · PVMBG
+            Data Resmi BMKG, BNPB &amp; PVMBG
           </span>
           <span className="inline-flex items-center rounded-full border border-white/15 bg-white/8 px-4 py-1.5 font-mono text-xs">
             Perlindungan Privasi UU PDP 27/2022
           </span>
         </div>
 
-        <div className="mt-8 pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#c3d3de]">
+        {/* Monumental Edge-to-Edge Architectural Wordmark */}
+        <div className="mt-8 mb-6 overflow-hidden" aria-hidden="true">
+          <p className="text-[clamp(2.75rem,10vw,8rem)] font-display font-extrabold tracking-[-0.04em] leading-none text-sky-200/[0.11] select-none text-center whitespace-nowrap">
+            ResQMap
+          </p>
+        </div>
+
+        <div className="pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#c3d3de]">
           <p>© {currentYear} ResQMap — Transparency of Disaster Needs and Confirmed Assistance.</p>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-5">
             <Link href="/metodologi" className="hover:text-white transition-colors">
               Standar Metodologi
             </Link>
-            <span>·</span>
             <Link href="/sumber" className="hover:text-white transition-colors">
               Registri Sumber
             </Link>

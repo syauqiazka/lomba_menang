@@ -24,7 +24,7 @@ export function ImpactCounterBanner({
   heading = "Informasi Akurat Membantu Respon Lebih Cepat",
   subtitle = "ResQMap menghubungkan telemetri resmi BMKG, BNPB, dan Kementerian PU dengan pelacakan kebutuhan warga serta bantuan terkonfirmasi diterima — 0% penggalangan dana.",
   metricValue = "514 Kab/Kota",
-  metricCaption = "38 Provinsi Terpetakan · Audit Bukti Publik · 0% Donasi",
+  metricCaption = "38 Provinsi Terpetakan — Audit Bukti Publik — 0% Donasi",
   primaryHref = "/kebutuhan",
   primaryLabel = "Kebutuhan & Bantuan →",
   secondaryHref = "/kejadian",

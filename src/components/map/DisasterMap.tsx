@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { useSearchParams } from 'next/navigation';
 import gsap from 'gsap';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -152,6 +153,22 @@ function setProvinceLayersFilter(
   }
 }
 
+const VALID_PUBLIC_STATUSES: PublicStatus[] = [
+  'DILAPORKAN_BELUM_MENERIMA_BANTUAN',
+  'AKSES_TERISOLIR',
+  'BELUM_TERVERIFIKASI',
+];
+
+function resolveProvinceCodeParam(raw: string, regions: RegionMapDTO[]): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  const byCode = regions.find((r) => r.code === trimmed);
+  if (byCode) return byCode.code;
+  const lower = trimmed.toLowerCase();
+  const byName = regions.find((r) => r.name.toLowerCase() === lower);
+  return byName?.code ?? '';
+}
+
 export function DisasterMap({
   initialRegions,
   initialRegencies,
@@ -170,38 +187,33 @@ export function DisasterMap({
   const [loadedRegencies, setLoadedRegencies] = useState<RegionMapDTO[]>(initialRegencies);
   const [basemapMode, setBasemapMode] = useState<BasemapMode>('liberty');
   const [mapLoaded, setMapLoaded] = useState(false);
-  const [initialUrlFilters] = useState<{ status: PublicStatus | ''; provinceCode: string }>(() => {
-    if (initialFilters?.status || initialFilters?.provinceCode) {
-      return {
-        status: initialFilters.status ?? '',
-        provinceCode: initialFilters.provinceCode ?? '',
-      };
-    }
-    if (typeof window === 'undefined') {
-      return { status: '', provinceCode: '' };
-    }
-    const qs = new URLSearchParams(window.location.search);
-    const rawStatus = qs.get('status') ?? '';
-    const validStatuses: PublicStatus[] = [
-      'DILAPORKAN_BELUM_MENERIMA_BANTUAN',
-      'AKSES_TERISOLIR',
-      'BELUM_TERVERIFIKASI',
-    ];
-    const status = validStatuses.includes(rawStatus as PublicStatus)
+  const searchParams = useSearchParams();
+  const currentSearchKey = searchParams.toString();
+
+  const urlFilters = useMemo<{ status: PublicStatus | ''; provinceCode: string }>(() => {
+    const rawStatus = searchParams.get('status') ?? initialFilters?.status ?? '';
+    const status = VALID_PUBLIC_STATUSES.includes(rawStatus as PublicStatus)
       ? (rawStatus as PublicStatus)
       : '';
-    const provinceCode = qs.get('prov') || qs.get('province') || '';
+    const rawProv =
+      searchParams.get('prov') ??
+      searchParams.get('province') ??
+      initialFilters?.provinceCode ??
+      '';
+    const provinceCode = resolveProvinceCodeParam(rawProv, regions);
     return { status, provinceCode };
-  });
-  const [statusFilter, setStatusFilter] = useState<PublicStatus | ''>(initialUrlFilters.status);
+  }, [searchParams, initialFilters?.status, initialFilters?.provinceCode, regions]);
+
+  const lastSyncedSearchRef = useRef<string>(currentSearchKey);
+  const [statusFilter, setStatusFilter] = useState<PublicStatus | ''>(urlFilters.status);
   const [activeProvinceCode, setActiveProvinceCode] = useState<string>(
-    initialUrlFilters.provinceCode
+    urlFilters.provinceCode
   );
   const activeProvinceRef = useRef(activeProvinceCode);
   const [selectedCode, setSelectedCode] = useState<string | null>(
-    initialUrlFilters.provinceCode || null
+    urlFilters.provinceCode || null
   );
-  const selectedCodeRef = useRef<string | null>(initialUrlFilters.provinceCode || null);
+  const selectedCodeRef = useRef<string | null>(urlFilters.provinceCode || null);
   const selectedFeatureStateRef = useRef<{ source: string; id: string } | null>(null);
   const [regencyLayerRev, setRegencyLayerRev] = useState(0);
   const [sidebarQuery, setSidebarQuery] = useState('');
@@ -922,6 +934,10 @@ export function DisasterMap({
     setDateFilter('24H');
     setSidebarQuery('');
     setMapWarning(null);
+    lastSyncedSearchRef.current = '';
+    if (typeof window !== 'undefined' && window.location.search) {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
 
     const map = mapRef.current;
     if (!map) return;
@@ -1092,7 +1108,9 @@ export function DisasterMap({
 
     mapInstance.on('load', async () => {
       mapLoadedRef.current = true;
-      mapInstance.fitBounds(INDONESIA_BOUNDS, { padding: 24, duration: 0 });
+      if (!activeProvinceRef.current && !urlFilters.provinceCode) {
+        mapInstance.fitBounds(INDONESIA_BOUNDS, { padding: 24, duration: 0 });
+      }
       const beforeLabelId = getFirstSymbolLayerId(mapInstance);
 
       // Graticule layer (toggled via Grid Koordinat button)
@@ -1469,11 +1487,11 @@ export function DisasterMap({
       }
 
       setMapLoaded(true);
-      const targetProv = activeProvinceRef.current || initialFilters?.provinceCode;
+      const targetProv = activeProvinceRef.current || urlFilters.provinceCode;
       if (targetProv) {
         const initProv = regions.find((r) => r.code === targetProv);
         fitFeatureOrCentroid(mapInstance, targetProv, 'province', initProv?.centroid);
-        loadRegenciesForProvince(mapInstance, targetProv, basemapMode);
+        void loadRegenciesForProvince(mapInstance, targetProv, basemapMode);
       }
     });
 
@@ -1513,9 +1531,47 @@ export function DisasterMap({
     showFallback,
     basemapMode,
     regions,
-    initialFilters?.provinceCode,
+    urlFilters.provinceCode,
     fitFeatureOrCentroid,
     loadRegenciesForProvince,
+  ]);
+
+  useEffect(() => {
+    if (currentSearchKey === lastSyncedSearchRef.current) return;
+    lastSyncedSearchRef.current = currentSearchKey;
+
+    setStatusFilter(urlFilters.status);
+    setActiveProvinceCode(urlFilters.provinceCode);
+    setSelectedCode(urlFilters.provinceCode || null);
+    activeProvinceRef.current = urlFilters.provinceCode;
+    selectedCodeRef.current = urlFilters.provinceCode || null;
+
+    const map = mapRef.current;
+    if (!map || !mapLoaded) return;
+
+    if (urlFilters.provinceCode) {
+      const targetProv = regions.find((r) => r.code === urlFilters.provinceCode);
+      fitFeatureOrCentroid(map, urlFilters.provinceCode, 'province', targetProv?.centroid);
+      void loadRegenciesForProvince(map, urlFilters.provinceCode, basemapMode);
+    } else {
+      hideAllRegencyLayers(map);
+      setProvinceLayersFilter(map, null, basemapMode);
+      setDetailRegion(null);
+      map.fitBounds(INDONESIA_BOUNDS, {
+        padding: 24,
+        duration: reducedMotion ? 0 : 650,
+      });
+    }
+  }, [
+    currentSearchKey,
+    urlFilters,
+    mapLoaded,
+    regions,
+    basemapMode,
+    reducedMotion,
+    fitFeatureOrCentroid,
+    loadRegenciesForProvince,
+    hideAllRegencyLayers,
   ]);
 
   // Rebuild incident source & layers cleanly when clustering toggles or map loads
@@ -1871,7 +1927,7 @@ export function DisasterMap({
       confEl.className = 'text-secondary-text';
       const frpSuffix =
         typeof selectedIncident.metrics.frp === 'number'
-          ? ` · FRP ${formatIndonesianDecimal(selectedIncident.metrics.frp.toFixed(1))} MW`
+          ? ` | FRP ${formatIndonesianDecimal(selectedIncident.metrics.frp.toFixed(1))} MW`
           : '';
       confEl.textContent = `Kepercayaan: ${selectedIncident.metrics.confidence ?? 'Sedang'}${frpSuffix}`;
       container.appendChild(confEl);
@@ -1883,7 +1939,7 @@ export function DisasterMap({
     } else {
       const precisionEl = document.createElement('p');
       precisionEl.className = 'text-secondary-text';
-      precisionEl.textContent = `${selectedIncident.categoryLabel} · ${selectedIncident.precisionLabel}`;
+      precisionEl.textContent = `${selectedIncident.categoryLabel} | ${selectedIncident.precisionLabel}`;
       container.appendChild(precisionEl);
 
       const srcEl = document.createElement('p');
@@ -1895,7 +1951,7 @@ export function DisasterMap({
     if (selectedIncident.category === 'EARTHQUAKE' && selectedIncident.metrics?.magnitude) {
       const eqEl = document.createElement('p');
       eqEl.className = 'font-medium text-primary';
-      eqEl.textContent = `M ${formatIndonesianDecimal(selectedIncident.metrics.magnitude)} · Kedalaman ${selectedIncident.metrics.depth ?? '-'} · ${formatCoordsLSBT(selectedIncident.coordinates)}`;
+      eqEl.textContent = `M ${formatIndonesianDecimal(selectedIncident.metrics.magnitude)} | Kedalaman ${selectedIncident.metrics.depth ?? '-'} | ${formatCoordsLSBT(selectedIncident.coordinates)}`;
       container.appendChild(eqEl);
 
       if (selectedIncident.metrics.eventStatus) {
@@ -1911,9 +1967,9 @@ export function DisasterMap({
       volEl.className = 'font-medium text-primary';
       const elevStr =
         typeof selectedIncident.metrics.elevationM === 'number'
-          ? ` · ${selectedIncident.metrics.elevationM.toLocaleString('id-ID')} mdpl`
+          ? ` | ${selectedIncident.metrics.elevationM.toLocaleString('id-ID')} mdpl`
           : '';
-      const vonaStr = selectedIncident.metrics.hasVona ? ' · VONA Aktif' : '';
+      const vonaStr = selectedIncident.metrics.hasVona ? ' | VONA Aktif' : '';
       volEl.textContent = `${selectedIncident.metrics.alertLevel}${elevStr}${vonaStr}`;
       container.appendChild(volEl);
     }
@@ -2518,9 +2574,9 @@ export function DisasterMap({
                 <span className="font-mono font-bold text-[#b91c1c]">
                   M {formatIndonesianDecimal(latestRealtimeEq.metrics?.magnitude ?? '?')}
                 </span>{' '}
-                · {latestRealtimeEq.locationText} · {latestRealtimeEq.metrics?.depth ?? '-'} ·{' '}
+                — {latestRealtimeEq.locationText} ({latestRealtimeEq.metrics?.depth ?? '-'}){' '}
                 <span className="font-mono text-secondary-text">
-                  {formatTimeWIBWithSeconds(latestRealtimeEq.occurredAt)}
+                  | {formatTimeWIBWithSeconds(latestRealtimeEq.occurredAt)}
                 </span>{' '}
                 <span className="text-secondary-text">
                   ({formatRelativeTimeId(latestRealtimeEq.occurredAt, clockNowMs)})
@@ -2628,7 +2684,7 @@ export function DisasterMap({
                 <p className="font-mono text-secondary-text">
                   {hoverInfo.kind === 'incident'
                     ? hoverInfo.code
-                    : `${hoverInfo.code} · ${hoverInfo.level === 'province' ? 'Provinsi' : 'Kab/Kota'}`}
+                    : `${hoverInfo.code} / ${hoverInfo.level === 'province' ? 'Provinsi' : 'Kab/Kota'}`}
                 </p>
                 <p className="font-medium text-primary">{hoverInfo.name}</p>
                 <p className="text-secondary-text mt-0.5">
@@ -2686,8 +2742,8 @@ export function DisasterMap({
 
             <div className="pointer-events-none absolute bottom-11 right-2 sm:bottom-10 sm:right-3 z-10 bg-background/95 rounded px-2 py-1 text-xs font-mono text-secondary-text max-w-[calc(100%-16px)] truncate">
               {cursorCoords
-                ? `${cursorCoords.lat.toFixed(2)}°, ${cursorCoords.lng.toFixed(2)}° · Z ${cursorCoords.zoom.toFixed(1)}`
-                : `${viewport.center[1].toFixed(2)}°, ${viewport.center[0].toFixed(2)}° · Z ${viewport.zoom.toFixed(1)}`}
+                ? `${cursorCoords.lat.toFixed(2)}°, ${cursorCoords.lng.toFixed(2)}° | Z ${cursorCoords.zoom.toFixed(1)}`
+                : `${viewport.center[1].toFixed(2)}°, ${viewport.center[0].toFixed(2)}° | Z ${viewport.zoom.toFixed(1)}`}
             </div>
           </div>
 
@@ -2770,7 +2826,7 @@ export function DisasterMap({
                             <p className={`text-xs mt-0.5 ${isSelected ? 'text-white/75' : 'text-secondary-text'}`}>
                               {region.level === 'province'
                                 ? 'Provinsi'
-                                : `Kab/Kota · ${parentProvinceName ?? region.parentCode ?? ''}`}
+                                : `Kab/Kota / ${parentProvinceName ?? region.parentCode ?? ''}`}
                             </p>
                           )}
                         </div>

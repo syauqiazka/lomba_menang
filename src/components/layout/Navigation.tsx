@@ -492,7 +492,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                       <span className="font-mono font-semibold text-primary">
                         {user.role === "ADMIN" ? "MODE ADMINISTRATOR" : "MODE MODERATOR"}
                       </span>
-                      <span className="text-secondary-text"> · {user.displayName}</span>
+                      <span className="text-secondary-text"> — {user.displayName}</span>
                     </div>
                     <div className="grid grid-cols-1 gap-1.5">
                       {staffNav.map((item) => {

@@ -207,7 +207,7 @@ export default function MapPage() {
   return (
     <MainLayout hasHero>
       <PageHero
-        eyebrow="Geospasial · 38 Provinsi · 514 Kab/Kota"
+        eyebrow="Geospasial / 38 Provinsi / 514 Kab/Kota"
         title="Peta Nasional Bencana"
         description="Peta vektor Indonesia dari Sabang sampai Merauke memadukan BMKG InaTEWS, PVMBG MAGMA, NASA FIRMS, serta status akses bantuan resmi BNPB & PU."
         imageSrc="/images/hero-indonesia-map.jpg"
