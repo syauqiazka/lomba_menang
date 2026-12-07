@@ -166,11 +166,16 @@ async function MapPageContent() {
             </div>
             <div>
               <p>
-                <strong>Sumber Data Bencana Resmi:</strong> BMKG InaTEWS Realtime (<code>live30event.xml</code> &amp; <code>lastQL.json</code>), BMKG TEWS &amp; Nowcast CAP 1.2 (<code>bmkg.go.id</code>), PVMBG MAGMA Indonesia KESDM (<code>magma.esdm.go.id</code>), RainViewer Radar Presipitasi, GDACS (UN OCHA / Copernicus), NASA EOSDIS FIRMS (VIIRS NOAA-20 &amp; MODIS), USGS Earthquake Hazards Program, BNPB Geoportal (<code>gis.bnpb.go.id</code> &amp; inaRISK), dan SITABA Kementerian PU.{' '}
-                <Link href="/sumber" className="text-primary underline hover:text-black">
+                <strong>Sumber Data Bencana Resmi:</strong> BMKG InaTEWS Realtime (<code>live30event.xml</code> &amp; <code>lastQL.json</code>), BMKG TEWS &amp; Nowcast CAP 1.2 (<code>bmkg.go.id</code>), PVMBG MAGMA Indonesia KESDM (<code>magma.esdm.go.id</code>), RainViewer Radar Presipitasi, GDACS (UN OCHA / Copernicus), NASA EOSDIS FIRMS (VIIRS NOAA-20 &amp; MODIS), USGS Earthquake Hazards Program, BNPB Geoportal (<code>gis.bnpb.go.id</code> &amp; inaRISK), dan SITABA Kementerian PU.
+              </p>
+              <div className="mt-2.5">
+                <Link
+                  href="/sumber"
+                  className="min-h-[36px] inline-flex items-center rounded-xl border border-border bg-white px-3.5 py-1.5 text-xs font-semibold text-primary hover:bg-secondary-background hover:border-primary/40 transition-colors"
+                >
                   Telusuri semua sumber →
                 </Link>
-              </p>
+              </div>
             </div>
           </div>
         </CardContent>

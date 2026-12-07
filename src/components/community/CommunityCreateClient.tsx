@@ -391,7 +391,7 @@ export function CommunityCreateClient() {
                 Formulir Laporan Lapangan Terstruktur
               </h2>
               <p className="text-xs text-secondary-text mt-0.5">
-                Dipandu 3 tahap verifikasi lokasi &amp; kepatuhan privasi UU PDP (38 Provinsi · 514 Kab/Kota).
+                Dipandu 3 tahap verifikasi lokasi &amp; kepatuhan privasi UU PDP (38 Provinsi, 514 Kab/Kota).
               </p>
             </div>
             <span className="font-mono text-xs text-primary bg-secondary-background border border-border px-3 py-1 rounded-full self-start">
@@ -692,7 +692,7 @@ export function CommunityCreateClient() {
                 </button>
               ) : (
                 <span className="text-[11px] text-secondary-text">
-                  Langkah 1 dari 3 · Data wilayah mengikuti kode resmi BPS
+                  Langkah 1 dari 3 — Data wilayah mengikuti kode resmi BPS
                 </span>
               )}
 
@@ -830,7 +830,7 @@ export function CommunityCreateClient() {
                     {r.title}
                   </Link>
                   <div className="text-secondary-text">
-                    {r.regencyName}, {r.provinceName} · Risiko: {r.overallRiskLevel}
+                    {r.regencyName}, {r.provinceName} — Risiko: {r.overallRiskLevel}
                   </div>
                 </div>
                 <span className="font-mono rounded-full border border-border px-2.5 py-1">

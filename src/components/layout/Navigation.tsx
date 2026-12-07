@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { useAuthSession } from "@/hooks/useAuthSession";
+import { useOverlayScrollLock } from "@/hooks/useOverlayScrollLock";
 import { ArrowRightIcon, ChevronDownIcon } from "@/components/ui/DirectionIcon";
 
 const primaryNav = [
@@ -53,6 +54,16 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
   const { loading, authenticated, user, logout } = useAuthSession();
   const infoRef = useRef<HTMLDivElement>(null);
   const staffMenuRef = useRef<HTMLDivElement>(null);
+  const mobileBackdropRef = useRef<HTMLDivElement>(null);
+  const mobileDrawerRef = useRef<HTMLDivElement>(null);
+
+  useOverlayScrollLock({
+    isOpen: isMobileMenuOpen,
+    scrollContainerRef: mobileDrawerRef,
+    backdropRef: mobileBackdropRef,
+    onClose: () => setIsMobileMenuOpen(false),
+    maxWidthPx: 1023,
+  });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -392,11 +403,12 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
         {isMobileMenuOpen && (
           <>
             <div
-              className="fixed inset-0 top-[64px] z-30 bg-[#0f3548]/35 backdrop-blur-[1px] lg:hidden"
-              onClick={() => setIsMobileMenuOpen(false)}
+              ref={mobileBackdropRef}
+              className="fixed inset-0 top-[64px] z-30 bg-[#0f3548]/35 backdrop-blur-[1px] touch-none overscroll-none lg:hidden"
               aria-hidden="true"
             />
             <div
+              ref={mobileDrawerRef}
               id="mobile-menu"
               className="lg:hidden relative z-40 mt-2.5 p-4 rounded-2xl border border-border bg-[#faf9f6] shadow-2xl animate-slide-up text-primary-text max-h-[calc(100dvh-10rem)] overflow-y-auto overscroll-contain space-y-4"
               role="navigation"

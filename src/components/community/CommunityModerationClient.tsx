@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
 import { notifyAuthChanged, useAuthSession } from "@/hooks/useAuthSession";
+import { useOverlayScrollLock } from "@/hooks/useOverlayScrollLock";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import type {
   AccountEnforcementAction,
@@ -46,6 +47,19 @@ export function CommunityModerationClient() {
   const [notesByReport, setNotesByReport] = useState<Record<string, string>>({});
   const [selectedEvidence, setSelectedEvidence] = useState<CommunityEvidenceRecord | null>(null);
   const [evidenceRevealed, setEvidenceRevealed] = useState(false);
+
+  const evidenceBackdropRef = useRef<HTMLDivElement | null>(null);
+  const evidenceModalScrollRef = useRef<HTMLDivElement | null>(null);
+
+  useOverlayScrollLock({
+    isOpen: Boolean(selectedEvidence),
+    scrollContainerRef: evidenceModalScrollRef,
+    backdropRef: evidenceBackdropRef,
+    onClose: () => {
+      setSelectedEvidence(null);
+      setEvidenceRevealed(false);
+    },
+  });
 
   const tabContentRef = useRef<HTMLDivElement | null>(null);
   const isFirstTabRender = useRef(true);
@@ -433,14 +447,14 @@ export function CommunityModerationClient() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="text-xs font-mono text-secondary-text">
-                        {rep.id} · {rep.category} · Risiko: <strong>{rep.overallRiskLevel}</strong> · Status:{" "}
+                        {rep.id} | {rep.category} | Risiko: <strong>{rep.overallRiskLevel}</strong> | Status:{" "}
                         <strong>{rep.moderationStatus}</strong>
                       </div>
                       <h3 className="font-display text-lg font-semibold text-primary mt-0.5">
                         {rep.title}
                       </h3>
                       <p className="text-xs text-secondary-text">
-                        {rep.regencyName}, {rep.provinceName} · Pengirim ID: {rep.submitterUserId}
+                        {rep.regencyName}, {rep.provinceName} — Pengirim ID: {rep.submitterUserId}
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -669,7 +683,7 @@ export function CommunityModerationClient() {
               <div key={ab.id} className="rounded-xl border border-border bg-white p-4 flex flex-wrap justify-between gap-3 text-xs">
                 <div>
                   <div className="font-semibold text-primary">
-                    {ab.category} · Laporan {ab.reportId} ({ab.status})
+                    {ab.category} — Laporan {ab.reportId} ({ab.status})
                   </div>
                   <div className="text-secondary-text mt-0.5">{ab.description}</div>
                 </div>
@@ -768,7 +782,7 @@ export function CommunityModerationClient() {
         <div className="rounded-xl border border-border bg-white p-5 text-xs space-y-2 max-h-96 overflow-y-auto">
           {overview.auditTrail.map((ev) => (
             <div key={ev.id} className="border-b border-border/60 pb-2">
-              <span className="font-mono text-secondary-text">{ev.createdAt}</span> ·{" "}
+              <span className="font-mono text-secondary-text">{ev.createdAt}</span> —{" "}
               <strong>{ev.action}</strong> ({ev.moderatorRole}: {ev.moderatorId}) — {ev.reason}
             </div>
           ))}
@@ -779,29 +793,27 @@ export function CommunityModerationClient() {
       {/* Privacy-Blur Evidence Inspection Modal */}
       {selectedEvidence && (
         <div
+          ref={evidenceBackdropRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby="evidence-modal-title"
-          className="fixed inset-0 z-50 bg-[#071a26]/75 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => {
-            setSelectedEvidence(null);
-            setEvidenceRevealed(false);
-          }}
+          className="fixed inset-0 z-50 bg-[#071a26]/75 backdrop-blur-xs touch-none overscroll-none flex items-center justify-center p-4"
         >
           <div
+            ref={evidenceModalScrollRef}
             className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto overscroll-contain rounded-3xl border border-border bg-white p-5 sm:p-6 space-y-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-wider text-accent">
-                  Penampil Bukti Privat Moderator · UU PDP 27/2022
+                  Penampil Bukti Privat Moderator | UU PDP 27/2022
                 </p>
                 <h3 id="evidence-modal-title" className="font-display text-lg font-semibold text-primary mt-0.5">
                   {selectedEvidence.originalFilename}
                 </h3>
                 <p className="text-xs text-secondary-text mt-0.5">
-                  {selectedEvidence.mimeType} · {(selectedEvidence.sizeBytes / 1024).toFixed(1)} KB ·
+                  {selectedEvidence.mimeType} | {(selectedEvidence.sizeBytes / 1024).toFixed(1)} KB |
                   ID: <code className="font-mono">{selectedEvidence.id}</code>
                 </p>
               </div>

@@ -34,7 +34,7 @@ async function EventDetailLoader({ params }: EventDetailPageProps) {
     <>
       <PageHero
         compact
-        eyebrow={`ResQMap · ${detail.event.typeLabel}`}
+        eyebrow={`ResQMap / ${detail.event.typeLabel}`}
         title={detail.event.name}
         description={
           detail.event.description ??

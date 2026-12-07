@@ -614,7 +614,7 @@ export default function HomePage() {
             </div>
             <Link
               href="/sumber"
-              className="text-sm font-medium text-primary underline underline-offset-4 hover:text-accent"
+              className="min-h-[40px] inline-flex items-center justify-center rounded-full border border-border bg-white px-4 py-2 text-xs sm:text-sm font-medium text-primary hover:bg-secondary-background hover:border-primary/40 transition-colors self-start sm:self-auto"
             >
               Lihat Registri Sumber Resmi →
             </Link>
@@ -998,7 +998,7 @@ export default function HomePage() {
               </div>
               <Link
                 href="/kasus"
-                className="text-sm font-medium text-primary underline underline-offset-4 hover:text-accent whitespace-nowrap"
+                className="min-h-[40px] inline-flex items-center justify-center rounded-full border border-border bg-white px-4 py-2 text-xs sm:text-sm font-medium text-primary hover:bg-secondary-background hover:border-primary/40 transition-colors whitespace-nowrap self-start sm:self-auto"
               >
                 Semua Studi Kasus →
               </Link>

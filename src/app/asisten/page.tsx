@@ -21,7 +21,7 @@ export default function AsistenPage() {
         imageAlt="Ruang kendali operasi dan pemantauan data AI"
         badges={
           <Badge variant="safe" size="sm">
-            Read-Only · HMAC-SHA256
+            Read-Only / HMAC-SHA256
           </Badge>
         }
       />

@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import type { DisasterIncidentDTO, IncidentCategory } from '@/types/map';
 import { Button } from '@/components/ui/Button';
+import { useOverlayScrollLock } from '@/hooks/useOverlayScrollLock';
 import {
   INARISK_HAZARD_LAYERS,
   formatCoordsLSBT,
@@ -41,6 +42,17 @@ export function IncidentPanel({
   onClose,
   onSelectRegion,
 }: IncidentPanelProps) {
+  const backdropRef = useRef<HTMLDivElement | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useOverlayScrollLock({
+    isOpen: Boolean(incident),
+    scrollContainerRef,
+    backdropRef,
+    onClose,
+    maxWidthPx: 767,
+  });
+
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -58,8 +70,8 @@ export function IncidentPanel({
   return (
     <>
       <div
-        className="fixed inset-0 z-40 bg-[#0f3548]/40 backdrop-blur-[2px] md:hidden"
-        onClick={onClose}
+        ref={backdropRef}
+        className="fixed inset-0 z-40 bg-[#0f3548]/40 backdrop-blur-[2px] touch-none overscroll-none md:hidden"
         aria-hidden="true"
       />
       <aside
@@ -84,7 +96,7 @@ export function IncidentPanel({
               {incident.categoryLabel}
             </span>
             <span className="px-2 py-0.5 rounded text-[11px] font-mono border border-border bg-secondary-background text-secondary-text">
-              {incident.source.isLive ? 'LIVE · Sumber Resmi' : 'SNAPSHOT · Tersimpan'}
+              {incident.source.isLive ? 'LIVE | Sumber Resmi' : 'SNAPSHOT | Tersimpan'}
             </span>
           </div>
           <h2 className="font-display font-semibold text-base text-primary leading-snug">
@@ -105,7 +117,10 @@ export function IncidentPanel({
         </Button>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-5">
+      <div
+        ref={scrollContainerRef}
+        className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-5"
+      >
         {/* Structured Metric Card (BMKG / BNPB style) */}
         <section aria-labelledby="incident-metrics-heading" className="border border-border rounded-lg bg-background divide-y divide-border">
           <h3 id="incident-metrics-heading" className="sr-only">
@@ -458,21 +473,27 @@ export function IncidentPanel({
               {formatDateTimeWIB(incident.source.updatedAt)}
             </time>
           </p>
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-2 pt-2">
             {isSafeHttpUrl(incident.source.url) && (
               <a
                 href={incident.source.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block text-primary underline hover:text-black"
+                className="min-h-[38px] inline-flex items-center rounded-xl border border-border bg-white px-3.5 py-2 text-xs font-semibold text-primary hover:bg-secondary-background hover:border-primary/40 transition-colors"
               >
                 Buka sumber resmi →
               </a>
             )}
-            <Link href="/kejadian" className="inline-block text-primary underline hover:text-black">
+            <Link
+              href="/kejadian"
+              className="min-h-[38px] inline-flex items-center rounded-xl border border-border bg-white px-3.5 py-2 text-xs font-semibold text-primary hover:bg-secondary-background hover:border-primary/40 transition-colors"
+            >
               Detail Kejadian &amp; Kebutuhan →
             </Link>
-            <Link href="/kebutuhan" className="inline-block text-primary underline hover:text-black">
+            <Link
+              href="/kebutuhan"
+              className="min-h-[38px] inline-flex items-center rounded-xl bg-[#0f3548] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#16697a] transition-colors"
+            >
               Selisih Bantuan →
             </Link>
             {isSafeHttpUrl(incident.metrics?.shakemapUrl) && (
@@ -480,7 +501,7 @@ export function IncidentPanel({
                 href={incident.metrics.shakemapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block text-[#dc2626] underline hover:text-black"
+                className="min-h-[38px] inline-flex items-center rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-[#b91c1c] hover:bg-red-100 transition-colors"
               >
                 Peta Guncangan (Shakemap) →
               </a>

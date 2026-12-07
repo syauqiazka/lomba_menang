@@ -76,7 +76,7 @@ export function AidVerificationClient() {
               className="w-full max-h-72 object-contain rounded-lg bg-secondary-background/40"
             />
             <figcaption className="font-mono text-xs text-secondary-text">
-              {activePreview.fileName} · {Math.max(1, Math.round(activePreview.sizeBytes / 1024))} KB
+              {activePreview.fileName} | {Math.max(1, Math.round(activePreview.sizeBytes / 1024))} KB
             </figcaption>
           </figure>
         )}
@@ -231,7 +231,7 @@ export function AidVerificationClient() {
                       {n.itemName} ({n.quantity.toLocaleString("id-ID")} {n.unit})
                     </h3>
                     <p className="text-xs text-secondary-text">
-                      {n.regionName} ({n.regionCode}) · {AID_CATEGORY_LABELS[n.category]} · Sumber:{" "}
+                      {n.regionName} ({n.regionCode}) | {AID_CATEGORY_LABELS[n.category]} | Sumber:{" "}
                       {n.sourceName}
                     </p>
                   </div>
@@ -299,7 +299,7 @@ export function AidVerificationClient() {
                       {d.itemName} ({d.quantity.toLocaleString("id-ID")} {d.unit})
                     </h3>
                     <p className="text-xs text-secondary-text">
-                      {d.regionName} · {AID_DELIVERY_STAGE_LABELS[d.deliveryStage]} · Penyalur:{" "}
+                      {d.regionName} | {AID_DELIVERY_STAGE_LABELS[d.deliveryStage]} | Penyalur:{" "}
                       {d.providerName}
                     </p>
                   </div>
@@ -363,10 +363,10 @@ export function AidVerificationClient() {
               <div key={a.id} className="rounded-lg border border-border bg-[#faf8f2] p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
                   <span>
-                    {a.targetType} · {a.previousStatus} → <strong>{a.newStatus}</strong>
+                    {a.targetType} | {a.previousStatus} → <strong>{a.newStatus}</strong>
                   </span>
                   <span className="text-secondary-text">
-                    {a.verifierRole} · {new Date(a.verifiedAt).toLocaleString("id-ID")}
+                    {a.verifierRole} | {new Date(a.verifiedAt).toLocaleString("id-ID")}
                   </span>
                 </div>
                 <p className="mt-1 text-primary-text">{a.notes}</p>
@@ -382,10 +382,10 @@ export function AidVerificationClient() {
                     <div key={a.id} className="rounded-lg border border-border bg-[#faf8f2] p-3">
                       <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
                         <span>
-                          {a.targetType} · {a.previousStatus} → <strong>{a.newStatus}</strong>
+                          {a.targetType} | {a.previousStatus} → <strong>{a.newStatus}</strong>
                         </span>
                         <span className="text-secondary-text">
-                          {a.verifierRole} · {new Date(a.verifiedAt).toLocaleString("id-ID")}
+                          {a.verifierRole} | {new Date(a.verifiedAt).toLocaleString("id-ID")}
                         </span>
                       </div>
                       <p className="mt-1 text-primary-text">{a.notes}</p>

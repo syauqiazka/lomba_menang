@@ -248,11 +248,14 @@ export function UserDashboardClient() {
 
       {/* My Community Reports */}
       <section className="rounded-xl border border-border bg-white p-6 space-y-4">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-display text-xl font-semibold text-primary">
             Laporan Komunitas Saya ({myReports.length})
           </h3>
-          <Link href="/community/create" className="inline-flex items-center gap-1 text-xs underline text-primary">
+          <Link
+            href="/community/create"
+            className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl bg-[#0f3548] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#16697a] transition-colors whitespace-nowrap"
+          >
             Buat Laporan Baru
             <ArrowRightIcon className="h-3.5 w-3.5" />
           </Link>
@@ -273,14 +276,17 @@ export function UserDashboardClient() {
                     {rep.title}
                   </Link>
                   <div className="text-secondary-text mt-0.5">
-                    {rep.regencyName}, {rep.provinceName} · {new Date(rep.submittedAt).toLocaleString("id-ID")}
+                    {rep.regencyName}, {rep.provinceName} — {new Date(rep.submittedAt).toLocaleString("id-ID")}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="rounded-full border border-border bg-white px-2.5 py-0.5 font-mono">
                     {rep.moderationStatus}
                   </span>
-                  <Link href={`/community/${rep.id}`} className="underline text-primary">
+                  <Link
+                    href={`/community/${rep.id}`}
+                    className="min-h-[34px] inline-flex items-center rounded-lg border border-border bg-white px-2.5 py-1 font-medium text-primary hover:bg-secondary-background transition-colors"
+                  >
                     Detail / Banding
                   </Link>
                 </div>
@@ -292,11 +298,14 @@ export function UserDashboardClient() {
 
       {/* Transparansi Kebutuhan & Bantuan */}
       <section className="rounded-xl border border-border bg-white p-6 space-y-3">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-display text-xl font-semibold text-primary">
             Pelacakan Kebutuhan &amp; Bantuan Terkonfirmasi
           </h3>
-          <Link href="/kebutuhan" className="inline-flex items-center gap-1 text-xs underline text-primary">
+          <Link
+            href="/kebutuhan"
+            className="min-h-[38px] inline-flex items-center gap-1.5 rounded-xl border border-border bg-white px-3.5 py-2 text-xs font-semibold text-primary hover:bg-secondary-background transition-colors whitespace-nowrap"
+          >
             Buka Panel Kebutuhan
             <ArrowRightIcon className="h-3.5 w-3.5" />
           </Link>

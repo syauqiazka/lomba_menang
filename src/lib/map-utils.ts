@@ -77,8 +77,8 @@ export function formatDate(isoString: string): string {
 export const INDONESIA_CENTER: [number, number] = [118.0, -2.5];
 export const INDONESIA_ZOOM = 4.0;
 export const INDONESIA_BOUNDS: [[number, number], [number, number]] = [
-  [94.8, -11.2],
-  [141.2, 6.2],
+  [94.0, -11.8],
+  [142.0, 6.8],
 ];
 
 export type BasemapMode = 'liberty' | 'minimal';

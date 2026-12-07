@@ -485,7 +485,7 @@ export function AidTransparencyClient({
             {summary && (
               <p className="font-mono text-xs text-secondary-text">
                 Antrean menunggu verifikasi: {summary.unverifiedNeedCount} kebutuhan,{" "}
-                {summary.unverifiedDeliveryCount} bantuan · Ditolak: {summary.rejectedCount}
+                {summary.unverifiedDeliveryCount} bantuan | Ditolak: {summary.rejectedCount}
               </p>
             )}
             <div className="pt-1 flex flex-wrap items-center justify-center gap-2.5">
@@ -534,13 +534,13 @@ export function AidTransparencyClient({
                             </span>
                           )}
                         </div>
-                        <div className="text-xs text-secondary-text mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <div className="text-xs text-secondary-text mt-1 flex flex-wrap items-center gap-2">
                           <span>
-                            {row.regionName} · {AID_CATEGORY_LABELS[row.category]}
+                            {row.regionName} | {AID_CATEGORY_LABELS[row.category]}
                           </span>
                           <Link
                             href={`/kejadian/${encodeURIComponent(row.disasterEventId)}`}
-                            className="text-primary underline hover:text-accent"
+                            className="inline-flex items-center rounded-lg border border-border bg-white px-2.5 py-1 text-xs font-medium text-primary hover:bg-secondary-background transition-colors"
                           >
                             Detail kejadian →
                           </Link>

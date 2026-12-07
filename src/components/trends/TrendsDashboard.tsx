@@ -297,7 +297,7 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
               </p>
               <p className="mt-2 text-xs text-secondary-text">
                 {data.summary.prev7dCount.toLocaleString('id-ID')} →{' '}
-                {data.summary.last7dCount.toLocaleString('id-ID')} · {data.periodLabels.prev7d}
+                {data.summary.last7dCount.toLocaleString('id-ID')} ({data.periodLabels.prev7d})
               </p>
             </>
           ) : (
@@ -337,7 +337,7 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
               </p>
               <p className="mt-2 text-xs text-secondary-text">
                 {data.summary.prevYear7dCount.toLocaleString('id-ID')} →{' '}
-                {data.summary.last7dCount.toLocaleString('id-ID')} · {data.periodLabels.prevYear7d}
+                {data.summary.last7dCount.toLocaleString('id-ID')} ({data.periodLabels.prevYear7d})
               </p>
             </>
           ) : (
@@ -360,7 +360,7 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
             </h2>
             <p className="text-xs text-secondary-text mt-0.5">
               Data sampai {data.dataUntilLabel}
-              {loading ? ' · Memuat pembaruan…' : ''}
+              {loading ? ' — Memuat pembaruan…' : ''}
             </p>
             {data.summary.totalRangeCount === 0 && (
               <p className="text-xs text-[#b45309] mt-1">
@@ -518,7 +518,7 @@ export function TrendsDashboard({ initialData }: TrendsDashboardProps) {
               Semua provinsi
             </h2>
             <p className="text-xs text-secondary-text mt-0.5">
-              {sortedProvinces.length} dari {data.provinces.length} provinsi · klik judul kolom untuk mengurutkan
+              {sortedProvinces.length} dari {data.provinces.length} provinsi — klik judul kolom untuk mengurutkan
             </p>
             {data.hasPrevYearComparison && (
               <div className="flex flex-wrap gap-2 mt-2.5">

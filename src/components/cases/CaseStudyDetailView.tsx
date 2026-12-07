@@ -69,7 +69,7 @@ export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail 
             <time dateTime={caseStudy.isoDate} className="font-mono text-xs px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 text-white">
               {caseStudy.dateLabel}
             </time>
-            <span className="text-xs text-white/75">· {caseStudy.region}</span>
+            <span className="text-xs text-white/75">/ {caseStudy.region}</span>
           </div>
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
@@ -124,7 +124,7 @@ export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail 
             </h2>
             <Link
               href={`/peta?prov=${encodeURIComponent(caseStudy.provinceCode)}`}
-              className="text-sm font-medium text-primary underline hover:text-black"
+              className="min-h-[38px] inline-flex items-center rounded-xl border border-border bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-primary hover:bg-secondary-background hover:border-primary/40 transition-colors"
             >
               Lihat detail wilayah di peta →
             </Link>
@@ -173,7 +173,7 @@ export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail 
                           <StatusBadge status={region.statusLabel} />
                         </td>
                         <td className="text-right font-mono text-xs text-primary whitespace-nowrap">
-                          {summaryParts.length > 0 ? summaryParts.join(" · ") : "—"}
+                          {summaryParts.length > 0 ? summaryParts.join(", ") : "—"}
                         </td>
                         <td className="text-secondary-text text-xs max-w-md">{region.notes}</td>
                       </tr>
@@ -237,18 +237,21 @@ export function CaseStudyDetailView({ caseStudy }: { caseStudy: CaseStudyDetail 
                         {src.publicationDate && <span>Terbit: {formatShortDate(src.publicationDate)}</span>}
                         <span>Diakses: {formatShortDate(src.accessDate)}</span>
                       </div>
-                      <div className="mt-2.5 flex flex-wrap items-center gap-4 text-xs">
+                      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
                         {isSafeHttpUrl(src.url) && (
                           <a
                             href={src.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-primary font-medium underline hover:text-black"
+                            className="min-h-[36px] inline-flex items-center rounded-lg border border-border bg-white px-3 py-1.5 font-semibold text-primary hover:bg-secondary-background transition-colors"
                           >
                             Buka endpoint resmi →
                           </a>
                         )}
-                        <Link href="/sumber" className="text-secondary-text underline hover:text-primary">
+                        <Link
+                          href="/sumber"
+                          className="min-h-[36px] inline-flex items-center rounded-lg border border-border bg-secondary-background/50 px-3 py-1.5 font-medium text-secondary-text hover:text-primary hover:bg-secondary-background transition-colors"
+                        >
                           Lihat Registri Sumber
                         </Link>
                       </div>

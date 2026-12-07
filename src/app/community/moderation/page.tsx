@@ -14,7 +14,7 @@ export default function CommunityModerationPage() {
     <MainLayout hasHero>
       <PageHero
         compact
-        eyebrow="Panel Staff · Trust & Safety"
+        eyebrow="Panel Staff / Trust & Safety"
         title="Dashboard Moderasi Laporan Komunitas"
         description="Tinjau laporan tertunda, antrean terbatas indikasi penggalangan dana, verifikasi per klaim, banding pelapor, penegakan proporsional, serta metrik kualitas non-popularitas."
         imageSrc="/images/verification-desk-audit.jpg"

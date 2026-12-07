@@ -219,19 +219,19 @@ export function DisasterAssistantClient() {
           <div className="rounded-lg bg-[#eef4f8] p-3">
             <div className="font-semibold text-[#0f3548]">1. ADK LlmAgent</div>
             <div className="text-secondary-text mt-0.5">
-              Gemini ({health?.model ?? "gemini-2.5-flash"}) · Perencanaan &amp; sintesis
+              Gemini ({health?.model ?? "gemini-2.5-flash"}) — Perencanaan &amp; sintesis
             </div>
           </div>
           <div className="rounded-lg bg-[#edf6f3] p-3">
             <div className="font-semibold text-[#0f3548]">2. MCP Data Bencana</div>
             <div className="text-secondary-text mt-0.5">
-              Streamable HTTP · BMKG, BNPB, MAGMA, FIRMS, Tren
+              Streamable HTTP — BMKG, BNPB, MAGMA, FIRMS, Tren
             </div>
           </div>
           <div className="rounded-lg bg-[#faf5ea] p-3">
             <div className="font-semibold text-[#0f3548]">3. MCP Geospasial &amp; inaRISK</div>
             <div className="text-secondary-text mt-0.5">
-              Streamable HTTP · Cari wilayah, radius insiden, inaRISK
+              Streamable HTTP — Cari wilayah, radius insiden, inaRISK
             </div>
           </div>
         </div>
@@ -283,13 +283,18 @@ export function DisasterAssistantClient() {
         <div>
           {/* Chat Header Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-border/80">
-            <div className="flex flex-wrap items-center gap-3 text-xs text-secondary-text">
-              <span className="font-medium text-primary">Sesi Tanya Jawab Multi-Giliran</span>
-              <span aria-hidden="true">·</span>
-              <Link href="/peta" className="underline text-primary hover:opacity-80">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-secondary-text">
+              <span className="font-medium text-primary mr-1">Sesi Tanya Jawab Multi-Giliran</span>
+              <Link
+                href="/peta"
+                className="min-h-[32px] inline-flex items-center rounded-lg border border-border bg-white px-2.5 py-1 font-medium text-primary hover:bg-secondary-background transition-colors"
+              >
                 Lihat Peta
               </Link>
-              <Link href="/tren" className="underline text-primary hover:opacity-80">
+              <Link
+                href="/tren"
+                className="min-h-[32px] inline-flex items-center rounded-lg border border-border bg-white px-2.5 py-1 font-medium text-primary hover:bg-secondary-background transition-colors"
+              >
                 Lihat Tren
               </Link>
             </div>

@@ -14,7 +14,7 @@ export default function VerifikasiPage() {
     <MainLayout hasHero>
       <PageHero
         compact
-        eyebrow="ResQMap · Verification & Audit"
+        eyebrow="ResQMap / Verification & Audit"
         title="Panel Verifikasi Kebutuhan & Bantuan"
         description="Periksa dokumen bukti lapangan, konfirmasi keabsahan penerimaan bantuan, dan catat riwayat audit sebelum data dihitung dalam rekonsiliasi publik."
         imageSrc="/images/verification-desk-audit.jpg"

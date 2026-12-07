@@ -124,7 +124,10 @@ export function CommunityReportDetailClient({ reportId }: { reportId: string }) 
     return (
       <div className="rounded-xl border border-border bg-white p-8 space-y-3">
         <p className="font-semibold text-primary">{errorMsg ?? "Laporan tidak tersedia."}</p>
-        <Link href="/community" className="text-sm underline text-primary">
+        <Link
+          href="/community"
+          className="min-h-[38px] inline-flex items-center rounded-xl border border-border bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-primary hover:bg-secondary-background transition-colors"
+        >
           ← Kembali ke Umpan Komunitas
         </Link>
       </div>
@@ -238,7 +241,7 @@ export function CommunityReportDetailClient({ reportId }: { reportId: string }) 
                     href={`/api/community/evidence/${ev.id}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="underline text-primary"
+                    className="min-h-[34px] inline-flex items-center rounded-lg border border-border bg-secondary-background/50 px-3 py-1.5 font-medium text-primary hover:bg-secondary-background transition-colors"
                   >
                     {ev.originalFilename} ({ev.mimeType})
                   </a>
@@ -270,7 +273,7 @@ export function CommunityReportDetailClient({ reportId }: { reportId: string }) 
             {report.timeline.map((ev, idx) => (
               <div key={idx} className="rounded-lg border border-border/80 bg-[#faf9f5] p-3">
                 <div className="font-mono text-[11px] text-secondary-text">
-                  {new Date(ev.createdAt).toLocaleString("id-ID")} · {ev.action}
+                  {new Date(ev.createdAt).toLocaleString("id-ID")} | {ev.action}
                 </div>
                 <div className="text-primary mt-0.5">{ev.publicReason}</div>
                 {ev.externalSourceReferences && (

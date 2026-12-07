@@ -39,7 +39,7 @@ export function MobileReconciliationCards({
                 )}
               </div>
               <p className="text-xs text-secondary-text mt-0.5">
-                {row.regionName} ({row.regionCode}) · {AID_CATEGORY_LABELS[row.category]}
+                {row.regionName} ({row.regionCode}) | {AID_CATEGORY_LABELS[row.category]}
               </p>
             </div>
             <span className="shrink-0 rounded-full bg-secondary-background px-2.5 py-1 font-mono text-xs text-primary">

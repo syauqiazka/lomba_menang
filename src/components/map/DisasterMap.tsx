@@ -945,7 +945,7 @@ export function DisasterMap({
     hideAllRegencyLayers(map);
     setProvinceLayersFilter(map, null, basemapMode);
     map.fitBounds(INDONESIA_BOUNDS, {
-      padding: 24,
+      padding: { top: 28, bottom: 42, left: 28, right: 28 },
       duration: reducedMotion ? 0 : 650,
     });
   }, [reducedMotion, hideAllRegencyLayers, basemapMode]);
@@ -1109,7 +1109,10 @@ export function DisasterMap({
     mapInstance.on('load', async () => {
       mapLoadedRef.current = true;
       if (!activeProvinceRef.current && !urlFilters.provinceCode) {
-        mapInstance.fitBounds(INDONESIA_BOUNDS, { padding: 24, duration: 0 });
+        mapInstance.fitBounds(INDONESIA_BOUNDS, {
+          padding: { top: 28, bottom: 42, left: 28, right: 28 },
+          duration: 0,
+        });
       }
       const beforeLabelId = getFirstSymbolLayerId(mapInstance);
 
@@ -1558,7 +1561,7 @@ export function DisasterMap({
       setProvinceLayersFilter(map, null, basemapMode);
       setDetailRegion(null);
       map.fitBounds(INDONESIA_BOUNDS, {
-        padding: 24,
+        padding: { top: 28, bottom: 42, left: 28, right: 28 },
         duration: reducedMotion ? 0 : 650,
       });
     }

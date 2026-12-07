@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { RegionDetailDTO } from '@/types/map';
 import { NO_DATA_NOTICE_ID } from '@/lib/data-quality';
@@ -8,6 +8,7 @@ import { StatusBadge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ArrowRightIcon } from '@/components/ui/DirectionIcon';
 import { CASE_STUDY_BY_PROVINCE, getStatusLabel, formatNumber, formatDate } from '@/lib/map-utils';
+import { useOverlayScrollLock } from '@/hooks/useOverlayScrollLock';
 
 interface RegionPanelProps {
   region: RegionDetailDTO | null;
@@ -21,6 +22,17 @@ function isSafeHttpUrl(url?: string): url is string {
 }
 
 export function RegionPanel({ region, onClose, loading }: RegionPanelProps) {
+  const backdropRef = useRef<HTMLDivElement | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useOverlayScrollLock({
+    isOpen: Boolean(region),
+    scrollContainerRef,
+    backdropRef,
+    onClose,
+    maxWidthPx: 767,
+  });
+
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -38,8 +50,8 @@ export function RegionPanel({ region, onClose, loading }: RegionPanelProps) {
   return (
     <>
       <div
-        className="fixed inset-0 z-40 bg-[#0f3548]/40 backdrop-blur-[2px] md:hidden"
-        onClick={onClose}
+        ref={backdropRef}
+        className="fixed inset-0 z-40 bg-[#0f3548]/40 backdrop-blur-[2px] touch-none overscroll-none md:hidden"
         aria-hidden="true"
       />
       <aside
@@ -54,7 +66,7 @@ export function RegionPanel({ region, onClose, loading }: RegionPanelProps) {
         <div className="flex-1 min-w-0">
           <h2 className="font-display font-semibold text-lg text-primary truncate">{region.name}</h2>
           <p className="text-sm text-secondary-text">
-            {region.level === 'province' ? 'Provinsi' : 'Kabupaten/Kota'} · Kode BPS{' '}
+            {region.level === 'province' ? 'Provinsi' : 'Kabupaten/Kota'} | Kode BPS{' '}
             <span className="font-mono text-xs">{region.code}</span>
           </p>
           {region.centroid && (
@@ -82,7 +94,10 @@ export function RegionPanel({ region, onClose, loading }: RegionPanelProps) {
           <span className="text-sm text-secondary-text">Memuat detail dari database...</span>
         </div>
       ) : (
-        <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-6">
+        <div
+          ref={scrollContainerRef}
+          className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-4 space-y-6"
+        >
           <div className="flex items-center gap-2 flex-wrap">
             <StatusBadge status={statusLabel} />
             {region.status === undefined && (
@@ -93,13 +108,13 @@ export function RegionPanel({ region, onClose, loading }: RegionPanelProps) {
           </div>
 
           {caseStudy && (
-            <div className="p-3 rounded-lg border border-border bg-secondary-background">
-              <p className="text-xs text-secondary-text mb-1">Tersedia dokumentasi studi kasus:</p>
+            <div className="p-3.5 rounded-xl border border-border bg-secondary-background space-y-2">
+              <p className="text-xs text-secondary-text">Tersedia dokumentasi studi kasus:</p>
               <Link
                 href={caseStudy.href}
-                className="inline-flex items-center gap-1 text-sm font-medium text-primary underline hover:text-black break-words"
+                className="w-full min-h-[40px] inline-flex items-center justify-between gap-2 rounded-xl bg-[#0f3548] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#16697a] transition-colors"
               >
-                <span>{caseStudy.title}</span>
+                <span className="truncate">{caseStudy.title}</span>
                 <ArrowRightIcon className="h-3.5 w-3.5 shrink-0" />
               </Link>
             </div>
@@ -193,23 +208,28 @@ export function RegionPanel({ region, onClose, loading }: RegionPanelProps) {
                         </span>
                         <time dateTime={impact.source.accessDate}>Diakses: {formatDate(impact.source.accessDate)}</time>
                         {isSafeHttpUrl(impact.source.url) && (
-                          <a href={impact.source.url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline text-xs">
+                          <a
+                            href={impact.source.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-border bg-white px-2.5 py-1 text-xs font-medium text-primary hover:bg-secondary-background transition-colors"
+                          >
                             Lihat sumber
                           </a>
                         )}
                       </div>
                     )}
-                    <div className="mt-2 pt-2 border-t border-border flex flex-wrap items-center gap-3 text-xs">
+                    <div className="mt-2.5 pt-2.5 border-t border-border flex flex-wrap items-center gap-2 text-xs">
                       <Link
                         href={`/kejadian/${encodeURIComponent(impact.eventId)}`}
-                        className="inline-flex items-center gap-1 font-medium text-primary underline hover:text-black"
+                        className="min-h-[36px] inline-flex items-center gap-1.5 rounded-lg bg-[#0f3548] px-3 py-1.5 font-medium text-white hover:bg-[#16697a] transition-colors"
                       >
                         <span>Profil Kejadian &amp; Selisih Bantuan</span>
-                        <ArrowRightIcon className="h-3 w-3" />
+                        <ArrowRightIcon className="h-3.5 w-3.5 shrink-0" />
                       </Link>
                       <Link
                         href={`/kebutuhan?eventId=${encodeURIComponent(impact.eventId)}`}
-                        className="inline-flex items-center gap-1 text-secondary-text underline hover:text-primary"
+                        className="min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 font-medium text-primary hover:bg-secondary-background transition-colors"
                       >
                         <span>Catat Kebutuhan / Bantuan</span>
                       </Link>
@@ -228,18 +248,27 @@ export function RegionPanel({ region, onClose, loading }: RegionPanelProps) {
               <p className="text-sm">
                 {NO_DATA_NOTICE_ID}
               </p>
-              <div className="flex flex-wrap items-center justify-center gap-3 mt-2 text-xs">
-                <Link href="/kejadian" className="inline-flex items-center gap-1 text-primary underline">
+              <div className="flex flex-wrap items-center justify-center gap-2 mt-3 text-xs">
+                <Link
+                  href="/kejadian"
+                  className="min-h-[38px] inline-flex items-center gap-1.5 rounded-xl border border-border bg-white px-3.5 py-1.5 font-semibold text-primary hover:bg-secondary-background transition-colors"
+                >
                   Daftar Kejadian
-                  <ArrowRightIcon className="h-3 w-3" />
+                  <ArrowRightIcon className="h-3.5 w-3.5" />
                 </Link>
-                <Link href="/kebutuhan" className="inline-flex items-center gap-1 text-primary underline">
+                <Link
+                  href="/kebutuhan"
+                  className="min-h-[38px] inline-flex items-center gap-1.5 rounded-xl bg-[#0f3548] px-3.5 py-1.5 font-semibold text-white hover:bg-[#16697a] transition-colors"
+                >
                   Kebutuhan &amp; Bantuan
-                  <ArrowRightIcon className="h-3 w-3" />
+                  <ArrowRightIcon className="h-3.5 w-3.5" />
                 </Link>
-                <Link href="/sumber" className="inline-flex items-center gap-1 text-primary underline">
+                <Link
+                  href="/sumber"
+                  className="min-h-[38px] inline-flex items-center gap-1.5 rounded-xl border border-border bg-white px-3.5 py-1.5 font-semibold text-primary hover:bg-secondary-background transition-colors"
+                >
                   Registri Sumber
-                  <ArrowRightIcon className="h-3 w-3" />
+                  <ArrowRightIcon className="h-3.5 w-3.5" />
                 </Link>
               </div>
             </div>

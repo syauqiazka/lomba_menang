@@ -187,7 +187,7 @@ export function EventDetailClient({
               <span className="text-xs sm:text-sm font-medium text-emerald-700">Pengiriman</span>
             </p>
             <p className="text-xs text-secondary-text mt-1">
-              {reconciliation.unverifiedDeliveryCount} menunggu · {reconciliation.rejectedCount} ditolak
+              {reconciliation.unverifiedDeliveryCount} menunggu | {reconciliation.rejectedCount} ditolak
             </p>
           </div>
 
@@ -340,7 +340,7 @@ export function EventDetailClient({
                             )}
                           </div>
                           <div className="text-xs text-secondary-text mt-0.5">
-                            {row.regionName} ({row.regionCode}) ·{" "}
+                            {row.regionName} ({row.regionCode}) |{" "}
                             {AID_CATEGORY_LABELS[row.category]}
                           </div>
                         </td>
@@ -400,11 +400,14 @@ export function EventDetailClient({
           {/* Detailed Individual Needs & Deliveries Cards */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <section className="min-w-0 rounded-2xl border border-border bg-white p-5 space-y-4">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <h3 className="font-display text-base font-semibold text-primary">
                   Daftar Catatan Kebutuhan ({needs.length})
                 </h3>
-                <Link href={needFormHref} className="text-xs font-medium text-primary underline">
+                <Link
+                  href={needFormHref}
+                  className="min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0f3548] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#16697a] transition-colors whitespace-nowrap shrink-0"
+                >
                   + Tambah Kebutuhan
                 </Link>
               </div>
@@ -441,19 +444,19 @@ export function EventDetailClient({
                         </div>
                       </div>
                       <p className="text-secondary-text">
-                        {n.regionName} · Prioritas {AID_PRIORITY_LABELS[n.priority]}
+                        {n.regionName} | Prioritas {AID_PRIORITY_LABELS[n.priority]}
                       </p>
                       <p className="text-primary-text">{n.description}</p>
                       <p className="text-secondary-text font-mono text-[11px]">
-                        Sumber: {n.sourceName} · {formatWib(n.reportedAt)} · Bukti: {n.evidenceCount}
+                        Sumber: {n.sourceName} | {formatWib(n.reportedAt)} | Bukti: {n.evidenceCount}
                       </p>
                       {n.publicEvidences && n.publicEvidences.length > 0 && (
-                        <div className="flex flex-wrap gap-2 pt-1">
+                        <div className="flex flex-wrap gap-2 pt-1.5">
                           {n.publicEvidences.map((ev) => (
                             <a
                               key={ev.id}
                               href={`/api/aid/evidence/${encodeURIComponent(ev.id)}`}
-                              className="text-[11px] text-primary underline"
+                              className="min-h-[34px] inline-flex items-center rounded-lg border border-border bg-secondary-background/50 px-2.5 py-1.5 text-xs font-medium text-primary hover:bg-secondary-background transition-colors"
                             >
                               Unduh Bukti: {ev.fileName}
                             </a>
@@ -467,11 +470,14 @@ export function EventDetailClient({
             </section>
 
             <section className="rounded-2xl border border-border bg-white p-5 space-y-4">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <h3 className="font-display text-base font-semibold text-primary">
                   Daftar Penyaluran &amp; Bantuan ({deliveries.length})
                 </h3>
-                <Link href={deliveryFormHref} className="text-xs font-medium text-primary underline">
+                <Link
+                  href={deliveryFormHref}
+                  className="min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0f3548] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#16697a] transition-colors whitespace-nowrap shrink-0"
+                >
                   + Tambah Bantuan
                 </Link>
               </div>
@@ -508,23 +514,23 @@ export function EventDetailClient({
                         </div>
                       </div>
                       <p className="text-secondary-text">
-                        {d.regionName} · Tahap: {AID_DELIVERY_STAGE_LABELS[d.deliveryStage]}
+                        {d.regionName} | Tahap: {AID_DELIVERY_STAGE_LABELS[d.deliveryStage]}
                       </p>
                       <p className="text-primary-text">{d.recipientDescription}</p>
                       <p className="text-secondary-text font-mono text-[11px]">
-                        Penyalur: {d.providerName} ·{" "}
+                        Penyalur: {d.providerName} |{" "}
                         {d.receivedDate
                           ? `Diterima: ${formatWib(d.receivedDate)}`
                           : `Dikirim: ${formatWib(d.deliveryDate)}`}{" "}
-                        · Bukti: {d.evidenceCount}
+                        | Bukti: {d.evidenceCount}
                       </p>
                       {d.publicEvidences && d.publicEvidences.length > 0 && (
-                        <div className="flex flex-wrap gap-2 pt-1">
+                        <div className="flex flex-wrap gap-2 pt-1.5">
                           {d.publicEvidences.map((ev) => (
                             <a
                               key={ev.id}
                               href={`/api/aid/evidence/${encodeURIComponent(ev.id)}`}
-                              className="text-[11px] text-primary underline"
+                              className="min-h-[34px] inline-flex items-center rounded-lg border border-border bg-secondary-background/50 px-2.5 py-1.5 text-xs font-medium text-primary hover:bg-secondary-background transition-colors"
                             >
                               Unduh Bukti: {ev.fileName}
                             </a>
@@ -600,7 +606,7 @@ export function EventDetailClient({
                           href={imp.sourceUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-primary underline"
+                          className="min-h-[34px] inline-flex items-center gap-1 rounded-lg border border-border bg-white px-2.5 py-1.5 font-medium text-primary hover:bg-secondary-background transition-colors"
                         >
                           <span>Tautan sumber</span>
                           <ArrowRightIcon className="h-3 w-3" />
@@ -655,7 +661,7 @@ export function EventDetailClient({
                                 href={imp.sourceUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-primary underline"
+                                className="mt-1 inline-flex items-center gap-1 rounded-lg border border-border bg-white px-2.5 py-1 text-xs font-medium text-primary hover:bg-secondary-background transition-colors"
                               >
                                 <span>Tautan sumber</span>
                                 <ArrowRightIcon className="h-3 w-3" />
@@ -684,7 +690,7 @@ export function EventDetailClient({
                       {s.value} {s.unit ?? ""}
                     </p>
                     <p className="text-secondary-text font-mono text-[11px]">
-                      {s.regionName ? `${s.regionName} · ` : ""}
+                      {s.regionName ? `${s.regionName} | ` : ""}
                       {s.source.publisher ?? s.source.title}
                     </p>
                   </div>
@@ -740,7 +746,7 @@ export function EventDetailClient({
                   </p>
                   <p className="text-[11px] font-mono text-secondary-text">
                     Sumber: {item.sourceName}
-                    {item.regionName ? ` · Wilayah: ${item.regionName}` : ""}
+                    {item.regionName ? ` | Wilayah: ${item.regionName}` : ""}
                   </p>
                 </li>
               ))}
