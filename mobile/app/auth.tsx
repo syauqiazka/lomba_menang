@@ -15,7 +15,7 @@ import { useApp } from '../src/context/AppContext';
 import { apiRequest } from '../src/lib/api-client';
 import { COLORS, RADII, SPACING } from '../src/theme/tokens';
 
-type AuthMode = 'login' | 'register' | 'reset';
+type AuthMode = 'login' | 'register' | 'reset' | 'staff';
 
 export default function AuthScreen() {
   const router = useRouter();
@@ -26,6 +26,8 @@ export default function AuthScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [otpCode, setOtpCode] = useState('');
+  const [staffRole, setStaffRole] = useState<'MODERATOR' | 'ADMIN'>('MODERATOR');
+  const [accessKey, setAccessKey] = useState('');
   const [otpSentTo, setOtpSentTo] = useState<string | null>(null);
   const [resetRequested, setResetRequested] = useState(false);
 
@@ -128,6 +130,24 @@ export default function AuthScreen() {
     }
   }
 
+  async function handleStaffLogin() {
+    setError(null);
+    setNotice(null);
+    setSubmitting(true);
+    try {
+      await login({
+        displayName: displayName.trim(),
+        role: staffRole,
+        accessKey: accessKey.trim(),
+      });
+      router.replace('/verifikasi');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Kunci akses petugas tidak valid.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -138,7 +158,8 @@ export default function AuthScreen() {
           {[
             { id: 'login' as const, label: 'Masuk' },
             { id: 'register' as const, label: 'Daftar OTP' },
-            { id: 'reset' as const, label: 'Reset Sandi' },
+            { id: 'reset' as const, label: 'Reset' },
+            { id: 'staff' as const, label: 'Petugas' },
           ].map((tab) => (
             <Pressable
               key={tab.id}
@@ -162,48 +183,90 @@ export default function AuthScreen() {
               ? 'Masuk Akun Pelapor ResQMap'
               : mode === 'register'
                 ? 'Pendaftaran Akun + Verifikasi Email'
-                : 'Pemulihan Kata Sandi via OTP'}
+                : mode === 'staff'
+                  ? 'Masuk Portal Verifikator / Admin'
+                  : 'Pemulihan Kata Sandi via OTP'}
           </Text>
           <Text style={styles.subtitle}>
             Token sesi disimpan aman di Android Keystore / iOS Keychain via Expo SecureStore.
           </Text>
 
-          {mode === 'register' && (
+          {(mode === 'register' || mode === 'staff') && (
             <View style={styles.field}>
-              <Text style={styles.label}>Nama Lengkap / Organisasi *</Text>
+              <Text style={styles.label}>
+                {mode === 'staff' ? 'Nama Petugas / Verifikator *' : 'Nama Lengkap / Organisasi *'}
+              </Text>
               <TextInput
                 value={displayName}
                 onChangeText={setDisplayName}
-                placeholder="Contoh: Relawan Posko Flores Timur"
+                placeholder={
+                  mode === 'staff' ? 'Nama Reviewer / Administrator' : 'Contoh: Relawan Posko Flores Timur'
+                }
                 style={styles.input}
               />
             </View>
           )}
 
-          <View style={styles.field}>
-            <Text style={styles.label}>Email *</Text>
-            <TextInput
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              placeholder="nama@domain.id"
-              style={styles.input}
-            />
-          </View>
+          {mode === 'staff' ? (
+            <>
+              <View style={styles.field}>
+                <Text style={styles.label}>Peran Akses *</Text>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  {(['MODERATOR', 'ADMIN'] as const).map((r) => (
+                    <Pressable
+                      key={r}
+                      onPress={() => setStaffRole(r)}
+                      style={[
+                        styles.tabBtn,
+                        staffRole === r && styles.tabBtnActive,
+                      ]}
+                    >
+                      <Text style={[styles.tabText, staffRole === r && { color: '#ffffff' }]}>
+                        {r}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+              <View style={styles.field}>
+                <Text style={styles.label}>Kunci Akses Server *</Text>
+                <TextInput
+                  value={accessKey}
+                  onChangeText={setAccessKey}
+                  secureTextEntry
+                  placeholder="Masukkan kunci akses petugas"
+                  style={styles.input}
+                />
+              </View>
+            </>
+          ) : (
+            <>
+              <View style={styles.field}>
+                <Text style={styles.label}>Email *</Text>
+                <TextInput
+                  value={email}
+                  onChangeText={setEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  placeholder="nama@domain.id"
+                  style={styles.input}
+                />
+              </View>
 
-          <View style={styles.field}>
-            <Text style={styles.label}>
-              {mode === 'reset' ? 'Kata Sandi Baru (min. 8 karakter) *' : 'Kata Sandi *'}
-            </Text>
-            <TextInput
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              placeholder="Minimal 8 karakter"
-              style={styles.input}
-            />
-          </View>
+              <View style={styles.field}>
+                <Text style={styles.label}>
+                  {mode === 'reset' ? 'Kata Sandi Baru (min. 8 karakter) *' : 'Kata Sandi *'}
+                </Text>
+                <TextInput
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry
+                  placeholder="Minimal 8 karakter"
+                  style={styles.input}
+                />
+              </View>
+            </>
+          )}
 
           {((mode === 'register' && otpSentTo) || (mode === 'reset' && resetRequested)) && (
             <View style={styles.field}>
@@ -227,6 +290,14 @@ export default function AuthScreen() {
               label={submitting ? 'Memverifikasi…' : 'Masuk Sekarang'}
               disabled={submitting}
               onPress={() => void handleLogin()}
+            />
+          )}
+
+          {mode === 'staff' && (
+            <PrimaryButton
+              label={submitting ? 'Memverifikasi Kunci…' : 'Masuk Portal Verifikator'}
+              disabled={submitting}
+              onPress={() => void handleStaffLogin()}
             />
           )}
 

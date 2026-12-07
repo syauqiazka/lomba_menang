@@ -1,12 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type {
   AidCategory,
+  AidDeliveryStage,
   AidPriority,
   AidReconciliationSummaryDTO,
   CommunityReportCategory,
   DisasterEventDetailDTO,
   DisasterEventSummaryDTO,
   DisasterIncidentDTO,
+  EvidencePhotoAttachment,
 } from '../types/api';
 
 const KEYS = {
@@ -43,13 +45,16 @@ export interface CachedPublicSnapshot {
 }
 
 export interface ReportDraft {
-  mode: 'need' | 'community';
+  mode: 'need' | 'delivery' | 'community';
   disasterEventId: string;
   provinceCode: string;
   regencyName: string;
   aidCategory: AidCategory;
   communityCategory: CommunityReportCategory;
   priority: AidPriority;
+  deliveryStage: AidDeliveryStage;
+  providerName: string;
+  recipientDescription: string;
   itemName: string;
   quantity: string;
   unit: string;
@@ -72,6 +77,24 @@ export interface QueuedNeedPayload {
   priority: AidPriority;
   description: string;
   sourceName: string;
+  evidencePhoto?: EvidencePhotoAttachment;
+}
+
+export interface QueuedDeliveryPayload {
+  kind: 'delivery';
+  disasterEventId: string;
+  regionCode: string;
+  regionName: string;
+  category: AidCategory;
+  itemName: string;
+  quantity: number;
+  unit: string;
+  deliveryStage: AidDeliveryStage;
+  deliveryDate: string;
+  receivedDate?: string;
+  recipientDescription: string;
+  providerName: string;
+  evidencePhoto?: EvidencePhotoAttachment;
 }
 
 export interface QueuedCommunityPayload {
@@ -83,9 +106,13 @@ export interface QueuedCommunityPayload {
   provinceName: string;
   regencyName: string;
   honestyConfirmed: true;
+  evidencePhoto?: EvidencePhotoAttachment;
 }
 
-export type QueuedSubmissionPayload = QueuedNeedPayload | QueuedCommunityPayload;
+export type QueuedSubmissionPayload =
+  | QueuedNeedPayload
+  | QueuedDeliveryPayload
+  | QueuedCommunityPayload;
 
 export interface QueuedSubmission {
   clientSubmissionId: string;

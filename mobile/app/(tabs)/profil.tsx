@@ -38,7 +38,13 @@ export default function ProfilScreen() {
                 Email: {user.emailMasked} ({user.emailVerified ? 'Terverifikasi' : 'Belum terverifikasi'})
               </Text>
             ) : null}
-            <View style={{ marginTop: SPACING.md }}>
+            <View style={{ marginTop: SPACING.md, gap: 8 }}>
+              {(user.role === 'MODERATOR' || user.role === 'ADMIN') && (
+                <PrimaryButton
+                  label="Buka Portal Verifikator"
+                  onPress={() => router.push('/verifikasi')}
+                />
+              )}
               <PrimaryButton variant="danger" label="Keluar" onPress={() => void logout()} />
             </View>
           </>

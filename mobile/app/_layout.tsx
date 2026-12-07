@@ -48,6 +48,7 @@ function RootNavigator() {
       <Stack.Screen name="auth" options={{ title: 'Masuk / Daftar Akun' }} />
       <Stack.Screen name="kejadian/[id]" options={{ title: 'Detail Kejadian & Selisih' }} />
       <Stack.Screen name="asisten" options={{ title: 'Asisten Analis AI (Read-Only)' }} />
+      <Stack.Screen name="verifikasi" options={{ title: 'Portal Verifikator' }} />
     </Stack>
   );
 }

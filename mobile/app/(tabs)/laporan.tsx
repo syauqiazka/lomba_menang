@@ -27,10 +27,13 @@ import {
 import { COLORS, RADII, SPACING } from '../../src/theme/tokens';
 import {
   AID_CATEGORY_LABELS,
+  AID_DELIVERY_STAGE_LABELS,
   COMMUNITY_CATEGORY_LABELS,
   type AidCategory,
+  type AidDeliveryStage,
   type AidPriority,
   type CommunityReportCategory,
+  type EvidencePhotoAttachment,
 } from '../../src/types/api';
 
 const PRIORITY_OPTIONS = [
@@ -45,7 +48,7 @@ export default function LaporanScreen() {
   const { user, events, isOnline, isUsingCachedData, lastSyncedAt, queue, submitFieldReport } =
     useApp();
 
-  const [mode, setMode] = useState<'need' | 'community'>('need');
+  const [mode, setMode] = useState<'need' | 'delivery' | 'community'>('need');
   const [disasterEventId, setDisasterEventId] = useState(events[0]?.id ?? '');
   const [provinceCode, setProvinceCode] = useState('53');
   const [regencyName, setRegencyName] = useState('Kab. Flores Timur');
@@ -53,6 +56,9 @@ export default function LaporanScreen() {
   const [communityCategory, setCommunityCategory] =
     useState<CommunityReportCategory>('ROAD_ACCESS');
   const [priority, setPriority] = useState<AidPriority>('CRITICAL');
+  const [deliveryStage, setDeliveryStage] = useState<AidDeliveryStage>('CONFIRMED_RECEIVED');
+  const [providerName, setProviderName] = useState('');
+  const [recipientDescription, setRecipientDescription] = useState('');
 
   const [itemName, setItemName] = useState('');
   const [quantity, setQuantity] = useState('');
@@ -61,7 +67,7 @@ export default function LaporanScreen() {
   const [description, setDescription] = useState('');
   const [sourceName, setSourceName] = useState('Relawan Posko Lapangan');
   const [honestyConfirmed, setHonestyConfirmed] = useState(false);
-  const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [photoAttachment, setPhotoAttachment] = useState<EvidencePhotoAttachment | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +83,9 @@ export default function LaporanScreen() {
       setAidCategory(draft.aidCategory);
       setCommunityCategory(draft.communityCategory);
       setPriority(draft.priority);
+      if (draft.deliveryStage) setDeliveryStage(draft.deliveryStage);
+      if (draft.providerName) setProviderName(draft.providerName);
+      if (draft.recipientDescription) setRecipientDescription(draft.recipientDescription);
       setItemName(draft.itemName);
       setQuantity(draft.quantity);
       setUnit(draft.unit);
@@ -103,6 +112,9 @@ export default function LaporanScreen() {
         aidCategory,
         communityCategory,
         priority,
+        deliveryStage,
+        providerName,
+        recipientDescription,
         itemName,
         quantity,
         unit,
@@ -117,14 +129,17 @@ export default function LaporanScreen() {
   }, [
     aidCategory,
     communityCategory,
+    deliveryStage,
     description,
     disasterEventId,
     honestyConfirmed,
     itemName,
     mode,
     priority,
+    providerName,
     provinceCode,
     quantity,
+    recipientDescription,
     regencyName,
     sourceName,
     title,
@@ -142,8 +157,20 @@ export default function LaporanScreen() {
       quality: 0.75,
       exif: false,
     });
-    if (!result.canceled && result.assets[0]?.uri) {
-      setPhotoUri(result.assets[0].uri);
+    const asset = result.assets?.[0];
+    if (!result.canceled && asset?.uri) {
+      const inferredName =
+        asset.fileName ||
+        asset.uri.split('/').pop() ||
+        `bukti-${Date.now()}.jpg`;
+      const inferredMime =
+        asset.mimeType ||
+        (inferredName.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg');
+      setPhotoAttachment({
+        uri: asset.uri,
+        fileName: inferredName,
+        mimeType: inferredMime,
+      });
     }
   }
 
@@ -152,11 +179,6 @@ export default function LaporanScreen() {
     setSuccessMsg(null);
     const prov = INDONESIAN_PROVINCES.find((p) => p.code === provinceCode);
     const provName = prov?.name ?? `Wilayah ${provinceCode}`;
-
-    if (description.trim().length < 15) {
-      setError('Deskripsi kondisi/kebutuhan wajib minimal 15 karakter.');
-      return;
-    }
 
     setSubmitting(true);
     try {
@@ -168,6 +190,10 @@ export default function LaporanScreen() {
         }
         if (itemName.trim().length < 2 || !Number.isFinite(parsedQty) || parsedQty <= 0) {
           setError('Nama barang dan jumlah positif wajib diisi dengan benar.');
+          return;
+        }
+        if (description.trim().length < 15) {
+          setError('Deskripsi kebutuhan wajib minimal 15 karakter.');
           return;
         }
 
@@ -183,19 +209,82 @@ export default function LaporanScreen() {
           priority,
           description: description.trim(),
           sourceName: sourceName.trim() || user?.displayName || 'Pelapor Lapangan',
+          ...(photoAttachment ? { evidencePhoto: photoAttachment } : {}),
         });
 
         await clearReportDraft();
         setItemName('');
         setQuantity('');
         setDescription('');
-        setPhotoUri(null);
+        setPhotoAttachment(null);
         setSuccessMsg(
           res.queued
-            ? `Mode offline aktif: Catatan kebutuhan disimpan ke antrean sinkronisasi (${res.referenceId}) dan akan dikirim otomatis saat internet tersedia.`
-            : `Kebutuhan berhasil tercatat (ID: ${res.referenceId}) dengan status Belum Diverifikasi.`
+            ? `Mode offline aktif: Catatan kebutuhan (${res.referenceId}) diantrekan beserta ${
+                photoAttachment ? 'foto bukti ' : ''
+              }untuk dikirim otomatis saat koneksi kembali.`
+            : `Kebutuhan tercatat (ID: ${res.referenceId}, status Belum Diverifikasi)${
+                res.evidenceUploaded
+                  ? ' · Foto bukti berhasil diunggah & dibersihkan EXIF.'
+                  : res.evidenceWarning
+                    ? ` · Catatan: ${res.evidenceWarning}`
+                    : ''
+              }`
+        );
+      } else if (mode === 'delivery') {
+        const parsedQty = Number.parseFloat(quantity);
+        if (!disasterEventId) {
+          setError('Pilih kejadian bencana terlebih dahulu.');
+          return;
+        }
+        if (itemName.trim().length < 2 || !Number.isFinite(parsedQty) || parsedQty <= 0) {
+          setError('Nama barang dan jumlah positif wajib diisi dengan benar.');
+          return;
+        }
+        if (providerName.trim().length < 2 || recipientDescription.trim().length < 8) {
+          setError('Nama lembaga penyedia (>= 2 huruf) dan keterangan penerima (>= 8 huruf) wajib diisi.');
+          return;
+        }
+
+        const todayIso = new Date().toISOString();
+        const res = await submitFieldReport({
+          kind: 'delivery',
+          disasterEventId,
+          regionCode: provinceCode,
+          regionName: provName,
+          category: aidCategory,
+          itemName: itemName.trim(),
+          quantity: parsedQty,
+          unit: unit.trim() || 'unit',
+          deliveryStage,
+          deliveryDate: todayIso,
+          ...(deliveryStage === 'CONFIRMED_RECEIVED' ? { receivedDate: todayIso } : {}),
+          recipientDescription: recipientDescription.trim(),
+          providerName: providerName.trim(),
+          ...(photoAttachment ? { evidencePhoto: photoAttachment } : {}),
+        });
+
+        await clearReportDraft();
+        setItemName('');
+        setQuantity('');
+        setProviderName('');
+        setRecipientDescription('');
+        setPhotoAttachment(null);
+        setSuccessMsg(
+          res.queued
+            ? `Mode offline aktif: Penyaluran (${res.referenceId}) disimpan ke antrean sinkronisasi.`
+            : `Penyaluran (${AID_DELIVERY_STAGE_LABELS[deliveryStage]}) tercatat (ID: ${res.referenceId}, status Belum Diverifikasi)${
+                res.evidenceUploaded
+                  ? ' · Foto bukti berhasil diunggah & dibersihkan EXIF.'
+                  : res.evidenceWarning
+                    ? ` · Catatan: ${res.evidenceWarning}`
+                    : ''
+              }`
         );
       } else {
+        if (description.trim().length < 15) {
+          setError('Deskripsi kondisi lapangan wajib minimal 15 karakter.');
+          return;
+        }
         if (title.trim().length < 5 || regencyName.trim().length < 3 || !honestyConfirmed) {
           setError('Judul, kab/kota, deskripsi, dan pernyataan kejujuran wajib diisi.');
           return;
@@ -210,17 +299,24 @@ export default function LaporanScreen() {
           provinceName: provName,
           regencyName: regencyName.trim(),
           honestyConfirmed: true,
+          ...(photoAttachment ? { evidencePhoto: photoAttachment } : {}),
         });
 
         await clearReportDraft();
         setTitle('');
         setDescription('');
         setHonestyConfirmed(false);
-        setPhotoUri(null);
+        setPhotoAttachment(null);
         setSuccessMsg(
           res.queued
-            ? `Mode offline aktif: Laporan komunitas diantrekan (${res.referenceId}) dan akan dikirim otomatis saat koneksi kembali.`
-            : `Laporan komunitas berhasil dikirim (ID: ${res.referenceId}) menuju antrean moderasi manusia.`
+            ? `Mode offline aktif: Laporan komunitas (${res.referenceId}) diantrekan.`
+            : `Laporan komunitas dikirim (ID: ${res.referenceId}) ke antrean moderasi manusia${
+                res.evidenceUploaded
+                  ? ' · Foto bukti berhasil diunggah.'
+                  : res.evidenceWarning
+                    ? ` · Catatan: ${res.evidenceWarning}`
+                    : ''
+              }`
         );
       }
     } catch (err) {
@@ -240,40 +336,42 @@ export default function LaporanScreen() {
       />
 
       {!user ? (
-        <EmptyStateCard
-          title="Masuk Diperlukan untuk Mengirim Laporan"
-          message="Untuk menjaga integritas data dan riwayat audit, Anda perlu masuk terlebih dahulu. Draf formulir tetap dapat dipersiapkan."
-          icon="lock-closed-outline"
-        />
-      ) : null}
-
-      {!user ? (
-        <View style={{ marginVertical: SPACING.md }}>
-          <PrimaryButton
-            label="Masuk / Daftar Akun Sekarang"
-            onPress={() => router.push('/auth')}
+        <>
+          <EmptyStateCard
+            title="Masuk Diperlukan untuk Mengirim Laporan"
+            message="Untuk menjaga integritas data dan riwayat audit, Anda perlu masuk terlebih dahulu. Draf formulir tetap dapat dipersiapkan."
+            icon="lock-closed-outline"
           />
-        </View>
+          <View style={{ marginVertical: SPACING.md }}>
+            <PrimaryButton
+              label="Masuk / Daftar Akun Sekarang"
+              onPress={() => router.push('/auth')}
+            />
+          </View>
+        </>
       ) : null}
 
       <SectionCard>
         <View style={styles.tabRow}>
-          <Pressable
-            onPress={() => setMode('need')}
-            style={[styles.tabBtn, mode === 'need' && styles.tabBtnActive]}
-          >
-            <Text style={[styles.tabText, mode === 'need' && { color: '#ffffff' }]}>
-              Catat Kebutuhan
-            </Text>
-          </Pressable>
-          <Pressable
-            onPress={() => setMode('community')}
-            style={[styles.tabBtn, mode === 'community' && styles.tabBtnActive]}
-          >
-            <Text style={[styles.tabText, mode === 'community' && { color: '#ffffff' }]}>
-              Laporan Komunitas
-            </Text>
-          </Pressable>
+          {[
+            { id: 'need' as const, label: 'Kebutuhan' },
+            { id: 'delivery' as const, label: 'Penyaluran' },
+            { id: 'community' as const, label: 'Komunitas' },
+          ].map((t) => (
+            <Pressable
+              key={t.id}
+              onPress={() => {
+                setMode(t.id);
+                setError(null);
+                setSuccessMsg(null);
+              }}
+              style={[styles.tabBtn, mode === t.id && styles.tabBtnActive]}
+            >
+              <Text style={[styles.tabText, mode === t.id && { color: '#ffffff' }]}>
+                {t.label}
+              </Text>
+            </Pressable>
+          ))}
         </View>
 
         <View style={styles.privacyBanner}>
@@ -283,7 +381,7 @@ export default function LaporanScreen() {
           </Text>
         </View>
 
-        {mode === 'need' ? (
+        {mode === 'need' || mode === 'delivery' ? (
           <>
             <PickerField
               label="Kejadian Bencana *"
@@ -306,7 +404,7 @@ export default function LaporanScreen() {
               }))}
             />
             <PickerField
-              label="Kategori Kebutuhan *"
+              label="Kategori Bantuan / Kebutuhan *"
               value={aidCategory}
               onChange={(val) => setAidCategory(val as AidCategory)}
               options={(Object.keys(AID_CATEGORY_LABELS) as AidCategory[]).map((k) => ({
@@ -314,14 +412,31 @@ export default function LaporanScreen() {
                 label: AID_CATEGORY_LABELS[k],
               }))}
             />
-            <PickerField
-              label="Tingkat Prioritas *"
-              value={priority}
-              onChange={(val) => setPriority(val as AidPriority)}
-              options={PRIORITY_OPTIONS}
-            />
 
-            <Text style={styles.label}>Nama Barang / Kebutuhan *</Text>
+            {mode === 'need' ? (
+              <PickerField
+                label="Tingkat Prioritas *"
+                value={priority}
+                onChange={(val) => setPriority(val as AidPriority)}
+                options={PRIORITY_OPTIONS}
+              />
+            ) : (
+              <PickerField
+                label="Tahap Penyaluran *"
+                value={deliveryStage}
+                onChange={(val) => setDeliveryStage(val as AidDeliveryStage)}
+                options={(Object.keys(AID_DELIVERY_STAGE_LABELS) as AidDeliveryStage[]).map((st) => ({
+                  value: st,
+                  label: AID_DELIVERY_STAGE_LABELS[st],
+                  subtitle:
+                    st === 'CONFIRMED_RECEIVED'
+                      ? 'Dapat mengurangi sisa kebutuhan setelah diverifikasi'
+                      : 'Dicatat terpisah dan tidak mengurangi sisa kebutuhan',
+                }))}
+              />
+            )}
+
+            <Text style={styles.label}>Nama Barang / Logistik *</Text>
             <TextInput
               value={itemName}
               onChangeText={setItemName}
@@ -351,13 +466,45 @@ export default function LaporanScreen() {
               </View>
             </View>
 
-            <Text style={styles.label}>Sumber Laporan Lapangan *</Text>
-            <TextInput
-              value={sourceName}
-              onChangeText={setSourceName}
-              placeholder="Posko / Petugas / BPBD"
-              style={styles.input}
-            />
+            {mode === 'need' ? (
+              <>
+                <Text style={styles.label}>Sumber Laporan Lapangan *</Text>
+                <TextInput
+                  value={sourceName}
+                  onChangeText={setSourceName}
+                  placeholder="Posko / Petugas / BPBD"
+                  style={styles.input}
+                />
+                <Text style={styles.label}>Deskripsi Kondisi / Detail Kebutuhan *</Text>
+                <TextInput
+                  value={description}
+                  onChangeText={setDescription}
+                  multiline
+                  numberOfLines={4}
+                  placeholder="Jelaskan kebutuhan aktual lapangan (min. 15 karakter)..."
+                  style={[styles.input, { minHeight: 96, textAlignVertical: 'top', paddingTop: 10 }]}
+                />
+              </>
+            ) : (
+              <>
+                <Text style={styles.label}>Lembaga / Pengirim Bantuan *</Text>
+                <TextInput
+                  value={providerName}
+                  onChangeText={setProviderName}
+                  placeholder="Contoh: BPBD Prov. NTT / PMI Kab. Flores Timur"
+                  style={styles.input}
+                />
+                <Text style={styles.label}>Posko / Wilayah Penerima &amp; Catatan Bukti *</Text>
+                <TextInput
+                  value={recipientDescription}
+                  onChangeText={setRecipientDescription}
+                  multiline
+                  numberOfLines={3}
+                  placeholder="Contoh: Posko Pengungsian Kec. Wulanggitang, berita acara posko"
+                  style={[styles.input, { minHeight: 82, textAlignVertical: 'top', paddingTop: 10 }]}
+                />
+              </>
+            )}
           </>
         ) : (
           <>
@@ -395,30 +542,40 @@ export default function LaporanScreen() {
               placeholder="Contoh: Jembatan penghubung terputus material longsor"
               style={styles.input}
             />
+            <Text style={styles.label}>Deskripsi Kondisi Lapangan *</Text>
+            <TextInput
+              value={description}
+              onChangeText={setDescription}
+              multiline
+              numberOfLines={4}
+              placeholder="Jelaskan kondisi aktual lapangan (tanpa menyebut data pribadi korban)..."
+              style={[styles.input, { minHeight: 96, textAlignVertical: 'top', paddingTop: 10 }]}
+            />
           </>
         )}
-
-        <Text style={styles.label}>Deskripsi Kondisi / Detail Kebutuhan *</Text>
-        <TextInput
-          value={description}
-          onChangeText={setDescription}
-          multiline
-          numberOfLines={4}
-          placeholder="Jelaskan kondisi aktual lapangan (tanpa menyebut data pribadi korban)..."
-          style={[styles.input, { minHeight: 96, textAlignVertical: 'top', paddingTop: 10 }]}
-        />
 
         <View style={{ marginBottom: SPACING.md }}>
           <PrimaryButton
             variant="secondary"
-            label={photoUri ? 'Ganti Lampiran Foto Bukti (EXIF Nonaktif)' : 'Pilih Foto Bukti (Opsional)'}
+            label={
+              photoAttachment
+                ? `Ganti Foto (${photoAttachment.fileName})`
+                : 'Lampirkan Foto Bukti (Dibersihkan EXIF)'
+            }
             onPress={() => void pickEvidencePhoto()}
           />
-          {photoUri ? (
-            <Image
-              source={{ uri: photoUri }}
-              style={{ width: '100%', height: 150, borderRadius: RADII.md, marginTop: 8 }}
-            />
+          {photoAttachment ? (
+            <View style={{ marginTop: 8, gap: 6 }}>
+              <Image
+                source={{ uri: photoAttachment.uri }}
+                style={{ width: '100%', height: 150, borderRadius: RADII.md }}
+              />
+              <Pressable onPress={() => setPhotoAttachment(null)}>
+                <Text style={{ fontSize: 12, color: COLORS.danger, fontWeight: '600' }}>
+                  Hapus lampiran foto
+                </Text>
+              </Pressable>
+            </View>
           ) : null}
         </View>
 
@@ -445,7 +602,7 @@ export default function LaporanScreen() {
               ? 'Mengirim…'
               : !isOnline
                 ? 'Simpan ke Antrean Offline'
-                : 'Kirim Laporan (Status Awal: Belum Terverifikasi)'
+                : 'Kirim Laporan (Status Awal: Belum Diverifikasi)'
           }
           disabled={!user || submitting}
           onPress={() => void handleSubmit()}
@@ -466,7 +623,7 @@ const styles = StyleSheet.create({
   },
   tabRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 6,
     marginBottom: SPACING.md,
   },
   tabBtn: {
@@ -483,7 +640,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   tabText: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '700',
     color: COLORS.navy,
   },

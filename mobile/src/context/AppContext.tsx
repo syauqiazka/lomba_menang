@@ -10,8 +10,11 @@ import {
   fetchSessionStatus,
   loginMobileSession,
   requestMobileRegisterOtp,
+  submitAidDelivery,
   submitAidNeed,
   submitCommunityReport,
+  uploadAidEvidenceMobile,
+  uploadCommunityEvidenceMobile,
 } from '../lib/api-client';
 import {
   createClientSubmissionId,
@@ -31,6 +34,7 @@ import {
   saveStoredSessionToken,
 } from '../lib/secure-storage';
 import type {
+  AidDeliveryDTO,
   AidNeedDTO,
   AidReconciliationSummaryDTO,
   DisasterEventSummaryDTO,
@@ -54,6 +58,7 @@ interface AppContextValue {
   reconciliation: AidReconciliationSummaryDTO | null;
   incidents: DisasterIncidentDTO[];
   myNeeds: AidNeedDTO[];
+  myDeliveries: AidDeliveryDTO[];
   myReports: PublicCommunityReportDTO[];
   queue: QueuedSubmission[];
   completeOnboarding: () => Promise<void>;
@@ -80,7 +85,12 @@ interface AppContextValue {
   logout: () => Promise<void>;
   submitFieldReport: (
     payload: QueuedSubmissionPayload
-  ) => Promise<{ queued: boolean; referenceId: string }>;
+  ) => Promise<{
+    queued: boolean;
+    referenceId: string;
+    evidenceUploaded?: boolean;
+    evidenceWarning?: string;
+  }>;
   syncOfflineQueue: () => Promise<{ synced: number; failed: number }>;
 }
 
@@ -101,6 +111,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [reconciliation, setReconciliation] = useState<AidReconciliationSummaryDTO | null>(null);
   const [incidents, setIncidents] = useState<DisasterIncidentDTO[]>([]);
   const [myNeeds, setMyNeeds] = useState<AidNeedDTO[]>([]);
+  const [myDeliveries, setMyDeliveries] = useState<AidDeliveryDTO[]>([]);
   const [myReports, setMyReports] = useState<PublicCommunityReportDTO[]>([]);
   const [queue, setQueue] = useState<QueuedSubmission[]>([]);
 
@@ -111,12 +122,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const activeToken = explicitToken ?? token;
       if (!activeToken) {
         setMyNeeds([]);
+        setMyDeliveries([]);
         setMyReports([]);
         return;
       }
       try {
         const res = await fetchMySubmissions(activeToken);
         setMyNeeds(res.needs);
+        setMyDeliveries(res.deliveries);
         setMyReports(res.reports);
       } catch {
         // Keep previously loaded list when offline/interrupted
@@ -176,11 +189,34 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       for (const item of currentQueue) {
         try {
           if (item.payload.kind === 'need') {
-            const { kind: _k, ...needData } = item.payload;
-            await submitAidNeed(token, needData, item.clientSubmissionId);
+            const { kind: _k, evidencePhoto, ...needData } = item.payload;
+            const created = await submitAidNeed(token, needData, item.clientSubmissionId);
+            if (evidencePhoto) {
+              await uploadAidEvidenceMobile(token, {
+                targetType: 'AID_NEED',
+                targetId: created.id,
+                photo: evidencePhoto,
+              }).catch(() => undefined);
+            }
+          } else if (item.payload.kind === 'delivery') {
+            const { kind: _k, evidencePhoto, ...deliveryData } = item.payload;
+            const created = await submitAidDelivery(token, deliveryData, item.clientSubmissionId);
+            if (evidencePhoto) {
+              await uploadAidEvidenceMobile(token, {
+                targetType: 'AID_DELIVERY',
+                targetId: created.id,
+                photo: evidencePhoto,
+              }).catch(() => undefined);
+            }
           } else {
-            const { kind: _k, ...repData } = item.payload;
-            await submitCommunityReport(token, repData, item.clientSubmissionId);
+            const { kind: _k, evidencePhoto, ...repData } = item.payload;
+            const created = await submitCommunityReport(token, repData, item.clientSubmissionId);
+            if (evidencePhoto) {
+              await uploadCommunityEvidenceMobile(token, {
+                reportId: created.id,
+                photo: evidencePhoto,
+              }).catch(() => undefined);
+            }
           }
           synced += 1;
         } catch (err) {
@@ -324,13 +360,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setToken(null);
     setUser(null);
     setMyNeeds([]);
+    setMyDeliveries([]);
     setMyReports([]);
   }, []);
 
   const submitFieldReport = useCallback(
     async (
       payload: QueuedSubmissionPayload
-    ): Promise<{ queued: boolean; referenceId: string }> => {
+    ): Promise<{
+      queued: boolean;
+      referenceId: string;
+      evidenceUploaded?: boolean;
+      evidenceWarning?: string;
+    }> => {
       if (!token) {
         throw new ApiClientError('Masuk terlebih dahulu sebelum mengirim laporan.', 401, 'AUTH_REQUIRED');
       }
@@ -343,16 +385,70 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
 
       try {
+        let recordId = '';
+        let evidenceUploaded = false;
+        let evidenceWarning: string | undefined;
+
         if (payload.kind === 'need') {
-          const { kind: _k, ...needData } = payload;
+          const { kind: _k, evidencePhoto, ...needData } = payload;
           const res = await submitAidNeed(token, needData, submissionId);
-          await refreshMySubmissions(token);
-          return { queued: false, referenceId: res.id };
+          recordId = res.id;
+          if (evidencePhoto) {
+            try {
+              await uploadAidEvidenceMobile(token, {
+                targetType: 'AID_NEED',
+                targetId: recordId,
+                photo: evidencePhoto,
+              });
+              evidenceUploaded = true;
+            } catch (evErr) {
+              evidenceWarning =
+                evErr instanceof Error
+                  ? evErr.message
+                  : 'Catatan kebutuhan tersimpan, tetapi foto bukti gagal diunggah.';
+            }
+          }
+        } else if (payload.kind === 'delivery') {
+          const { kind: _k, evidencePhoto, ...deliveryData } = payload;
+          const res = await submitAidDelivery(token, deliveryData, submissionId);
+          recordId = res.id;
+          if (evidencePhoto) {
+            try {
+              await uploadAidEvidenceMobile(token, {
+                targetType: 'AID_DELIVERY',
+                targetId: recordId,
+                photo: evidencePhoto,
+              });
+              evidenceUploaded = true;
+            } catch (evErr) {
+              evidenceWarning =
+                evErr instanceof Error
+                  ? evErr.message
+                  : 'Catatan penyaluran tersimpan, tetapi foto bukti gagal diunggah.';
+            }
+          }
+        } else {
+          const { kind: _k, evidencePhoto, ...repData } = payload;
+          const res = await submitCommunityReport(token, repData, submissionId);
+          recordId = res.id;
+          if (evidencePhoto) {
+            try {
+              await uploadCommunityEvidenceMobile(token, {
+                reportId: recordId,
+                photo: evidencePhoto,
+              });
+              evidenceUploaded = true;
+            } catch (evErr) {
+              evidenceWarning =
+                evErr instanceof Error
+                  ? evErr.message
+                  : 'Laporan tersimpan, tetapi foto bukti gagal diunggah.';
+            }
+          }
         }
-        const { kind: _k, ...repData } = payload;
-        const res = await submitCommunityReport(token, repData, submissionId);
+
         await refreshMySubmissions(token);
-        return { queued: false, referenceId: res.id };
+        return { queued: false, referenceId: recordId, evidenceUploaded, evidenceWarning };
       } catch (err) {
         // Queue automatically only on network / timeout failure — never swallow validation or auth errors
         if (err instanceof ApiClientError && (err.status === 0 || err.status === 408)) {
@@ -382,6 +478,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         reconciliation,
         incidents,
         myNeeds,
+        myDeliveries,
         myReports,
         queue,
         completeOnboarding,

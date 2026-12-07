@@ -53,6 +53,8 @@ Returns deterministic reconciliation `{ updatedAt, includeSimulation, reconcilia
 
 ### `GET /api/aid/deliveries` & `POST /api/aid/deliveries`
 Records assistance dispatches (`PLEDGED`, `IN_TRANSIT`, `CONFIRMED_RECEIVED`) defaulting to `UNVERIFIED`.
+- `GET`: Supports `scope=mine` (authenticated user sees own delivery submissions).
+- `POST` (**Auth Required**: `APPLICANT | MODERATOR | ADMIN`): Supports `X-Idempotency-Key` / `clientSubmissionId` (replayed retries return `201` with `X-Idempotency-Replayed: true`) and triggers `safeRevalidateTag('aid-data')`.
 
 ### `GET /api/aid/evidence/[id]` & `POST /api/aid/evidence`
 Uploads supporting images/documents (MIME + magic-byte validation, size limit, automatic EXIF/GPS metadata stripping, stored privately in Cloudflare R2/S3, Vercel Blob, or Neon `PrivateFileBlob`). Download enforces IDOR guard (`MODERATOR`/`ADMIN` or owner).

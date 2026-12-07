@@ -186,8 +186,61 @@ export interface AidNeedDTO {
   reportedAt: string;
   verificationStatus: AidVerificationStatus;
   latestReviewNotes?: string;
+  evidenceCount?: number;
+  evidences?: Array<{ id: string; fileName: string; evidenceType: string }>;
   updatedAt: string;
 }
+
+export interface AidDeliveryDTO {
+  id: string;
+  disasterEventId: string;
+  regionCode: string;
+  regionName: string;
+  category: AidCategory;
+  itemName: string;
+  quantity: number;
+  unit: string;
+  deliveryStage: AidDeliveryStage;
+  deliveryDate: string;
+  receivedDate?: string;
+  recipientDescription: string;
+  providerName: string;
+  verificationStatus: AidVerificationStatus;
+  latestReviewNotes?: string;
+  evidenceCount?: number;
+  evidences?: Array<{ id: string; fileName: string; evidenceType: string }>;
+  updatedAt: string;
+}
+
+export interface AidVerificationRecordDTO {
+  id: string;
+  targetType: 'AID_NEED' | 'AID_DELIVERY';
+  needId?: string;
+  deliveryId?: string;
+  verifierRole: UserRole;
+  previousStatus: AidVerificationStatus;
+  newStatus: AidVerificationStatus;
+  notes: string;
+  verifiedAt: string;
+}
+
+export interface AidVerificationQueueDTO {
+  needs: AidNeedDTO[];
+  deliveries: AidDeliveryDTO[];
+  auditTrail: AidVerificationRecordDTO[];
+}
+
+export interface EvidencePhotoAttachment {
+  uri: string;
+  fileName: string;
+  mimeType: string;
+}
+
+export const AID_DELIVERY_STAGE_LABELS: Record<AidDeliveryStage, string> = {
+  PLEDGED: 'Dijanjikan (Belum Diterima)',
+  IN_TRANSIT: 'Dalam Perjalanan',
+  CONFIRMED_RECEIVED: 'Terkonfirmasi Diterima',
+};
 
 export interface PublicCommunityReportDTO {
   id: string;

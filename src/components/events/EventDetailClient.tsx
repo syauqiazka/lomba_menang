@@ -307,9 +307,21 @@ export function EventDetailClient({
                           {row.normalizedUnit}
                         </td>
                         <td className="py-3.5 px-4 text-right font-mono font-bold text-[#b91c1c]">
-                          {row.totalVerifiedNeed > 0
-                            ? `${row.remainingQuantity.toLocaleString("id-ID")} ${row.normalizedUnit}`
-                            : "Belum cukup data"}
+                          {row.totalVerifiedNeed > 0 ? (
+                            <div className="space-y-0.5">
+                              <span>
+                                {row.remainingQuantity.toLocaleString("id-ID")} {row.normalizedUnit}
+                              </span>
+                              {row.surplusQuantity > 0 && (
+                                <span className="block text-[11px] font-medium text-emerald-800">
+                                  Surplus: +{row.surplusQuantity.toLocaleString("id-ID")}{" "}
+                                  {row.normalizedUnit}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            "Belum cukup data"
+                          )}
                         </td>
                         <td className="py-3.5 px-4 min-w-[140px]">
                           {row.fulfillmentPct !== null ? (

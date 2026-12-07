@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createAidNeed, listAidNeedsPaginated } from '@/lib/aid-store';
+import { safeRevalidateTag } from '@/lib/cache-invalidation';
 import {
   extractIdempotencyKey,
   getIdempotentReplay,
@@ -174,6 +175,7 @@ export async function POST(request: Request) {
     status: 201,
     body: responseBody,
   });
+  safeRevalidateTag('aid-data');
 
   return NextResponse.json(
     responseBody,

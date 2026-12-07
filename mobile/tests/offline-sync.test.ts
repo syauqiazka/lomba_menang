@@ -98,30 +98,35 @@ describe('Mobile Offline Snapshot, Drafts, Queue Deduplication & SecureStore', (
     expect(formatWibTimestamp(loaded?.syncedAt)).toContain('WIB');
   });
 
-  it('preserves report drafts locally and deduplicates offline queue submissions by clientSubmissionId', async () => {
+  it('preserves delivery drafts and deduplicates offline delivery + photo queue items', async () => {
     await saveReportDraft({
-      mode: 'need',
+      mode: 'delivery',
       disasterEventId: 'ev-1',
       provinceCode: '53',
       regencyName: 'Kab. Flores Timur',
       aidCategory: 'CLEAN_WATER',
       communityCategory: 'ROAD_ACCESS',
       priority: 'CRITICAL',
+      deliveryStage: 'CONFIRMED_RECEIVED',
+      providerName: 'PMI NTT',
+      recipientDescription: 'Posko Pengungsian Wulanggitang',
       itemName: 'Air Mineral',
       quantity: '200',
       unit: 'liter',
       title: '',
-      description: 'Posko pengungsian kekurangan air bersih.',
+      description: 'Penyaluran air bersih ke posko pengungsian.',
       sourceName: 'Relawan',
       honestyConfirmed: true,
       savedAt: '2026-12-07T11:00:00.000Z',
     });
 
-    expect((await loadReportDraft())?.itemName).toBe('Air Mineral');
+    const draft = await loadReportDraft();
+    expect(draft?.mode).toBe('delivery');
+    expect(draft?.providerName).toBe('PMI NTT');
 
     const firstQueue = await enqueueSubmission(
       {
-        kind: 'need',
+        kind: 'delivery',
         disasterEventId: 'ev-1',
         regionCode: '53',
         regionName: 'Nusa Tenggara Timur',
@@ -129,15 +134,23 @@ describe('Mobile Offline Snapshot, Drafts, Queue Deduplication & SecureStore', (
         itemName: 'Air Mineral',
         quantity: 200,
         unit: 'liter',
-        priority: 'CRITICAL',
-        description: 'Posko pengungsian kekurangan air bersih.',
-        sourceName: 'Relawan',
+        deliveryStage: 'CONFIRMED_RECEIVED',
+        deliveryDate: '2026-12-07T11:00:00.000Z',
+        receivedDate: '2026-12-07T11:30:00.000Z',
+        recipientDescription: 'Posko Pengungsian Wulanggitang',
+        providerName: 'PMI NTT',
+        evidencePhoto: {
+          uri: 'file:///tmp/photo.jpg',
+          fileName: 'photo.jpg',
+          mimeType: 'image/jpeg',
+        },
       },
-      'mob-id-fixed-001'
+      'mob-deliv-fixed-001'
     );
     expect(firstQueue).toHaveLength(1);
+    expect(firstQueue[0]?.payload.evidencePhoto?.fileName).toBe('photo.jpg');
 
-    const dupQueue = await enqueueSubmission(firstQueue[0].payload, 'mob-id-fixed-001');
+    const dupQueue = await enqueueSubmission(firstQueue[0].payload, 'mob-deliv-fixed-001');
     expect(dupQueue).toHaveLength(1);
 
     await clearReportDraft();

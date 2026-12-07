@@ -1,4 +1,4 @@
-import { cacheLife } from 'next/cache';
+import { cacheLife, cacheTag } from 'next/cache';
 import {
   getDisasterEventDetailWithTimeline,
   getReconciliationOverview,
@@ -66,6 +66,7 @@ export async function getCachedMapBundle() {
 export async function getCachedDisasterEvents() {
   'use cache';
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
+  cacheTag('aid-data');
 
   return listDisasterEventsWithSummary({
     includeSimulation: false,
@@ -77,6 +78,7 @@ export async function getCachedDisasterEvents() {
 export async function getCachedEventDetail(eventId: string) {
   'use cache';
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
+  cacheTag('aid-data');
 
   return getDisasterEventDetailWithTimeline(eventId, {
     includeSimulation: false,
@@ -111,6 +113,7 @@ export async function getCachedTrendsDefault() {
 export async function getCachedAidOverview() {
   'use cache';
   cacheLife({ stale: 30, revalidate: 30, expire: 180 });
+  cacheTag('aid-data');
 
   const [evResult, summary] = await Promise.all([
     listDisasterEventsWithSummary({
@@ -130,6 +133,7 @@ export async function getCachedAidOverview() {
 export async function getCachedCommunityFeed() {
   'use cache';
   cacheLife({ stale: 30, revalidate: 30, expire: 180 });
+  cacheTag('community-data');
 
   return queryPublicCommunityReportsPaginated({
     page: 1,

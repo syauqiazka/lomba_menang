@@ -1,15 +1,23 @@
 import Constants from 'expo-constants';
 import type {
+  AidDeliveryDTO,
   AidNeedDTO,
   AidReconciliationSummaryDTO,
+  AidVerificationQueueDTO,
+  AidVerificationStatus,
   DisasterEventDetailDTO,
   DisasterEventSummaryDTO,
   DisasterIncidentDTO,
+  EvidencePhotoAttachment,
   PublicCommunityReportDTO,
   SessionUser,
   UserRole,
 } from '../types/api';
-import type { QueuedCommunityPayload, QueuedNeedPayload } from './offline-store';
+import type {
+  QueuedCommunityPayload,
+  QueuedDeliveryPayload,
+  QueuedNeedPayload,
+} from './offline-store';
 
 export class ApiClientError extends Error {
   status: number;
@@ -51,7 +59,8 @@ export async function apiRequest<T>(
   const headers: Record<string, string> = {
     Accept: 'application/json',
   };
-  if (options.body !== undefined) {
+  const isMultipart = typeof FormData !== 'undefined' && options.body instanceof FormData;
+  if (options.body !== undefined && !isMultipart) {
     headers['Content-Type'] = 'application/json';
   }
   if (options.token) {
@@ -65,7 +74,12 @@ export async function apiRequest<T>(
     const res = await fetch(url, {
       method: options.method ?? 'GET',
       headers,
-      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      body:
+        options.body === undefined
+          ? undefined
+          : isMultipart
+            ? (options.body as FormData)
+            : JSON.stringify(options.body),
       signal: controller.signal,
     });
 
@@ -215,10 +229,14 @@ export async function fetchMapIncidents(): Promise<{
 
 export async function fetchMySubmissions(token: string): Promise<{
   needs: AidNeedDTO[];
+  deliveries: AidDeliveryDTO[];
   reports: PublicCommunityReportDTO[];
 }> {
-  const [needsRes, reportsRes] = await Promise.all([
+  const [needsRes, deliveriesRes, reportsRes] = await Promise.all([
     apiRequest<{ needs: AidNeedDTO[] }>('/api/aid/needs?scope=mine&limit=30', { token }),
+    apiRequest<{ deliveries: AidDeliveryDTO[] }>('/api/aid/deliveries?scope=mine&limit=30', {
+      token,
+    }),
     apiRequest<{ reports: PublicCommunityReportDTO[] }>(
       '/api/community/reports?scope=mine&limit=30',
       { token }
@@ -226,13 +244,14 @@ export async function fetchMySubmissions(token: string): Promise<{
   ]);
   return {
     needs: needsRes.needs ?? [],
+    deliveries: deliveriesRes.deliveries ?? [],
     reports: reportsRes.reports ?? [],
   };
 }
 
 export async function submitAidNeed(
   token: string,
-  payload: Omit<QueuedNeedPayload, 'kind'>,
+  payload: Omit<QueuedNeedPayload, 'kind' | 'evidencePhoto'>,
   clientSubmissionId: string
 ): Promise<{ id: string }> {
   const res = await apiRequest<{ ok: boolean; need: { id: string } }>('/api/aid/needs', {
@@ -247,9 +266,29 @@ export async function submitAidNeed(
   return { id: res.need.id };
 }
 
+export async function submitAidDelivery(
+  token: string,
+  payload: Omit<QueuedDeliveryPayload, 'kind' | 'evidencePhoto'>,
+  clientSubmissionId: string
+): Promise<{ id: string }> {
+  const res = await apiRequest<{ ok: boolean; delivery: { id: string } }>(
+    '/api/aid/deliveries',
+    {
+      method: 'POST',
+      token,
+      idempotencyKey: clientSubmissionId,
+      body: {
+        ...payload,
+        clientSubmissionId,
+      },
+    }
+  );
+  return { id: res.delivery.id };
+}
+
 export async function submitCommunityReport(
   token: string,
-  payload: Omit<QueuedCommunityPayload, 'kind'>,
+  payload: Omit<QueuedCommunityPayload, 'kind' | 'evidencePhoto'>,
   clientSubmissionId: string
 ): Promise<{ id: string }> {
   const res = await apiRequest<{ report: { id: string } }>('/api/community/reports', {
@@ -262,6 +301,84 @@ export async function submitCommunityReport(
     },
   });
   return { id: res.report.id };
+}
+
+export async function uploadAidEvidenceMobile(
+  token: string,
+  params: {
+    targetType: 'AID_NEED' | 'AID_DELIVERY';
+    targetId: string;
+    evidenceType?: string;
+    description?: string;
+    privacyLevel?: 'PUBLIC_REDACTED' | 'RESTRICTED_VERIFIER';
+    photo: EvidencePhotoAttachment;
+  }
+): Promise<{ id: string }> {
+  const formData = new FormData();
+  formData.append('targetType', params.targetType);
+  formData.append('targetId', params.targetId);
+  formData.append('evidenceType', params.evidenceType ?? 'FOTO_LAPANGAN');
+  formData.append('privacyLevel', params.privacyLevel ?? 'RESTRICTED_VERIFIER');
+  if (params.description) {
+    formData.append('description', params.description);
+  }
+  formData.append('file', {
+    uri: params.photo.uri,
+    name: params.photo.fileName || 'evidence.jpg',
+    type: params.photo.mimeType || 'image/jpeg',
+  } as unknown as Blob);
+
+  const res = await apiRequest<{ ok: boolean; evidence: { id: string } }>('/api/aid/evidence', {
+    method: 'POST',
+    token,
+    timeoutMs: 25_000,
+    body: formData,
+  });
+  return { id: res.evidence.id };
+}
+
+export async function uploadCommunityEvidenceMobile(
+  token: string,
+  params: {
+    reportId: string;
+    photo: EvidencePhotoAttachment;
+  }
+): Promise<{ id: string }> {
+  const formData = new FormData();
+  formData.append('reportId', params.reportId);
+  formData.append('file', {
+    uri: params.photo.uri,
+    name: params.photo.fileName || 'community-evidence.jpg',
+    type: params.photo.mimeType || 'image/jpeg',
+  } as unknown as Blob);
+
+  const res = await apiRequest<{ evidence: { id: string } }>('/api/community/evidence', {
+    method: 'POST',
+    token,
+    timeoutMs: 25_000,
+    body: formData,
+  });
+  return { id: res.evidence.id };
+}
+
+export async function fetchVerificationQueue(token: string): Promise<AidVerificationQueueDTO> {
+  return apiRequest<AidVerificationQueueDTO>('/api/aid/verify', { token });
+}
+
+export async function submitVerificationDecision(
+  token: string,
+  payload: {
+    targetType: 'AID_NEED' | 'AID_DELIVERY';
+    targetId: string;
+    nextStatus: Exclude<AidVerificationStatus, 'UNVERIFIED'>;
+    notes: string;
+  }
+): Promise<{ currentStatus: AidVerificationStatus }> {
+  return apiRequest<{ currentStatus: AidVerificationStatus }>('/api/aid/verify', {
+    method: 'POST',
+    token,
+    body: payload,
+  });
 }
 
 export async function askDisasterAssistant(message: string): Promise<{

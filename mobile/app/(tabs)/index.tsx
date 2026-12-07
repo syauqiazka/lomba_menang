@@ -132,6 +132,9 @@ export default function BerandaScreen() {
                 </View>
                 <Text style={styles.gapText}>
                   Sisa {row.remainingQuantity} {row.normalizedUnit}
+                  {row.surplusQuantity > 0
+                    ? ` (+${row.surplusQuantity})`
+                    : ''}
                 </Text>
               </Pressable>
             ))}

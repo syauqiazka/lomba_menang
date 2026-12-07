@@ -110,6 +110,9 @@ export default function EventDetailScreen() {
               <Text style={styles.meta}>
                 Dijanjikan/Jalan (tidak dihitung diterima): {row.pledgedOrInTransitQuantity}{' '}
                 {row.normalizedUnit} · Sisa Kebutuhan: {row.remainingQuantity} {row.normalizedUnit}
+                {row.surplusQuantity > 0
+                  ? ` · Surplus: +${row.surplusQuantity} ${row.normalizedUnit}`
+                  : ''}
               </Text>
             </View>
           ))

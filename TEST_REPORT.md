@@ -13,10 +13,10 @@
 | Security Static Guard | `npm run security:check` | **PASS (exit 0)** | `0` forbidden sinks (`dangerouslySetInnerHTML`, `innerHTML`, `eval`, `child_process`), `0` hardcoded credentials, CSP & `src/proxy.ts` active |
 | TypeScript Strict Check | `npm run typecheck` | **PASS (exit 0)** | `tsc --noEmit` across Web + shared APIs/tests, `0` errors |
 | ESLint Check | `npm run lint` | **PASS (exit 0)** | `eslint` across `src/`, `0` errors, `0` warnings |
-| Unit, Integration & E2E Suite | `npm test` (`vitest run`) | **PASS (13/13 files, 103/103 tests)** | Ran in `12.62s` covering aid reconciliation + SI metric scale conversions, unit guards, Bearer + cookie auth, OTP reset/verify, idempotency, community safety & moderation, GeoJSON bounds, BMKG telemetry, ADK + read-only MCP, privacy hardening, and 11-step E2E flow |
-| Production Next.js Build | `npm run build` (`prisma generate && next build`) | **PASS (exit 0)** | Compiled in `14.7s`, TypeScript in `15.3s`, generated `51/51` routes with `cacheComponents: true` and `partialPrefetching: true` |
+| Unit, Integration & E2E Suite | `npm test` (`vitest run`) | **PASS (14/14 files, 104/104 tests)** | Ran in `12.21s` covering aid reconciliation + SI metric scale conversions + surplus, unit guards, Bearer + cookie auth, OTP reset/verify, idempotent need/delivery/community submissions, multipart PNG evidence uploads, RBAC & anti-self-approval, community safety & moderation, GeoJSON bounds, BMKG telemetry, ADK + read-only MCP, privacy hardening, and full cross-platform E2E |
+| Production Next.js Build | `npm run build` (`prisma generate && next build`) | **PASS (exit 0)** | Compiled in `18.8s`, TypeScript in `20.5s`, generated `51/51` routes with `cacheComponents: true`, `cacheTag` (`aid-data`, `community-data`), and `partialPrefetching: true` |
 
-### Web Vitest Suite Breakdown (13 Files · 103 Tests)
+### Web Vitest Suite Breakdown (14 Files · 104 Tests)
 - `tests/geo-validation.test.ts` — 27 tests passed
 - `tests/import-validation.test.ts` — 24 tests passed
 - `tests/bmkg-realtime.test.ts` — 8 tests passed
@@ -29,7 +29,8 @@
 - `tests/privacy-and-security-hardening.test.ts` — 4 tests passed
 - `tests/community-safety.test.ts` — 3 tests passed
 - `tests/community-workflows.test.ts` — 2 tests passed
-- `tests/resqmap-aid-e2e.test.ts` — 2 tests passed (`10.54s`)
+- `tests/resqmap-aid-e2e.test.ts` — 2 tests passed (`10.37s`)
+- `tests/cross-platform-e2e.test.ts` — 1 test passed (`261ms`, full Mobile Bearer OTP login → idempotent need & delivery + multipart photo → 403 applicant verify block → moderator verify → SI reconciliation + surplus `500 liter`)
 
 ---
 
@@ -38,7 +39,7 @@
 | Check | Command | Outcome | Observed Evidence |
 |---|---|---|---|
 | TypeScript Strict Check | `cd mobile && npm run typecheck` | **PASS (exit 0)** | `tsc --noEmit` across Expo Router screens & offline/API libs, `0` errors |
-| Mobile Unit & Offline Sync Tests | `cd mobile && npm test` | **PASS (2/2 files, 6/6 tests)** | `tests/api-client.test.ts` (3 tests: mobile Bearer login, `Authorization` + `X-Idempotency-Key` headers, error mapping) & `tests/offline-sync.test.ts` (3 tests: snapshot timestamp protection, offline draft/queue dedup, SecureStore isolation) |
+| Mobile Unit & API Contract Tests | `cd mobile && npm test` | **PASS (2/2 files, 8/8 tests)** | `tests/api-client.test.ts` (5 tests: mobile Bearer login, need + delivery idempotency headers, multipart `FormData` evidence upload, staff verification queue & decision POST, error mapping) & `tests/offline-sync.test.ts` (3 tests: snapshot timestamp protection, delivery draft + offline queue dedup with photo metadata, SecureStore isolation) |
 | Expo Manifest & Asset Validation | `cd mobile && npx expo config --type public` | **PASS (exit 0)** | Validated Expo SDK `52.0.0`, Android `id.resqmap.app`, iOS `id.resqmap.app`, plugins `expo-router`, `expo-secure-store`, `expo-image-picker`, and PNG icon/splash assets |
 
 ---

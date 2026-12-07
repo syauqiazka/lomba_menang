@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAidVerificationQueue, verifyAidRecord } from '@/lib/aid-store';
+import { safeRevalidateTag } from '@/lib/cache-invalidation';
 import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/session-auth';
 
 const VerifyAidSchema = z.object({
@@ -72,6 +73,8 @@ async function handleVerify(request: Request) {
       { status: res.status, headers: { 'Cache-Control': 'no-store' } }
     );
   }
+
+  safeRevalidateTag('aid-data');
 
   return NextResponse.json(
     {

@@ -11,6 +11,7 @@ import {
 import { useApp } from '../../src/context/AppContext';
 import { formatWibTimestamp } from '../../src/lib/offline-store';
 import { COLORS, SPACING } from '../../src/theme/tokens';
+import { AID_DELIVERY_STAGE_LABELS } from '../../src/types/api';
 
 function statusTone(status: string): 'safe' | 'warn' | 'danger' | 'neutral' {
   if (status === 'VERIFIED' || status === 'APPROVED' || status === 'CONFIRMED') return 'safe';
@@ -30,6 +31,7 @@ export default function AktivitasScreen() {
     syncingQueue,
     queue,
     myNeeds,
+    myDeliveries,
     myReports,
     refreshMySubmissions,
     syncOfflineQueue,
@@ -64,7 +66,9 @@ export default function AktivitasScreen() {
               <Text style={styles.itemTitle}>
                 {item.payload.kind === 'need'
                   ? `Kebutuhan: ${item.payload.itemName}`
-                  : `Laporan: ${item.payload.title}`}
+                  : item.payload.kind === 'delivery'
+                    ? `Penyaluran: ${item.payload.itemName}`
+                    : `Laporan: ${item.payload.title}`}
               </Text>
               <Text style={styles.itemMeta}>
                 Ref: {item.clientSubmissionId} · Dibuat {formatWibTimestamp(item.createdAt)}
@@ -116,6 +120,33 @@ export default function AktivitasScreen() {
                 </Text>
                 {n.latestReviewNotes ? (
                   <Text style={styles.reviewNote}>Catatan Reviewer: {n.latestReviewNotes}</Text>
+                ) : null}
+              </SectionCard>
+            ))
+          )}
+
+          <Text style={[styles.groupTitle, { marginTop: SPACING.md }]}>
+            Penyaluran Bantuan Saya ({myDeliveries.length})
+          </Text>
+          {myDeliveries.length === 0 ? (
+            <EmptyStateCard
+              title="Belum ada catatan penyaluran bantuan"
+              message="Catatan penyaluran berstatus PLEDGED, IN_TRANSIT, maupun CONFIRMED_RECEIVED akan muncul beserta status verifikasinya."
+            />
+          ) : (
+            myDeliveries.map((d) => (
+              <SectionCard key={d.id}>
+                <View style={styles.rowBetween}>
+                  <Text style={styles.itemTitle}>
+                    {d.itemName} ({d.quantity} {d.unit})
+                  </Text>
+                  <StatusPill label={d.verificationStatus} tone={statusTone(d.verificationStatus)} />
+                </View>
+                <Text style={styles.itemMeta}>
+                  {AID_DELIVERY_STAGE_LABELS[d.deliveryStage]} · {d.regionName} · {d.providerName}
+                </Text>
+                {d.latestReviewNotes ? (
+                  <Text style={styles.reviewNote}>Catatan Reviewer: {d.latestReviewNotes}</Text>
                 ) : null}
               </SectionCard>
             ))

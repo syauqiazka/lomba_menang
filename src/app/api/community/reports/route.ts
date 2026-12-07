@@ -6,6 +6,7 @@ import {
   storeIdempotentResponse,
 } from '@/lib/idempotency';
 import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/session-auth';
+import { safeRevalidateTag } from '@/lib/cache-invalidation';
 import {
   hydrateCommunityStoreFromDb,
   persistCommunityStateToDb,
@@ -189,6 +190,7 @@ export async function POST(request: Request) {
     status: 201,
     body: responseBody,
   });
+  safeRevalidateTag('community-data');
 
   return NextResponse.json(
     responseBody,

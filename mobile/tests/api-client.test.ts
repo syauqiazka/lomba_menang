@@ -11,9 +11,13 @@ vi.mock('expo-constants', () => ({
 }));
 
 import {
+  fetchVerificationQueue,
   getApiBaseUrl,
   loginMobileSession,
+  submitAidDelivery,
   submitAidNeed,
+  submitVerificationDecision,
+  uploadAidEvidenceMobile,
 } from '../src/lib/api-client';
 
 describe('Mobile Shared API Client Contracts', () => {
@@ -49,20 +53,23 @@ describe('Mobile Shared API Client Contracts', () => {
     expect(result.user.role).toBe('APPLICANT');
   });
 
-  it('injects Authorization Bearer token and X-Idempotency-Key on field need submission', async () => {
+  it('injects Authorization Bearer token and X-Idempotency-Key on need and delivery submissions', async () => {
     let capturedHeaders: Record<string, string> = {};
-    globalThis.fetch = vi.fn(async (_url, init) => {
+    let capturedUrl = '';
+    globalThis.fetch = vi.fn(async (url, init) => {
+      capturedUrl = String(url);
       capturedHeaders = (init?.headers ?? {}) as Record<string, string>;
       return new Response(
         JSON.stringify({
           ok: true,
           need: { id: 'need-99' },
+          delivery: { id: 'deliv-99' },
         }),
         { status: 201 }
       );
     }) as typeof fetch;
 
-    const res = await submitAidNeed(
+    const needRes = await submitAidNeed(
       'mobile-token-123',
       {
         disasterEventId: 'ev-1',
@@ -79,9 +86,85 @@ describe('Mobile Shared API Client Contracts', () => {
       'mob-sync-99999999'
     );
 
-    expect(res.id).toBe('need-99');
+    expect(needRes.id).toBe('need-99');
     expect(capturedHeaders.Authorization).toBe('Bearer mobile-token-123');
     expect(capturedHeaders['X-Idempotency-Key']).toBe('mob-sync-99999999');
+
+    const delivRes = await submitAidDelivery(
+      'mobile-token-123',
+      {
+        disasterEventId: 'ev-1',
+        regionCode: '53',
+        regionName: 'Nusa Tenggara Timur',
+        category: 'CLEAN_WATER',
+        itemName: 'Air Bersih',
+        quantity: 80,
+        unit: 'liter',
+        deliveryStage: 'CONFIRMED_RECEIVED',
+        deliveryDate: '2026-12-07T08:00:00.000Z',
+        receivedDate: '2026-12-07T09:00:00.000Z',
+        recipientDescription: 'Posko Desa Ile Boleng',
+        providerName: 'PMI NTT',
+      },
+      'mob-deliv-99999999'
+    );
+
+    expect(delivRes.id).toBe('deliv-99');
+    expect(capturedUrl).toContain('/api/aid/deliveries');
+    expect(capturedHeaders['X-Idempotency-Key']).toBe('mob-deliv-99999999');
+  });
+
+  it('sends multipart FormData without overriding JSON Content-Type for evidence uploads', async () => {
+    let capturedHeaders: Record<string, string> = {};
+    let capturedBody: unknown = null;
+    globalThis.fetch = vi.fn(async (_url, init) => {
+      capturedHeaders = (init?.headers ?? {}) as Record<string, string>;
+      capturedBody = init?.body;
+      return new Response(JSON.stringify({ ok: true, evidence: { id: 'ev-img-1' } }), {
+        status: 201,
+      });
+    }) as typeof fetch;
+
+    const uploaded = await uploadAidEvidenceMobile('mobile-token-123', {
+      targetType: 'AID_DELIVERY',
+      targetId: 'deliv-99',
+      photo: {
+        uri: 'file:///data/user/0/bukti.png',
+        fileName: 'bukti.png',
+        mimeType: 'image/png',
+      },
+    });
+
+    expect(uploaded.id).toBe('ev-img-1');
+    expect(capturedHeaders['Content-Type']).toBeUndefined();
+    expect(capturedHeaders.Authorization).toBe('Bearer mobile-token-123');
+    expect(capturedBody instanceof FormData).toBe(true);
+  });
+
+  it('supports staff verification queue fetch and decision POST', async () => {
+    globalThis.fetch = vi.fn(async (url, init) => {
+      if (init?.method === 'POST') {
+        return new Response(JSON.stringify({ ok: true, currentStatus: 'VERIFIED' }), {
+          status: 200,
+        });
+      }
+      expect(String(url)).toContain('/api/aid/verify');
+      return new Response(
+        JSON.stringify({ needs: [], deliveries: [], auditTrail: [] }),
+        { status: 200 }
+      );
+    }) as typeof fetch;
+
+    const q = await fetchVerificationQueue('mod-token');
+    expect(q.needs).toEqual([]);
+
+    const decision = await submitVerificationDecision('mod-token', {
+      targetType: 'AID_NEED',
+      targetId: 'need-99',
+      nextStatus: 'VERIFIED',
+      notes: 'Berita acara posko sesuai dokumen resmi.',
+    });
+    expect(decision.currentStatus).toBe('VERIFIED');
   });
 
   it('maps server JSON error codes into ApiClientError cleanly', async () => {

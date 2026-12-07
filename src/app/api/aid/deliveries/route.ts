@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createAidDelivery, listAidDeliveriesPaginated } from '@/lib/aid-store';
+import { safeRevalidateTag } from '@/lib/cache-invalidation';
+import {
+  extractIdempotencyKey,
+  getIdempotentReplay,
+  storeIdempotentResponse,
+} from '@/lib/idempotency';
 import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/session-auth';
 import type { AidCategory } from '@/types/aid';
 
@@ -41,6 +47,7 @@ const CreateAidDeliverySchema = z.object({
   providerName: z.string().trim().min(2).max(160),
   sourceUrl: z.string().trim().url().max(600).optional(),
   isSimulation: z.boolean().optional(),
+  clientSubmissionId: z.string().trim().min(8).max(128).optional(),
 });
 
 function parsePositiveInt(raw: string | null, fallback: number): number {
@@ -133,6 +140,22 @@ export async function POST(request: Request) {
     );
   }
 
+  const idempotencyKey = extractIdempotencyKey(request, parsed.data.clientSubmissionId);
+  const replayed = getIdempotentReplay({
+    userId: auth.session.userId,
+    endpoint: 'POST:/api/aid/deliveries',
+    key: idempotencyKey,
+  });
+  if (replayed) {
+    return NextResponse.json(replayed.body, {
+      status: replayed.status,
+      headers: {
+        'Cache-Control': 'no-store',
+        'X-Idempotency-Replayed': 'true',
+      },
+    });
+  }
+
   const res = await createAidDelivery({
     ...parsed.data,
     reportedByUserId: auth.session.userId,
@@ -146,8 +169,18 @@ export async function POST(request: Request) {
     );
   }
 
+  const responseBody = { ok: true, delivery: res.delivery };
+  storeIdempotentResponse({
+    userId: auth.session.userId,
+    endpoint: 'POST:/api/aid/deliveries',
+    key: idempotencyKey,
+    status: 201,
+    body: responseBody,
+  });
+  safeRevalidateTag('aid-data');
+
   return NextResponse.json(
-    { ok: true, delivery: res.delivery },
+    responseBody,
     { status: 201, headers: { 'Cache-Control': 'no-store' } }
   );
 }
