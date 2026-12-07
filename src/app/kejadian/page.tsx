@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MainLayout, PageHero } from "@/components/layout";
 import { getCachedDisasterEvents } from "@/lib/cached-loaders";
+import { ArrowRightIcon } from "@/components/ui/DirectionIcon";
 
 export const metadata: Metadata = {
   title: "Daftar Kejadian Bencana & Dampak | ResQMap",
@@ -25,9 +26,10 @@ async function EventsListLoader() {
         </p>
         <Link
           href="/peta"
-          className="inline-flex items-center rounded-full bg-primary px-5 py-2 text-xs font-medium text-white"
+          className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2 text-xs font-medium text-white"
         >
-          Buka Peta Nasional →
+          <span>Buka Peta Nasional</span>
+          <ArrowRightIcon className="h-3.5 w-3.5" />
         </Link>
       </div>
     );
@@ -64,18 +66,18 @@ async function EventsListLoader() {
           </div>
 
           <div className="space-y-4 pt-3 border-t border-border">
-            <div className="grid grid-cols-3 divide-x divide-border text-center text-xs rounded-lg bg-[#faf8f2] py-2">
+            <div className="grid grid-cols-3 divide-x divide-border text-center text-xs rounded-lg bg-[#faf8f2] py-2.5">
               <div className="px-2">
                 <p className="font-display text-base font-bold text-primary">
                   {ev.impactedRegionsCount}
                 </p>
-                <p className="text-xs text-secondary-text">Kab/Kota</p>
+                <p className="text-xs text-secondary-text">Wilayah Terdampak</p>
               </div>
               <div className="px-2">
                 <p className="font-display text-base font-bold text-primary">
                   {ev.verifiedNeedsCount}
                 </p>
-                <p className="text-xs text-secondary-text">Kebutuhan Valid</p>
+                <p className="text-xs text-secondary-text">Kebutuhan Terverifikasi</p>
               </div>
               <div className="px-2">
                 <p className="font-display text-base font-bold text-emerald-800">
@@ -88,15 +90,16 @@ async function EventsListLoader() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Link
                 href={`/kejadian/${encodeURIComponent(ev.id)}`}
-                className="min-h-[40px] inline-flex items-center rounded-full bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-accent transition-colors"
+                className="min-h-[40px] inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-accent transition-colors"
               >
-                Buka Detail &amp; Selisih Kebutuhan →
+                <span>Lihat Detail Kejadian</span>
+                <ArrowRightIcon className="h-3.5 w-3.5" />
               </Link>
               <Link
-                href={`/kebutuhan?eventId=${encodeURIComponent(ev.id)}`}
-                className="text-xs text-primary underline"
+                href={`/kebutuhan?eventId=${encodeURIComponent(ev.id)}&tab=need#form-catat`}
+                className="min-h-[40px] inline-flex items-center rounded-full border border-border bg-white px-4 py-2 text-xs font-medium text-primary hover:bg-secondary-background transition-colors"
               >
-                Catat Kebutuhan
+                Laporkan Kebutuhan
               </Link>
             </div>
           </div>
@@ -111,13 +114,28 @@ export default function KejadianPage() {
     <MainLayout hasHero>
       <PageHero
         compact
-        eyebrow="Peta → Kejadian → Dampak → Kebutuhan → Bantuan"
-        title="Daftar Kejadian Bencana & Rekonsiliasi"
-        description="Pilih kejadian bencana resmi untuk meninjau dampak per kabupaten/kota, catatan kebutuhan warga, bantuan yang benar-benar terkonfirmasi diterima, serta timeline peristiwa."
+        eyebrow="Direktori Peristiwa Resmi"
+        title="Daftar Kejadian Bencana"
+        description="Pilih satu kejadian bencana untuk melihat wilayah terdampak, kronologi resmi, serta perbandingan kebutuhan warga dan bantuan yang telah diterima."
         imageSrc="/images/hero-indonesia-map.jpg"
         imageAlt="Peta topografi kejadian bencana Indonesia"
       />
-      <div className="container-main py-8 md:py-12">
+      <div className="container-main py-8 md:py-12 space-y-6">
+        <div className="rounded-2xl border border-border bg-white px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-xs sm:text-sm text-secondary-text leading-relaxed">
+            Halaman ini menampilkan profil per peristiwa bencana. Untuk memantau kekurangan barang
+            lintas bencana atau mengirim laporan baru, buka halaman{" "}
+            <strong className="text-primary">Kebutuhan &amp; Bantuan</strong>.
+          </p>
+          <Link
+            href="/kebutuhan"
+            className="min-h-[38px] flex-shrink-0 inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary-background/60 px-4 py-1.5 text-xs font-medium text-primary hover:bg-secondary-background transition-colors"
+          >
+            <span>Buka Kebutuhan &amp; Bantuan</span>
+            <ArrowRightIcon className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
         <Suspense
           fallback={
             <div className="grid gap-5 md:grid-cols-2">

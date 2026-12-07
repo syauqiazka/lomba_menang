@@ -21,7 +21,7 @@ import { MapLegend } from './MapLegend';
 import { RegionPanel } from './RegionPanel';
 import { IncidentPanel } from './IncidentPanel';
 import { StatusBadge } from '@/components/ui/Badge';
-import { ArrowLeftIcon, ArrowRightIcon, ChevronDownIcon } from '@/components/ui/DirectionIcon';
+import { ArrowLeftIcon, ArrowRightIcon } from '@/components/ui/DirectionIcon';
 import { sanitizeCsvCell } from '@/lib/security';
 import {
   useMapInteraction,
@@ -90,7 +90,7 @@ const INCIDENT_CATEGORY_META: Array<{
   { key: 'EARTHQUAKE', label: 'Gempabumi', color: '#dc2626' },
   { key: 'EXTREME_WEATHER', label: 'Cuaca Ekstrem', color: '#7c3aed' },
   { key: 'VOLCANO', label: 'Gunung Api', color: '#be123c' },
-  { key: 'OTHER', label: 'Karhutla (Satelit)', color: '#ea580c' },
+  { key: 'OTHER', label: 'Karhutla', color: '#ea580c' },
 ];
 
 const INCIDENT_COLOR_BY_CATEGORY: Record<IncidentCategory, string> = {
@@ -595,15 +595,6 @@ export function DisasterMap({
     [regions]
   );
 
-  const provinceOptions = useMemo(
-    () =>
-      regions
-        .filter((r) => r.level === 'province')
-        .map((r) => ({ code: r.code, name: r.name }))
-        .sort((a, b) => a.code.localeCompare(b.code)),
-    [regions]
-  );
-
   const isGlobalSearch = sidebarQuery.trim().length > 0;
 
   const sidebarRegions = useMemo(() => {
@@ -1014,18 +1005,6 @@ export function DisasterMap({
       handleSelect(regionCode);
     },
     [handleSelect]
-  );
-
-  const handleProvinceFilterChange = useCallback(
-    (provinceCode: string) => {
-      if (!provinceCode) {
-        resetNationalView();
-        return;
-      }
-      const prov = regions.find((r) => r.code === provinceCode);
-      handleSelect(provinceCode, prov);
-    },
-    [regions, handleSelect, resetNationalView]
   );
 
   const handleBasemapSwitch = useCallback((mode: BasemapMode) => {
@@ -2190,6 +2169,8 @@ export function DisasterMap({
   const activeAdvancedOptionsCount =
     Number(activeHazardLayer !== null) +
     Number(showWeatherRadar) +
+    Number(showCommunityLayer) +
+    Number(showAidLayer) +
     Number(showGrid) +
     Number(showLabels) +
     Number(basemapMode === 'minimal') +
@@ -2215,28 +2196,28 @@ export function DisasterMap({
   }, [showAdvancedLayers, reducedMotion]);
 
   return (
-    <div className="space-y-4 p-3 sm:p-4 min-w-0 max-w-full">
+    <div className="space-y-3.5 p-3 sm:p-4 min-w-0 max-w-full">
       {/* Live Neon DB KPI Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Ringkasan cakupan peta">
-        <div className="rounded-xl p-3 bg-secondary-background/60">
+        <div className="rounded-xl p-2.5 sm:p-3 bg-secondary-background/60">
           <p className="text-xs text-secondary-text">Provinsi Terpetakan</p>
           <p className="font-display font-bold text-2xl text-primary mt-0.5">
             <AnimatedCounter value={summaryCounts.provinceCount} />
           </p>
         </div>
-        <div className="rounded-xl p-3 bg-secondary-background/60">
+        <div className="rounded-xl p-2.5 sm:p-3 bg-secondary-background/60">
           <p className="text-xs text-secondary-text">Kab/Kota Terpetakan</p>
           <p className="font-display font-bold text-2xl text-primary mt-0.5">
             <AnimatedCounter value={summaryCounts.regencyCount} />
           </p>
         </div>
-        <div className="rounded-xl p-3 bg-secondary-background/60">
+        <div className="rounded-xl p-2.5 sm:p-3 bg-secondary-background/60">
           <p className="text-xs text-secondary-text">Laporan Status Aktif</p>
           <p className="font-display font-bold text-2xl text-primary mt-0.5">
             <AnimatedCounter value={summaryCounts.activeStatusCount} />
           </p>
         </div>
-        <div className="rounded-xl p-3 bg-secondary-background/60">
+        <div className="rounded-xl p-2.5 sm:p-3 bg-secondary-background/60">
           <p className="text-xs text-secondary-text">Sumber Terdaftar</p>
           <p className="font-display font-bold text-2xl text-primary mt-0.5">
             <AnimatedCounter value={summaryCounts.sourceCount} />
@@ -2245,117 +2226,105 @@ export function DisasterMap({
       </div>
 
       {/* Filters & Streamlined Map Toolbar */}
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         <MapFilters
-          provinces={provinceOptions}
           status={statusFilter}
-          provinceCode={activeProvinceCode}
           dateFilter={dateFilter}
           datesAvailable={incidentsData?.datesAvailable ?? []}
-          visibleIncidentCount={visibleIncidents.length}
+          activeProvinceName={activeProvinceName}
           hasAnyFilter={Boolean(
             statusFilter ||
               activeProvinceCode ||
               incidentCategory !== 'ALL' ||
               dateFilter !== '24H'
           )}
+          showAdvancedLayers={showAdvancedLayers}
+          activeAdvancedOptionsCount={activeAdvancedOptionsCount}
           onStatusChange={setStatusFilter}
-          onProvinceChange={handleProvinceFilterChange}
           onDateChange={setDateFilter}
-          onDownloadCsv={handleDownloadIncidentsCsv}
+          onClearProvince={resetNationalView}
+          onToggleAdvancedLayers={() => setShowAdvancedLayers((prev) => !prev)}
           onReset={resetNationalView}
         />
 
-        {/* Row 2: Unified Category Pills + Community Layer + Collapsible Advanced Options */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 md:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {INCIDENT_CATEGORY_META.map((cat) => {
-              const count = incidentsData ? filteredCategoryCounts[cat.key] : undefined;
-              const active = showIncidents && incidentCategory === cat.key;
-              return (
-                <button
-                  key={cat.key}
-                  type="button"
-                  onClick={() => {
-                    if (!showIncidents) setShowIncidents(true);
-                    setIncidentCategory(cat.key);
-                  }}
-                  aria-pressed={active}
-                  className={`min-h-[36px] flex-shrink-0 whitespace-nowrap px-3 py-1 rounded-full border text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
-                    active
-                      ? 'bg-[#0f3548] text-white border-[#0f3548]'
-                      : 'bg-white border-border text-primary hover:bg-secondary-background'
-                  }`}
-                >
-                  <span>{cat.label}</span>
-                  {typeof count === 'number' && (
-                    <span className={`font-mono text-xs ${active ? 'text-white/85' : 'text-secondary-text'}`}>
-                      {count.toLocaleString('id-ID')}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-
-            <button
-              type="button"
-              onClick={() => setShowCommunityLayer((prev) => !prev)}
-              aria-pressed={showCommunityLayer}
-              className={`min-h-[36px] flex-shrink-0 whitespace-nowrap px-3 py-1 rounded-full border text-xs font-medium transition-colors inline-flex items-center cursor-pointer ${
-                showCommunityLayer
-                  ? 'bg-indigo-700 text-white border-indigo-700'
-                  : 'bg-white border-border text-primary hover:bg-secondary-background'
-              }`}
-              title="Lapisan terpisah laporan komunitas terverifikasi (tidak digabung ke statistik resmi)"
-            >
-              <span>Laporan Komunitas</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowAidLayer((prev) => !prev)}
-              aria-pressed={showAidLayer}
-              className={`min-h-[36px] flex-shrink-0 whitespace-nowrap px-3 py-1 rounded-full border text-xs font-medium transition-colors inline-flex items-center cursor-pointer ${
-                showAidLayer
-                  ? 'bg-emerald-700 text-white border-emerald-700'
-                  : 'bg-white border-border text-primary hover:bg-secondary-background'
-              }`}
-              title="Lapisan kebutuhan terverifikasi (oranye) dan bantuan terkonfirmasi diterima (hijau)"
-            >
-              <span>Kebutuhan &amp; Bantuan</span>
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowAdvancedLayers((prev) => !prev)}
-            aria-expanded={showAdvancedLayers}
-            className={`self-start md:self-auto flex-shrink-0 min-h-[36px] px-3.5 py-1 rounded-full border text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
-              showAdvancedLayers || activeAdvancedOptionsCount > 0
-                ? 'bg-secondary-background border-[#16697a]/40 text-primary'
-                : 'bg-white border-border text-secondary-text hover:text-primary hover:bg-secondary-background'
-            }`}
-          >
-            <span>Opsi Lapisan &amp; Peta</span>
-            {activeAdvancedOptionsCount > 0 && (
-              <span className="rounded-full bg-[#0f3548] px-1.5 py-0.5 text-xs font-mono text-white leading-none">
-                {activeAdvancedOptionsCount}
-              </span>
-            )}
-            <ChevronDownIcon
-              className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                showAdvancedLayers ? 'rotate-180' : ''
-              }`}
-            />
-          </button>
+        {/* Row 2: Single-line Incident Category Pills */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 md:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {INCIDENT_CATEGORY_META.map((cat) => {
+            const count = incidentsData ? filteredCategoryCounts[cat.key] : undefined;
+            const active = showIncidents && incidentCategory === cat.key;
+            return (
+              <button
+                key={cat.key}
+                type="button"
+                onClick={() => {
+                  if (!showIncidents) setShowIncidents(true);
+                  setIncidentCategory(cat.key);
+                }}
+                aria-pressed={active}
+                className={`min-h-[34px] flex-shrink-0 whitespace-nowrap px-3 py-1 rounded-full border text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
+                  active
+                    ? 'bg-[#0f3548] text-white border-[#0f3548]'
+                    : 'bg-white border-border text-primary hover:bg-secondary-background'
+                }`}
+              >
+                <span>{cat.label}</span>
+                {typeof count === 'number' && (
+                  <span className={`font-mono text-xs ${active ? 'text-white/85' : 'text-secondary-text'}`}>
+                    {count.toLocaleString('id-ID')}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Collapsible Secondary Overlays & Map Display Panel */}
+        {/* Collapsible Secondary Overlays, Data Layers, CSV Export & Map Display Panel */}
         {showAdvancedLayers && (
           <div
             ref={advancedPanelRef}
             className="rounded-2xl bg-secondary-background/55 p-4 space-y-3"
           >
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border-inner">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-xs font-medium text-secondary-text mr-1">Lapisan Data &amp; Ekspor:</span>
+                <button
+                  type="button"
+                  onClick={() => setShowCommunityLayer((prev) => !prev)}
+                  aria-pressed={showCommunityLayer}
+                  className={`min-h-[34px] px-3 py-1 rounded-full border text-xs font-medium transition-colors cursor-pointer ${
+                    showCommunityLayer
+                      ? 'bg-indigo-700 text-white border-indigo-700'
+                      : 'bg-background border-border text-primary hover:bg-secondary-background'
+                  }`}
+                  title="Lapisan terpisah laporan komunitas terverifikasi (tidak digabung ke statistik resmi)"
+                >
+                  Laporan Komunitas
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowAidLayer((prev) => !prev)}
+                  aria-pressed={showAidLayer}
+                  className={`min-h-[34px] px-3 py-1 rounded-full border text-xs font-medium transition-colors cursor-pointer ${
+                    showAidLayer
+                      ? 'bg-emerald-700 text-white border-emerald-700'
+                      : 'bg-background border-border text-primary hover:bg-secondary-background'
+                  }`}
+                  title="Lapisan kebutuhan terverifikasi (oranye) dan bantuan terkonfirmasi diterima (hijau)"
+                >
+                  Kebutuhan &amp; Bantuan
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleDownloadIncidentsCsv}
+                disabled={visibleIncidents.length === 0}
+                className="min-h-[34px] px-3.5 py-1 rounded-full border border-border bg-background text-xs font-medium text-primary hover:bg-secondary-background transition-colors disabled:opacity-50 whitespace-nowrap cursor-pointer"
+              >
+                Unduh CSV ({visibleIncidents.length.toLocaleString('id-ID')})
+              </button>
+            </div>
+
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-xs font-medium text-secondary-text mr-1">Zona Rawan (inaRISK BNPB):</span>
               <button
@@ -2512,9 +2481,9 @@ export function DisasterMap({
           </div>
         )}
 
-        {/* Row 3: Unified BMKG InaTEWS Live Stream & Source Sync Bar */}
+        {/* Row 3: Compact BMKG InaTEWS Live Stream Bar */}
         <div
-          className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-secondary-background/60 text-xs"
+          className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-secondary-background/60 text-xs"
           aria-label="Stream gempabumi realtime BMKG InaTEWS"
         >
           <div className="flex flex-wrap items-center gap-2 min-w-0">
@@ -2530,7 +2499,7 @@ export function DisasterMap({
                   if (dateFilter !== 'ALL') setDateFilter('ALL');
                   void handleSelectIncident(latestRealtimeEq.id);
                 }}
-                className="text-left text-primary hover:underline truncate max-w-full sm:max-w-[600px] cursor-pointer"
+                className="text-left text-primary hover:underline truncate max-w-full sm:max-w-[560px] cursor-pointer"
                 title="Klik untuk memusatkan peta ke gempabumi terbaru"
               >
                 <span className="font-mono font-bold text-[#b91c1c]">
@@ -2546,41 +2515,33 @@ export function DisasterMap({
                 <ArrowRightIcon className="inline-block h-3.5 w-3.5 align-text-bottom text-primary" />
               </button>
             ) : (
-              <span className="text-secondary-text">Memuat stream seismik BMKG InaTEWS…</span>
+              <span className="text-secondary-text">Memuat data gempa BMKG InaTEWS…</span>
             )}
           </div>
 
-          <div className="w-full sm:w-auto min-w-0 flex flex-wrap items-center gap-2">
-            {incidentsData && (
-              <span
-                className="hidden xl:inline text-xs text-secondary-text"
-                title={`BMKG ${incidentsData.liveStatus.bmkgInatews ?? incidentsData.liveStatus.bmkg} · CAP ${incidentsData.liveStatus.bmkgNowcast} · MAGMA ${incidentsData.liveStatus.magmaVolcano} · FIRMS ${incidentsData.liveStatus.nasaFirms} · USGS ${incidentsData.liveStatus.usgs} · BNPB ${incidentsData.liveStatus.bnpbWeekly}`}
-              >
-                Update {formatDateTimeWIB(incidentsData.updatedAt)}
-              </span>
-            )}
+          <div className="w-full sm:w-auto min-w-0 flex flex-wrap items-center justify-end gap-2">
             {realtimeEqUpdatedAt && (
               <span className="font-mono text-xs text-secondary-text">
-                Sync: {formatTimeWIBWithSeconds(realtimeEqUpdatedAt)}
+                Sync {formatTimeWIBWithSeconds(realtimeEqUpdatedAt)}
               </span>
             )}
             <button
               type="button"
               onClick={() => setRealtimeEqAutoPoll((prev) => !prev)}
               aria-pressed={realtimeEqAutoPoll}
-              className={`min-h-[32px] px-3 py-1 rounded-full border text-xs font-medium transition-colors cursor-pointer ${
+              className={`min-h-[30px] px-2.5 py-1 rounded-full border text-xs font-medium transition-colors cursor-pointer ${
                 realtimeEqAutoPoll
                   ? 'bg-[#0f3548] text-white border-[#0f3548]'
                   : 'bg-white border-border text-primary hover:bg-secondary-background'
               }`}
             >
-              Auto 15 dtk: {realtimeEqAutoPoll ? 'On' : 'Off'}
+              Auto: {realtimeEqAutoPoll ? 'On' : 'Off'}
             </button>
             <button
               type="button"
               onClick={() => void handleUnifiedRefresh()}
               disabled={incidentsLoading || realtimeEqSyncing}
-              className="min-h-[32px] px-3.5 py-1 rounded-full border border-border bg-white text-xs font-medium text-primary hover:bg-secondary-background transition-colors disabled:opacity-50 cursor-pointer"
+              className="min-h-[30px] px-3 py-1 rounded-full border border-border bg-white text-xs font-medium text-primary hover:bg-secondary-background transition-colors disabled:opacity-50 cursor-pointer"
             >
               {incidentsLoading || realtimeEqSyncing ? 'Memperbarui…' : 'Perbarui'}
             </button>
@@ -2725,6 +2686,7 @@ export function DisasterMap({
             <div className="p-3 border-b border-border space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <nav aria-label="Breadcrumb wilayah" className="text-xs text-secondary-text flex items-center gap-1 min-w-0 truncate">
+                  <span className="text-secondary-text flex-shrink-0">Wilayah:</span>
                   <button
                     type="button"
                     onClick={resetNationalView}
@@ -2740,7 +2702,7 @@ export function DisasterMap({
                   )}
                 </nav>
                 <span className="text-xs font-mono text-secondary-text flex-shrink-0">
-                  {sidebarRegions.length}
+                  {sidebarRegions.length} wilayah
                 </span>
               </div>
 
@@ -2775,31 +2737,31 @@ export function DisasterMap({
                       type="button"
                       onClick={() => handleSelect(region.code, region)}
                       aria-pressed={isSelected}
-                      className={`w-full text-left px-4 py-3 min-h-[48px] transition-colors flex items-center justify-between gap-2 ${
+                      className={`w-full text-left px-3.5 py-3 min-h-[48px] transition-colors flex flex-col gap-1.5 cursor-pointer ${
                         isSelected
                           ? 'bg-primary text-white'
                           : 'hover:bg-secondary-background text-primary'
                       }`}
                     >
-                      <div className="min-w-0">
-                        <div>
-                          <span className={`font-mono text-xs mr-2 ${isSelected ? 'text-white/80' : 'text-secondary-text'}`}>
-                            {region.code}
-                          </span>
-                          <span className="font-medium text-sm">{region.name}</span>
+                      <div className="w-full flex items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-baseline gap-1.5 min-w-0">
+                            <span className={`font-mono text-xs flex-shrink-0 ${isSelected ? 'text-white/80' : 'text-secondary-text'}`}>
+                              {region.code}
+                            </span>
+                            <span className="font-medium text-sm leading-snug break-words">
+                              {region.name}
+                            </span>
+                          </div>
+                          {isGlobalSearch && (
+                            <p className={`text-xs mt-0.5 ${isSelected ? 'text-white/75' : 'text-secondary-text'}`}>
+                              {region.level === 'province'
+                                ? 'Provinsi'
+                                : `Kab/Kota · ${parentProvinceName ?? region.parentCode ?? ''}`}
+                            </p>
+                          )}
                         </div>
-                        {isGlobalSearch && (
-                          <p className={`text-xs mt-0.5 ${isSelected ? 'text-white/75' : 'text-secondary-text'}`}>
-                            {region.level === 'province'
-                              ? 'Provinsi'
-                              : `Kab/Kota · ${parentProvinceName ?? region.parentCode ?? ''}`}
-                          </p>
-                        )}
-                      </div>
-                      {region.status ? (
-                        <StatusBadge status={getStatusLabel(region.status)} />
-                      ) : (
-                        <span className={`inline-flex items-center gap-1 text-xs flex-shrink-0 ${isSelected ? 'text-white/80' : 'text-secondary-text'}`}>
+                        <span className={`inline-flex items-center gap-1 text-xs flex-shrink-0 pt-0.5 ${isSelected ? 'text-white/85' : 'text-secondary-text'}`}>
                           {region.level === 'province' ? (
                             <>
                               <span>Buka</span>
@@ -2809,6 +2771,15 @@ export function DisasterMap({
                             'Detail'
                           )}
                         </span>
+                      </div>
+                      {region.status && (
+                        <div className="w-full">
+                          <StatusBadge
+                            status={getStatusLabel(region.status)}
+                            size="sm"
+                            className={isSelected ? 'ring-1 ring-white/25' : ''}
+                          />
+                        </div>
                       )}
                     </button>
                   );
