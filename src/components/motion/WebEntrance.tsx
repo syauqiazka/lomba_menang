@@ -38,6 +38,15 @@ export function WebEntrance({
   useEffect(() => {
     if (typeof window === "undefined") return;
 
+    const isDesktopViewport = window.matchMedia("(min-width: 1024px)").matches;
+    if (!isDesktopViewport) {
+      const mobileSkipRaf = window.requestAnimationFrame(() => {
+        setIsVisible(false);
+        onCompleteRef.current?.();
+      });
+      return () => window.cancelAnimationFrame(mobileSkipRaf);
+    }
+
     let alreadySeen = false;
     if (oncePerSession) {
       try {
@@ -138,7 +147,7 @@ export function WebEntrance({
           role="status"
           aria-live="polite"
           aria-label="Memuat ResQMap"
-          className="fixed inset-0 z-[100] bg-[#122C38] text-[#F4F4F0] flex flex-col justify-between px-6 py-7 sm:px-10 sm:py-9 select-none overflow-hidden"
+          className="fixed inset-0 z-[100] bg-[#122C38] text-[#F4F4F0] hidden lg:flex flex-col justify-between px-6 py-7 sm:px-10 sm:py-9 select-none overflow-hidden"
           initial={{ y: "0%", opacity: 1 }}
           exit={
             isReducedMotion
@@ -165,7 +174,7 @@ export function WebEntrance({
               <span className="font-display font-semibold tracking-tight text-lg sm:text-xl text-[#F4F4F0]">
                 ResQ<span className="text-[#F2B129]">.</span>Map
               </span>
-              <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-[0.22em] text-[#F4F4F0]/45">
+              <span className="hidden sm:inline font-mono text-xs uppercase tracking-[0.22em] text-[#F4F4F0]/55">
                 Disaster Transparency
               </span>
             </div>
@@ -204,7 +213,7 @@ export function WebEntrance({
             }
           >
             <div className="flex items-end justify-between gap-4">
-              <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#F4F4F0]/45 pb-2">
+              <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#F4F4F0]/55 pb-2">
                 {statusLabel}
               </span>
               <div

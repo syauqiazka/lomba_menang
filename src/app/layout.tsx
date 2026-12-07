@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Bricolage_Grotesque, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
+import { WebEntrance } from "@/components/motion/WebEntrance";
 import { PwaManager } from "@/components/pwa/PwaManager";
 import "./globals.css";
 
@@ -88,6 +89,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
       <body className="min-h-full flex flex-col bg-background text-primary-text selection:bg-primary selection:text-white">
+        <WebEntrance />
         <Suspense fallback={null}>
           {children}
           <PwaManager />
