@@ -5,6 +5,7 @@ import {
   listDisasterEventsWithSummary,
 } from '@/lib/aid-store';
 import { getBmkgRealtimeEarthquakes } from '@/lib/bmkg-realtime';
+import { getDisasterIncidentsFeed } from '@/lib/live-incidents';
 import { getAllCaseStudySummaries } from '@/lib/case-studies';
 import { queryPublicCommunityReportsPaginated } from '@/lib/community-store';
 import {
@@ -54,13 +55,14 @@ export async function getCachedMapBundle() {
   'use cache';
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
 
-  const [regions, regencies, summaryCounts] = await Promise.all([
+  const [regions, regencies, summaryCounts, initialIncidents] = await Promise.all([
     getMapRegions(),
     getAllMapRegencies(),
     getMapSummaryCounts(),
+    getDisasterIncidentsFeed({ category: 'ALL' }),
   ]);
 
-  return { regions, regencies, summaryCounts };
+  return { regions, regencies, summaryCounts, initialIncidents };
 }
 
 export async function getCachedDisasterEvents() {

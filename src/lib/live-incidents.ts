@@ -148,6 +148,13 @@ export const INCIDENT_CATEGORY_LABEL: Record<IncidentCategory, string> = {
   OTHER: 'Karhutla (Satelit)',
 };
 
+const WIB_DATE_FORMATTER = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Jakarta',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
 let cachedProvinceIndex: ProvincePolyIndex[] | null = null;
 
 function pointInRing(lng: number, lat: number, ring: number[][]): boolean {
@@ -334,10 +341,13 @@ function buildHeaders(accept = 'application/json, text/plain, */*') {
   };
 }
 
-async function fetchJsonWithTimeout<T>(url: string, options: { revalidate: number; forceRefresh: boolean }): Promise<T> {
+async function fetchJsonWithTimeout<T>(
+  url: string,
+  options: { revalidate: number; forceRefresh: boolean; timeoutMs?: number }
+): Promise<T> {
   const safeUrl = assertSafeUpstreamUrl(url);
   const fetchInit: RequestInit & { next?: { revalidate: number } } = {
-    signal: AbortSignal.timeout(4500),
+    signal: AbortSignal.timeout(options.timeoutMs ?? 2200),
     headers: buildHeaders(),
     ...(options.forceRefresh ? { cache: 'no-store' } : { next: { revalidate: options.revalidate } }),
   };
@@ -348,10 +358,13 @@ async function fetchJsonWithTimeout<T>(url: string, options: { revalidate: numbe
   return (await resp.json()) as T;
 }
 
-async function fetchTextWithTimeout(url: string, options: { revalidate: number; forceRefresh: boolean }): Promise<string> {
+async function fetchTextWithTimeout(
+  url: string,
+  options: { revalidate: number; forceRefresh: boolean; timeoutMs?: number }
+): Promise<string> {
   const safeUrl = assertSafeUpstreamUrl(url);
   const fetchInit: RequestInit & { next?: { revalidate: number } } = {
-    signal: AbortSignal.timeout(4500),
+    signal: AbortSignal.timeout(options.timeoutMs ?? 2200),
     headers: buildHeaders('text/csv, text/plain, */*'),
     ...(options.forceRefresh ? { cache: 'no-store' } : { next: { revalidate: options.revalidate } }),
   };
@@ -550,9 +563,9 @@ async function fetchBmkgNowcastLive(options: {
   revalidate: number;
   forceRefresh: boolean;
 }): Promise<{ alerts: NowcastAlertRaw[] }> {
-  const rssXml = await fetchTextWithTimeout(BMKG_NOWCAST_RSS_URL, options);
+  const rssXml = await fetchTextWithTimeout(BMKG_NOWCAST_RSS_URL, { ...options, timeoutMs: 2000 });
   const itemBlocks = extractXmlTagBlocks(rssXml, 'item');
-  const baseItems = itemBlocks.slice(0, 12).map((block) => ({
+  const baseItems = itemBlocks.slice(0, 6).map((block) => ({
     title: extractXmlTag(block, 'title'),
     link: extractXmlTag(block, 'link'),
     pubDate: extractXmlTag(block, 'pubDate'),
@@ -561,7 +574,9 @@ async function fetchBmkgNowcastLive(options: {
 
   const capResults = await Promise.allSettled(
     baseItems.map((it) =>
-      it.link && /^https?:\/\//i.test(it.link) ? fetchTextWithTimeout(it.link, options) : Promise.resolve('')
+      it.link && /^https?:\/\//i.test(it.link)
+        ? fetchTextWithTimeout(it.link, { ...options, timeoutMs: 1500 })
+        : Promise.resolve('')
     )
   );
 
@@ -733,7 +748,7 @@ export async function getDisasterIncidentsFeed(options?: {
   const forceRefresh = Boolean(options?.forceRefresh);
   const fullFeed = await withSwrCache(
     'incidents:all',
-    { freshMs: 2 * 60_000, staleMs: 15 * 60_000, forceRefresh },
+    { freshMs: 3 * 60_000, staleMs: 30 * 60_000, forceRefresh },
     () => loadAllDisasterIncidents(forceRefresh)
   );
 
@@ -749,20 +764,6 @@ export async function getDisasterIncidentsFeed(options?: {
 async function loadAllDisasterIncidents(forceRefresh: boolean): Promise<IncidentsFeedResponse> {
   const nowIso = new Date().toISOString();
 
-  const [sortedRegsByNameLen, provIndex] = await Promise.all([
-    getCachedRegenciesByNameLen(),
-    getProvinceIndex(),
-  ]);
-
-  const regByCode = new Map<string, RegencyRef>();
-  const regsByProv = new Map<string, RegencyRef[]>();
-
-  for (const ref of sortedRegsByNameLen) {
-    regByCode.set(ref.code, ref);
-    if (!regsByProv.has(ref.provinceCode)) regsByProv.set(ref.provinceCode, []);
-    regsByProv.get(ref.provinceCode)!.push(ref);
-  }
-
   let nowcastLive = true;
   let magmaLive = true;
   let gdacsLive = true;
@@ -772,6 +773,8 @@ async function loadAllDisasterIncidents(forceRefresh: boolean): Promise<Incident
   let usgsLive = true;
 
   const [
+    sortedRegsByNameLen,
+    provIndex,
     bmkgRealtimeResult,
     nowcastRaw,
     rainViewerRadar,
@@ -786,10 +789,9 @@ async function loadAllDisasterIncidents(forceRefresh: boolean): Promise<Incident
     bansorRaw,
     karhutlaRaw,
   ] = await Promise.all([
-    getBmkgRealtimeEarthquakes({
-      forceRefresh,
-      preloadedRegencies: sortedRegsByNameLen,
-    }),
+    getCachedRegenciesByNameLen(),
+    getProvinceIndex(),
+    getBmkgRealtimeEarthquakes({ forceRefresh }),
     fetchBmkgNowcastLive({
       revalidate: 600,
       forceRefresh,
@@ -859,6 +861,15 @@ async function loadAllDisasterIncidents(forceRefresh: boolean): Promise<Incident
       features: [] as KarhutlaProvFeature[],
     })),
   ]);
+
+  const regByCode = new Map<string, RegencyRef>();
+  const regsByProv = new Map<string, RegencyRef[]>();
+
+  for (const ref of sortedRegsByNameLen) {
+    regByCode.set(ref.code, ref);
+    if (!regsByProv.has(ref.provinceCode)) regsByProv.set(ref.provinceCode, []);
+    regsByProv.get(ref.provinceCode)!.push(ref);
+  }
 
   if (!rainViewerRadar) {
     rainViewerLive = false;
@@ -982,7 +993,7 @@ async function loadAllDisasterIncidents(forceRefresh: boolean): Promise<Incident
     const locParts = [a.desa, a.kecamatan, a.kabupaten, a.provinsi].filter(Boolean);
     const spreadMap = provCode ? sumateraSpreadByProv.get(provCode) : undefined;
     const spreadRegions = spreadMap
-      ? Array.from(spreadMap.values()).slice(0, 15)
+      ? Array.from(spreadMap.values()).slice(0, 4)
       : reg
         ? [
             {
@@ -1056,7 +1067,7 @@ async function loadAllDisasterIncidents(forceRefresh: boolean): Promise<Incident
   for (let i = 0; i < weeklyItems.length; i++) {
     const { a, reg, category } = weeklyItems[i];
     const gKey = `${reg.provinceCode}|${category}`;
-    const spreadRegions = weeklySpreadGroups.get(gKey) ?? [];
+    const spreadRegions = (weeklySpreadGroups.get(gKey) ?? []).slice(0, 4);
     const cleanKm = stripHtml(a.kondisi_mutakhir);
 
     incidents.push({
@@ -1131,7 +1142,7 @@ async function loadAllDisasterIncidents(forceRefresh: boolean): Promise<Incident
         fatalitiesCount: a.meninggal ?? undefined,
         damagedHouses: a.rumah_rusak ?? undefined,
       },
-      spreadRegions: nttSpread,
+      spreadRegions: nttSpread.slice(0, 6),
       spreadExplanation: `Dampak gempabumi Flores NTT Agustus 2026 meluas ke ${nttSpread.length} kabupaten/kota lintas Provinsi NTT, NTB, dan Sulawesi Selatan.`,
       source: {
         title: 'BNPB Geoportal — Data Dampak Gempabumi NTT Agustus 2026',
@@ -1167,12 +1178,7 @@ async function loadAllDisasterIncidents(forceRefresh: boolean): Promise<Incident
 
   const toWibDate = (iso: string): string => {
     try {
-      return new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Jakarta',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-      }).format(new Date(iso));
+      return WIB_DATE_FORMATTER.format(new Date(iso));
     } catch {
       return iso.slice(0, 10);
     }
@@ -1270,7 +1276,7 @@ async function loadAllDisasterIncidents(forceRefresh: boolean): Promise<Incident
       if (ca !== cb) return cb - ca;
       return (b.frp ?? 0) - (a.frp ?? 0);
     });
-    for (const h of dayRows.slice(0, 300)) {
+    for (const h of dayRows.slice(0, 35)) {
       hotspots.push(h);
       if (h.reg) {
         if (!regHotspotCountByProv.has(h.provCode)) regHotspotCountByProv.set(h.provCode, new Map());

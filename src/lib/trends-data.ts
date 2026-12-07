@@ -220,13 +220,15 @@ function resolveProvinceCodeForCoord(
   return bestCode;
 }
 
+const WIB_YMD_FORMATTER = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Jakarta',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
 function toWibDateFromMs(ms: number): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Jakarta',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date(ms));
+  return WIB_YMD_FORMATTER.format(new Date(ms));
 }
 
 function addDaysYmd(ymd: string, deltaDays: number): string {
@@ -275,7 +277,7 @@ function buildHeaders(accept = 'application/json, text/plain, */*') {
   };
 }
 
-async function fetchJsonTimeout<T>(url: string, timeoutMs = 4500): Promise<T> {
+async function fetchJsonTimeout<T>(url: string, timeoutMs = 2200): Promise<T> {
   const safeUrl = assertSafeUpstreamUrl(url);
   const resp = await fetch(safeUrl.toString(), {
     signal: AbortSignal.timeout(timeoutMs),
@@ -286,7 +288,7 @@ async function fetchJsonTimeout<T>(url: string, timeoutMs = 4500): Promise<T> {
   return (await resp.json()) as T;
 }
 
-async function fetchTextTimeout(url: string, timeoutMs = 4500): Promise<string> {
+async function fetchTextTimeout(url: string, timeoutMs = 2200): Promise<string> {
   const safeUrl = assertSafeUpstreamUrl(url);
   const resp = await fetch(safeUrl.toString(), {
     signal: AbortSignal.timeout(timeoutMs),
@@ -342,31 +344,40 @@ async function fetchUsgs2yLive(nowMs: number): Promise<UsgsCompactSnapshot> {
   const endIso = toIso(nowMs);
 
   const chunks = await Promise.all([
-    fetchJsonTimeout<{
-      features?: Array<{ properties?: { time?: number; mag?: number }; geometry?: { coordinates?: number[] } }>;
-    }>(
-      `https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minlatitude=-11.5&maxlatitude=6.5&minlongitude=94.5&maxlongitude=141.5&minmagnitude=4.0&starttime=${startIso}&endtime=${midIso}&limit=10000`,
-      4500
+    fetchTextTimeout(
+      `https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minlatitude=-11.5&maxlatitude=6.5&minlongitude=94.5&maxlongitude=141.5&minmagnitude=4.0&starttime=${startIso}&endtime=${midIso}&limit=10000`,
+      2500
     ),
-    fetchJsonTimeout<{
-      features?: Array<{ properties?: { time?: number; mag?: number }; geometry?: { coordinates?: number[] } }>;
-    }>(
-      `https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minlatitude=-11.5&maxlatitude=6.5&minlongitude=94.5&maxlongitude=141.5&minmagnitude=4.0&starttime=${midIso}&endtime=${endIso}&limit=10000`,
-      4500
+    fetchTextTimeout(
+      `https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&minlatitude=-11.5&maxlatitude=6.5&minlongitude=94.5&maxlongitude=141.5&minmagnitude=4.0&starttime=${midIso}&endtime=${endIso}&limit=10000`,
+      2500
     ),
   ]);
 
   const events: Array<{ t: number; lng: number; lat: number; mag?: number | null }> = [];
-  for (const chunk of chunks) {
-    for (const ft of chunk.features ?? []) {
-      const t = ft.properties?.time;
-      const coords = ft.geometry?.coordinates;
-      if (typeof t !== 'number' || !coords || coords.length < 2) continue;
+  for (const csvText of chunks) {
+    const lines = csvText.trim().split(/\r?\n/);
+    if (lines.length < 2) continue;
+    const headers = lines[0].split(',').map((h) => h.trim().toLowerCase());
+    const iTime = headers.indexOf('time');
+    const iLat = headers.indexOf('latitude');
+    const iLng = headers.indexOf('longitude');
+    const iMag = headers.indexOf('mag');
+    if (iTime === -1 || iLat === -1 || iLng === -1) continue;
+
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(',');
+      if (cols.length <= Math.max(iTime, iLat, iLng)) continue;
+      const t = Date.parse(cols[iTime] ?? '');
+      const lat = Number.parseFloat(cols[iLat] ?? '');
+      const lng = Number.parseFloat(cols[iLng] ?? '');
+      const mag = iMag >= 0 ? Number.parseFloat(cols[iMag] ?? '') : Number.NaN;
+      if (!Number.isFinite(t) || !Number.isFinite(lat) || !Number.isFinite(lng)) continue;
       events.push({
         t,
-        lng: coords[0],
-        lat: coords[1],
-        mag: typeof ft.properties?.mag === 'number' ? ft.properties.mag : null,
+        lng,
+        lat,
+        mag: Number.isFinite(mag) ? mag : null,
       });
     }
   }
@@ -381,7 +392,7 @@ async function fetchGdacs2yLive(nowMs: number): Promise<{ features: GdacsFeature
     types.map((ev) =>
       fetchJsonTimeout<{ features?: GdacsFeatureRaw[] }>(
         `https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?fromDate=${fromIso}&toDate=${toIso}&alertlevel=Green;Orange;Red&country=Indonesia&eventlist=${ev}&limit=500`,
-        4500
+        2200
       )
     )
   );
@@ -563,7 +574,7 @@ async function loadTrendsRawBundle(nowMs: number) {
           usgsLive = false;
           return readSnapJson<UsgsCompactSnapshot>('usgs_2y_idn.json');
         }),
-        fetchJsonTimeout<{ events?: EonetEventRaw[] }>(EONET_2Y_URL, 4500).catch(async () => {
+        fetchJsonTimeout<{ events?: EonetEventRaw[] }>(EONET_2Y_URL, 2200).catch(async () => {
           eonetLive = false;
           return readSnapJson<{ events?: EonetEventRaw[] }>('eonet_2y_idn.json');
         }),
@@ -571,11 +582,11 @@ async function loadTrendsRawBundle(nowMs: number) {
           gdacsLive = false;
           return readSnapJson<{ features?: GdacsFeatureRaw[] }>('gdacs_2y_idn.json');
         }),
-        fetchTextTimeout(NASA_FIRMS_NOAA20_7D_URL, 4500).catch(async () => {
+        fetchTextTimeout(NASA_FIRMS_NOAA20_7D_URL, 2200).catch(async () => {
           firms7dLive = false;
           return readSnapText('nasa_firms_noaa20_7d.csv');
         }),
-        fetchTextTimeout(NASA_FIRMS_MODIS_7D_URL, 4500).catch(async () => {
+        fetchTextTimeout(NASA_FIRMS_MODIS_7D_URL, 2200).catch(async () => {
           firms7dLive = false;
           return readSnapText('nasa_firms_modis_7d.csv');
         }),
@@ -583,7 +594,7 @@ async function loadTrendsRawBundle(nowMs: number) {
           features?: Array<{
             attributes: { dt?: number | null; kategori_bencana?: string | null; id_kab_sdi?: string | null };
           }>;
-        }>(BNPB_WEEKLY_URL, 4500).catch(async () => {
+        }>(BNPB_WEEKLY_URL, 2200).catch(async () => {
           bnpbWeeklyLive = false;
           return readSnapJson<{
             features?: Array<{
@@ -606,7 +617,7 @@ async function loadTrendsRawBundle(nowMs: number) {
         }>('data_jalan_jembatan_putus_akses_pu.json').catch(() => ({ features: [] })),
         fetchJsonTimeout<{ Infogempa?: { gempa?: Array<{ DateTime?: string; Coordinates?: string }> } }>(
           BMKG_TERKINI_URL,
-          4500
+          2200
         ).catch(async () => {
           bmkgLive = false;
           return readSnapJson<{ Infogempa?: { gempa?: Array<{ DateTime?: string; Coordinates?: string }> } }>(
@@ -615,14 +626,14 @@ async function loadTrendsRawBundle(nowMs: number) {
         }),
         fetchJsonTimeout<{ Infogempa?: { gempa?: Array<{ DateTime?: string; Coordinates?: string }> } }>(
           BMKG_DIRASAKAN_URL,
-          4500
+          2200
         ).catch(async () => {
           bmkgLive = false;
           return readSnapJson<{ Infogempa?: { gempa?: Array<{ DateTime?: string; Coordinates?: string }> } }>(
             'bmkg_gempadirasakan.json'
           );
         }),
-        fetchTextTimeout(BMKG_NOWCAST_RSS_URL, 4500)
+        fetchTextTimeout(BMKG_NOWCAST_RSS_URL, 2200)
           .then((xml) => extractRssAlertsForTrends(xml))
           .catch(async () => {
             const snap = await readSnapJson<{
@@ -637,7 +648,7 @@ async function loadTrendsRawBundle(nowMs: number) {
               pubDate: a.cap?.effective || a.pubDate || '',
             }));
           }),
-        fetchTextTimeout(MAGMA_V1_URL, 4500)
+        fetchTextTimeout(MAGMA_V1_URL, 2200)
           .then((html) => extractMagmaJsonArray(html))
           .catch(async () => {
             magmaLive = false;

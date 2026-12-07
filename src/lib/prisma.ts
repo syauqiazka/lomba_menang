@@ -1,7 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 
-const DEFAULT_DB_TIMEOUT_MS = 4_000;
-const DB_CIRCUIT_COOLDOWN_MS = 15_000;
+const DEFAULT_DB_TIMEOUT_MS = 2_200;
+const DB_CIRCUIT_COOLDOWN_MS = 30_000;
 const WARN_THROTTLE_MS = 15_000;
 
 function resolveDatasourceUrl(): string | undefined {

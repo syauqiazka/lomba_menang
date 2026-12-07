@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 async function MapPageContent() {
-  const { regions, regencies, summaryCounts } = await getCachedMapBundle();
+  const { regions, regencies, summaryCounts, initialIncidents } = await getCachedMapBundle();
 
   return (
     <>
@@ -29,6 +29,7 @@ async function MapPageContent() {
             initialRegions={regions}
             initialRegencies={regencies}
             summaryCounts={summaryCounts}
+            initialIncidents={initialIncidents}
           />
         </div>
       </Card>

@@ -51,6 +51,7 @@ interface DisasterMapProps {
   initialRegions: RegionMapDTO[];
   initialRegencies: RegionMapDTO[];
   summaryCounts: MapSummaryCounts;
+  initialIncidents?: IncidentsFeedResponse;
   initialFilters?: { status?: PublicStatus; provinceCode?: string };
 }
 
@@ -155,6 +156,7 @@ export function DisasterMap({
   initialRegions,
   initialRegencies,
   summaryCounts,
+  initialIncidents,
   initialFilters,
 }: DisasterMapProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
@@ -228,12 +230,18 @@ export function DisasterMap({
   const [showFallback, setShowFallback] = useState(false);
   const [detailRegion, setDetailRegion] = useState<RegionDetailDTO | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
-  const [incidentsData, setIncidentsData] = useState<IncidentsFeedResponse | null>(null);
+  const [incidentsData, setIncidentsData] = useState<IncidentsFeedResponse | null>(
+    () => initialIncidents ?? null
+  );
   const [incidentsLoading, setIncidentsLoading] = useState(false);
   const [realtimeEqAutoPoll, setRealtimeEqAutoPoll] = useState(true);
   const [realtimeEqSyncing, setRealtimeEqSyncing] = useState(false);
-  const [realtimeEqUpdatedAt, setRealtimeEqUpdatedAt] = useState<string | null>(null);
-  const [latestRealtimeEq, setLatestRealtimeEq] = useState<DisasterIncidentDTO | null>(null);
+  const [realtimeEqUpdatedAt, setRealtimeEqUpdatedAt] = useState<string | null>(
+    () => initialIncidents?.bmkgRealtimeUpdatedAt ?? initialIncidents?.updatedAt ?? null
+  );
+  const [latestRealtimeEq, setLatestRealtimeEq] = useState<DisasterIncidentDTO | null>(
+    () => initialIncidents?.incidents.find((inc) => inc.category === 'EARTHQUAKE') ?? null
+  );
   const [clockNowMs, setClockNowMs] = useState(() => Date.now());
   const [showIncidents, setShowIncidents] = useState(true);
   const [incidentCategory, setIncidentCategory] = useState<IncidentCategory | 'ALL'>('ALL');
@@ -246,7 +254,10 @@ export function DisasterMap({
   const [showNowcastPolygons, setShowNowcastPolygons] = useState(true);
   const [showCommunityLayer, setShowCommunityLayer] = useState(false);
   const [showAidLayer, setShowAidLayer] = useState(false);
-  const incidentsByIdRef = useRef<Map<string, DisasterIncidentDTO>>(new Map());
+  const incidentsByIdRef = useRef<Map<string, DisasterIncidentDTO>>(
+    new Map(initialIncidents?.incidents.map((inc) => [inc.id, inc]) ?? [])
+  );
+  const hasInitialIncidentsRef = useRef(Boolean(initialIncidents));
   const incidentPopupRef = useRef<maplibregl.Popup | null>(null);
 
   useEffect(() => {
@@ -443,7 +454,9 @@ export function DisasterMap({
         console.error('Failed to fetch disaster incidents feed:', error);
       }
     };
-    void pullLatest();
+    if (!hasInitialIncidentsRef.current) {
+      void pullLatest();
+    }
     const timer = window.setInterval(() => {
       void pullLatest();
     }, 15 * 60 * 1000);

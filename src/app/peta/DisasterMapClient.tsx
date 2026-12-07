@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import type { MapSummaryCounts } from '@/lib/map-data';
-import type { RegionMapDTO, PublicStatus } from '@/types/map';
+import type { IncidentsFeedResponse, RegionMapDTO, PublicStatus } from '@/types/map';
 
 const DisasterMap = dynamic(
   () => import('@/components/map/DisasterMap').then((mod) => mod.DisasterMap),
@@ -32,6 +32,7 @@ interface DisasterMapClientProps {
   initialRegions: RegionMapDTO[];
   initialRegencies: RegionMapDTO[];
   summaryCounts: MapSummaryCounts;
+  initialIncidents?: IncidentsFeedResponse;
   initialFilters?: { status?: PublicStatus; provinceCode?: string };
 }
 
@@ -39,6 +40,7 @@ export function DisasterMapClient({
   initialRegions,
   initialRegencies,
   summaryCounts,
+  initialIncidents,
   initialFilters,
 }: DisasterMapClientProps) {
   return (
@@ -46,6 +48,7 @@ export function DisasterMapClient({
       initialRegions={initialRegions}
       initialRegencies={initialRegencies}
       summaryCounts={summaryCounts}
+      initialIncidents={initialIncidents}
       initialFilters={initialFilters}
     />
   );

@@ -68,8 +68,8 @@ const REGENCY_CACHE_TTL_MS = 30 * 60_000;
 let cachedRegenciesByNameLen: RegencyLookupRef[] | null = null;
 let cachedRegenciesAt = 0;
 
-const RESPONSE_CACHE_TTL_MS = 8_000;
-const RESPONSE_STALE_TTL_MS = 5 * 60_000;
+const RESPONSE_CACHE_TTL_MS = 15_000;
+const RESPONSE_STALE_TTL_MS = 15 * 60_000;
 const FORCE_COOLDOWN_MS = 4_000;
 let cachedResult: BmkgRealtimeResult | null = null;
 let cachedResultAt = 0;
@@ -368,7 +368,7 @@ async function fetchLiveText(url: string, accept: string): Promise<string> {
   const safeUrl = assertSafeUpstreamUrl(url);
   const resp = await fetch(safeUrl.toString(), {
     cache: 'no-store',
-    signal: AbortSignal.timeout(6000),
+    signal: AbortSignal.timeout(2200),
     headers: {
       ...CHROME_HEADERS,
       Accept: accept,
@@ -384,7 +384,7 @@ async function fetchLiveJson<T>(url: string): Promise<T> {
   const safeUrl = assertSafeUpstreamUrl(url);
   const resp = await fetch(safeUrl.toString(), {
     cache: 'no-store',
-    signal: AbortSignal.timeout(6000),
+    signal: AbortSignal.timeout(2200),
     headers: {
       ...CHROME_HEADERS,
       Accept: 'application/json, text/plain, */*',
