@@ -5,9 +5,9 @@ import { AidTransparencyClient } from "@/components/aid/AidTransparencyClient";
 import { getCachedAidOverview } from "@/lib/cached-loaders";
 
 export const metadata: Metadata = {
-  title: "Kebutuhan Masyarakat & Bantuan Terkonfirmasi | ResQMap",
+  title: "Kebutuhan Warga & Bantuan Diterima | ResQMap",
   description:
-    "Pantau rekonsiliasi kebutuhan warga terdampak vs bantuan yang benar-benar terkonfirmasi diterima berdasarkan verifikasi bukti lapangan.",
+    "Pantau barang yang masih kurang di lokasi bencana, atau kirim laporan kebutuhan lapangan dan konfirmasi bantuan yang telah diterima.",
 };
 
 async function AidOverviewLoader() {
@@ -20,9 +20,9 @@ export default function KebutuhanPage() {
     <MainLayout hasHero>
       <PageHero
         compact
-        eyebrow="ResQMap · Core Aid Reconciliation"
-        title="Kebutuhan & Bantuan Terkonfirmasi"
-        description="Hanya bantuan berstatus Terkonfirmasi Diterima dan Terverifikasi yang mengurangi total sisa kebutuhan. Janji bantuan dicatat terpisah."
+        eyebrow="Logistik & Bantuan Bencana"
+        title="Kebutuhan Warga & Bantuan Diterima"
+        description="Pantau barang yang masih kurang di lokasi bencana, atau kirim laporan kebutuhan lapangan dan konfirmasi bantuan yang telah diterima."
         imageSrc="/images/aid-logistics-relief.jpg"
         imageAlt="Distribusi logistik bantuan bencana resmi di lapangan"
       />

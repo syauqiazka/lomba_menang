@@ -11,7 +11,17 @@ import {
 } from "@/types/aid";
 import { NO_DATA_NOTICE_ID } from "@/lib/data-quality";
 import { MobileReconciliationCards } from "@/components/aid/MobileReconciliationCards";
-import { ArrowRightIcon } from "@/components/ui/DirectionIcon";
+import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/DirectionIcon";
+
+const TIMELINE_STATUS_LABELS: Record<string, string> = {
+  VERIFIED: "Terverifikasi",
+  UNVERIFIED: "Menunggu Verifikasi",
+  REJECTED: "Ditolak",
+  LIVE: "Data Langsung",
+  SNAPSHOT: "Arsip Resmi",
+  STALE: "Perlu Pembaruan",
+  UNAVAILABLE: "Tidak Tersedia",
+};
 
 function formatWib(iso?: string): string {
   if (!iso) return "—";
@@ -69,9 +79,21 @@ export function EventDetailClient({
   }
 
   const { event, impacts, stats, needs, deliveries, reconciliation, timeline, freshness } = detail;
+  const needFormHref = `/kebutuhan?eventId=${encodeURIComponent(event.id)}&tab=need#form-catat`;
+  const deliveryFormHref = `/kebutuhan?eventId=${encodeURIComponent(event.id)}&tab=delivery#form-catat`;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
+      <div>
+        <Link
+          href="/kejadian"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-primary hover:underline"
+        >
+          <ArrowLeftIcon className="h-3.5 w-3.5" />
+          <span>Kembali ke Daftar Kejadian</span>
+        </Link>
+      </div>
+
       {/* Top Status & Action Strip */}
       <section className="rounded-2xl border border-border bg-white p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -95,22 +117,18 @@ export function EventDetailClient({
             </span>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 w-full lg:w-auto">
-            <label className="inline-flex items-center gap-2 text-xs font-medium text-secondary-text cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={includeSim}
-                disabled={loadingSim}
-                onChange={(e) => void handleToggleSimulation(e.target.checked)}
-                className="h-4 w-4 rounded border-border text-primary"
-              />
-              <span>Sertakan Catatan [SIMULASI] Demo</span>
-            </label>
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 w-full lg:w-auto">
             <Link
-              href={`/kebutuhan?eventId=${encodeURIComponent(event.id)}`}
+              href={needFormHref}
               className="min-h-[42px] w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-accent transition-colors"
             >
-              + Catat Kebutuhan / Bantuan
+              Laporkan Kebutuhan
+            </Link>
+            <Link
+              href={deliveryFormHref}
+              className="min-h-[42px] w-full sm:w-auto inline-flex items-center justify-center rounded-full border border-border bg-white px-4 py-2 text-xs font-medium text-primary hover:bg-secondary-background transition-colors"
+            >
+              Laporkan Bantuan Masuk
             </Link>
           </div>
         </div>
@@ -126,7 +144,7 @@ export function EventDetailClient({
             role="status"
             className="rounded-xl border border-amber-300 bg-amber-50/90 px-4 py-3 text-xs text-amber-950"
           >
-            <strong>Mode Data Simulasi Aktif:</strong> Catatan bertanda{" "}
+            <strong>Mode Data Contoh (Simulasi) Aktif:</strong> Catatan bertanda{" "}
             <span className="font-mono font-semibold">[SIMULASI]</span> digunakan untuk demonstrasi
             alur pelacakan kebutuhan &amp; bantuan dan tidak mewakili statistik resmi lapangan.
           </div>
@@ -162,7 +180,7 @@ export function EventDetailClient({
 
           <div className="min-w-0 rounded-xl bg-[#faf8f2] p-3.5 sm:p-4">
             <p className="text-xs font-mono uppercase tracking-wider text-secondary-text">
-              Bantuan Diterima (Verified)
+              Bantuan Terkonfirmasi
             </p>
             <p className="font-display text-xl sm:text-2xl font-bold text-emerald-800 mt-1 tabular-nums leading-tight break-words">
               <span>{reconciliation.confirmedDeliveryCount}</span>{" "}
@@ -175,14 +193,14 @@ export function EventDetailClient({
 
           <div className="min-w-0 rounded-xl bg-[#faf8f2] p-3.5 sm:p-4">
             <p className="text-xs font-mono uppercase tracking-wider text-secondary-text">
-              Status Selisih Kebutuhan
+              Tingkat Pemenuhan
             </p>
             <p className="font-display text-lg font-bold text-primary mt-1 leading-snug break-words">
               {reconciliation.summaryStatus === "INSUFFICIENT_DATA"
-                ? "Belum cukup data"
+                ? "Belum ada data"
                 : reconciliation.overallFulfillmentPct !== null
                   ? `${reconciliation.overallFulfillmentPct}% Terpenuhi`
-                  : "Terhitung per Satuan"}
+                  : "Beragam Satuan"}
             </p>
             <p className="text-xs text-secondary-text mt-1">
               {reconciliation.rows.length} kelompok item &amp; wilayah
@@ -198,9 +216,9 @@ export function EventDetailClient({
         className="flex flex-wrap gap-2 border-b border-border pb-3"
       >
         {[
-          { id: "reconciliation", label: "Kebutuhan, Bantuan & Selisih" },
-          { id: "impacts", label: `Dampak & Wilayah (${impacts.length})` },
-          { id: "timeline", label: `Timeline Kejadian (${timeline.length})` },
+          { id: "reconciliation", label: "Kebutuhan & Bantuan" },
+          { id: "impacts", label: `Dampak Wilayah (${impacts.length})` },
+          { id: "timeline", label: `Kronologi (${timeline.length})` },
         ].map((tab) => {
           const active = activeTab === tab.id;
           return (
@@ -225,6 +243,23 @@ export function EventDetailClient({
       {/* Tab 1: Needs vs Confirmed Assistance Reconciliation */}
       {activeTab === "reconciliation" && (
         <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-secondary-background/45 px-4 py-2.5 text-xs text-secondary-text">
+            <span>
+              Hanya catatan berstatus <strong className="text-primary">Terverifikasi</strong> yang
+              masuk dalam perhitungan kekurangan barang.
+            </span>
+            <label className="inline-flex items-center gap-2 font-medium text-secondary-text cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={includeSim}
+                disabled={loadingSim}
+                onChange={(e) => void handleToggleSimulation(e.target.checked)}
+                className="h-4 w-4 rounded border-border text-primary"
+              />
+              <span>Sertakan data contoh (Simulasi)</span>
+            </label>
+          </div>
+
           {reconciliation.unitMismatchWarnings.length > 0 && (
             <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 space-y-1 text-xs text-amber-950">
               <p className="font-semibold">Peringatan Konsistensi Satuan:</p>
@@ -243,14 +278,21 @@ export function EventDetailClient({
               </p>
               <p className="text-sm text-secondary-text max-w-xl mx-auto">
                 {NO_DATA_NOTICE_ID} Hanya catatan berstatus Terverifikasi dengan bukti pendukung
-                yang dihitung ke dalam rekonsiliasi selisih kebutuhan.
+                yang dihitung ke dalam perbandingan kekurangan barang.
               </p>
               <div className="pt-2 flex flex-wrap justify-center gap-3">
                 <Link
-                  href={`/kebutuhan?eventId=${encodeURIComponent(event.id)}`}
-                  className="min-h-[42px] inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2 text-xs font-medium text-white"
+                  href={needFormHref}
+                  className="min-h-[42px] inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2 text-xs font-medium text-white hover:bg-accent transition-colors"
                 >
-                  <span>Catat Kebutuhan / Bantuan</span>
+                  <span>Laporkan Kebutuhan</span>
+                  <ArrowRightIcon className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href={deliveryFormHref}
+                  className="min-h-[42px] inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-5 py-2 text-xs font-medium text-primary hover:bg-secondary-background transition-colors"
+                >
+                  <span>Laporkan Bantuan Masuk</span>
                   <ArrowRightIcon className="h-3.5 w-3.5" />
                 </Link>
               </div>
@@ -260,11 +302,11 @@ export function EventDetailClient({
               <div className="px-5 py-4 border-b border-border bg-[#faf8f2] flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="font-display text-lg font-semibold text-primary">
-                    Rekonsiliasi Kebutuhan Valid vs Bantuan Terkonfirmasi Diterima
+                    Perbandingan Kebutuhan vs Bantuan Diterima
                   </h2>
                   <p className="text-xs text-secondary-text">
-                    Rumus: Kebutuhan Tersisa = Total Kebutuhan Terverifikasi − Total Bantuan
-                    Terkonfirmasi Diterima (janji / dalam perjalanan dipisahkan).
+                    Rumus: Masih Kurang = Total Dibutuhkan − Sudah Diterima. Bantuan yang baru
+                    dijanjikan atau sedang dikirim dipisahkan.
                   </p>
                 </div>
               </div>
@@ -277,12 +319,12 @@ export function EventDetailClient({
                 <table className="w-full text-left text-xs sm:text-sm border-collapse">
                   <thead>
                     <tr className="border-b border-border bg-secondary-background/50 text-secondary-text">
-                      <th className="py-3 px-4 font-semibold">Item &amp; Wilayah</th>
-                      <th className="py-3 px-4 font-semibold text-right">Kebutuhan Valid</th>
-                      <th className="py-3 px-4 font-semibold text-right">Diterima (Verified)</th>
-                      <th className="py-3 px-4 font-semibold text-right">Dijanjikan / Jalan</th>
-                      <th className="py-3 px-4 font-semibold text-right">Selisih Tersisa</th>
-                      <th className="py-3 px-4 font-semibold">Pemenuhan</th>
+                      <th className="py-3 px-4 font-semibold">Barang &amp; Wilayah</th>
+                      <th className="py-3 px-4 font-semibold text-right">Total Dibutuhkan</th>
+                      <th className="py-3 px-4 font-semibold text-right">Sudah Diterima</th>
+                      <th className="py-3 px-4 font-semibold text-right">Janji / Dalam Pengiriman</th>
+                      <th className="py-3 px-4 font-semibold text-right">Masih Kurang</th>
+                      <th className="py-3 px-4 font-semibold">Status Pemenuhan</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -362,11 +404,8 @@ export function EventDetailClient({
                 <h3 className="font-display text-base font-semibold text-primary">
                   Daftar Catatan Kebutuhan ({needs.length})
                 </h3>
-                <Link
-                  href={`/kebutuhan?eventId=${encodeURIComponent(event.id)}`}
-                  className="text-xs text-primary underline"
-                >
-                  + Tambah
+                <Link href={needFormHref} className="text-xs font-medium text-primary underline">
+                  + Tambah Kebutuhan
                 </Link>
               </div>
               {needs.length === 0 ? (
@@ -432,11 +471,8 @@ export function EventDetailClient({
                 <h3 className="font-display text-base font-semibold text-primary">
                   Daftar Penyaluran &amp; Bantuan ({deliveries.length})
                 </h3>
-                <Link
-                  href={`/kebutuhan?eventId=${encodeURIComponent(event.id)}`}
-                  className="text-xs text-primary underline"
-                >
-                  + Catat Bantuan
+                <Link href={deliveryFormHref} className="text-xs font-medium text-primary underline">
+                  + Tambah Bantuan
                 </Link>
               </div>
               {deliveries.length === 0 ? (
@@ -664,7 +700,7 @@ export function EventDetailClient({
         <section className="rounded-2xl border border-border bg-white p-6 space-y-5">
           <div>
             <h2 className="font-display text-lg font-semibold text-primary">
-              Timeline Kejadian, Dampak, Kebutuhan &amp; Verifikasi
+              Kronologi Kejadian, Dampak, Kebutuhan &amp; Verifikasi
             </h2>
             <p className="text-xs text-secondary-text">
               Seluruh entri diurutkan berdasarkan timestamp sumber aktual tanpa rekayasa urutan.
@@ -688,8 +724,8 @@ export function EventDetailClient({
                       {formatWib(item.occurredAt)}
                     </time>
                     {item.verificationStatus && (
-                      <span className="rounded-full border border-border bg-secondary-background px-2 py-0.5 font-mono text-[10px]">
-                        {item.verificationStatus}
+                      <span className="rounded-full border border-border bg-secondary-background px-2 py-0.5 text-[11px] font-medium text-primary">
+                        {TIMELINE_STATUS_LABELS[item.verificationStatus] ?? item.verificationStatus}
                       </span>
                     )}
                     {item.isSimulation && (

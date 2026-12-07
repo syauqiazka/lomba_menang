@@ -13,6 +13,7 @@ type BadgeVariant =
 interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   variant?: BadgeVariant;
   size?: "sm" | "md";
+  wrap?: boolean;
 }
 
 const variantStyles: Record<BadgeVariant, string> = {
@@ -32,11 +33,11 @@ const sizeStyles = {
 };
 
 export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
-  ({ variant = "default", size = "md", className = "", children, ...props }, ref) => {
+  ({ variant = "default", size = "md", wrap = false, className = "", children, ...props }, ref) => {
     return (
       <span
         ref={ref}
-        className={`inline-flex items-center whitespace-nowrap border border-current/12 font-body font-medium rounded-full ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
+        className={`inline-flex items-center ${wrap ? "whitespace-normal text-left leading-snug max-w-full" : "whitespace-nowrap"} border border-current/12 font-body font-medium rounded-full ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
         {...props}
       >
         {children}
@@ -47,7 +48,15 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
 
 Badge.displayName = "Badge";
 
-export function StatusBadge({ status }: { status: string }) {
+export function StatusBadge({
+  status,
+  size = "md",
+  className = "",
+}: {
+  status: string;
+  size?: "sm" | "md";
+  className?: string;
+}) {
   const statusMap: Record<string, BadgeVariant> = {
     "Dilaporkan belum menerima bantuan": "status-dilaporkan",
     "Akses terisolir": "status-terisolir",
@@ -57,7 +66,9 @@ export function StatusBadge({ status }: { status: string }) {
   return (
     <Badge
       variant={statusMap[status] || "neutral"}
-      className="whitespace-normal text-left leading-snug max-w-full"
+      size={size}
+      wrap
+      className={className}
     >
       {status}
     </Badge>

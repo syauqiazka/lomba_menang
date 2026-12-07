@@ -44,10 +44,13 @@ export function AidTransparencyClient({
 }: AidTransparencyClientProps = {}) {
   const searchParams = useSearchParams();
   const initialEventId = searchParams.get("eventId") ?? "";
+  const initialTabParam = searchParams.get("tab");
   const { loading: authLoading, authenticated } = useAuthSession();
 
   const hasPreloadedDefault = Boolean(initialEvents && initialSummary && !initialEventId);
   const skipInitialFetchRef = useRef(hasPreloadedDefault);
+  const formSectionRef = useRef<HTMLElement | null>(null);
+  const regionManuallyEditedRef = useRef(false);
 
   const [events, setEvents] = useState<DisasterEventSummaryDTO[]>(initialEvents ?? []);
   const [summary, setSummary] = useState<AidReconciliationSummaryDTO | null>(
@@ -60,12 +63,17 @@ export function AidTransparencyClient({
   const [filterCategory, setFilterCategory] = useState<"" | AidCategory>("");
   const [includeSim, setIncludeSim] = useState(false);
 
-  const [formTab, setFormTab] = useState<"need" | "delivery">("need");
+  const [formTab, setFormTab] = useState<"need" | "delivery">(
+    initialTabParam === "delivery" ? "delivery" : "need"
+  );
   const [formStep, setFormStep] = useState<1 | 2 | 3>(1);
 
-  // Need form state
-  const [eventId, setEventId] = useState(initialEventId || initialEvents?.[0]?.id || "");
-  const [regionCode, setRegionCode] = useState("53");
+  const defaultTargetEventId = initialEventId || initialEvents?.[0]?.id || "";
+  const initialMatchedEvent = initialEvents?.find((ev) => ev.id === defaultTargetEventId);
+
+  // Need / Delivery shared form state
+  const [eventId, setEventId] = useState(defaultTargetEventId);
+  const [regionCode, setRegionCode] = useState(initialMatchedEvent?.provinceCodes?.[0] ?? "53");
   const [category, setCategory] = useState<AidCategory>("CLEAN_WATER");
   const [itemName, setItemName] = useState("");
   const [quantity, setQuantity] = useState("");
@@ -85,7 +93,38 @@ export function AidTransparencyClient({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
 
-  async function refreshDashboardData(nextFilterEventId = filterEventId, nextFilterCategory = filterCategory, nextIncludeSim = includeSim) {
+  function jumpToForm(tab: "need" | "delivery") {
+    setFormTab(tab);
+    setFormStep(1);
+    setSubmitError(null);
+    setSubmitSuccess(null);
+    formSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function handleFormEventChange(nextEventId: string) {
+    setEventId(nextEventId);
+    const matched = events.find((ev) => ev.id === nextEventId);
+    if (matched?.provinceCodes?.[0]) {
+      setRegionCode(matched.provinceCodes[0]);
+      regionManuallyEditedRef.current = false;
+    }
+  }
+
+  useEffect(() => {
+    if (
+      initialTabParam === "need" ||
+      initialTabParam === "delivery" ||
+      (typeof window !== "undefined" && window.location.hash === "#form-catat")
+    ) {
+      formSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [initialTabParam]);
+
+  async function refreshDashboardData(
+    nextFilterEventId = filterEventId,
+    nextFilterCategory = filterCategory,
+    nextIncludeSim = includeSim
+  ) {
     try {
       const qs = new URLSearchParams();
       if (nextFilterEventId) qs.set("eventId", nextFilterEventId);
@@ -98,7 +137,7 @@ export function AidTransparencyClient({
       ]);
 
       if (!evRes.ok || !recRes.ok) {
-        setDataError("Gagal memuat data rekonsiliasi kebutuhan dan bantuan.");
+        setDataError("Gagal memuat data perbandingan kebutuhan dan bantuan.");
         return;
       }
 
@@ -109,7 +148,16 @@ export function AidTransparencyClient({
 
       const loadedEvents = evData.events ?? [];
       setEvents(loadedEvents);
-      setEventId((prev) => prev || loadedEvents[0]?.id || "");
+      setEventId((prev) => {
+        const resolvedId = prev || loadedEvents[0]?.id || "";
+        if (!regionManuallyEditedRef.current) {
+          const matched = loadedEvents.find((ev) => ev.id === resolvedId);
+          if (matched?.provinceCodes?.[0]) {
+            setRegionCode(matched.provinceCodes[0]);
+          }
+        }
+        return resolvedId;
+      });
       setSummary(recData.reconciliation ?? null);
       setDataError(null);
     } catch {
@@ -144,7 +192,7 @@ export function AidTransparencyClient({
       .then(async ([evRes, recRes]) => {
         if (!active) return;
         if (!evRes.ok || !recRes.ok) {
-          setDataError("Gagal memuat data rekonsiliasi kebutuhan dan bantuan.");
+          setDataError("Gagal memuat data perbandingan kebutuhan dan bantuan.");
           setLoadingData(false);
           return;
         }
@@ -155,7 +203,16 @@ export function AidTransparencyClient({
         if (!active) return;
         const loadedEvents = evData.events ?? [];
         setEvents(loadedEvents);
-        setEventId((prev) => prev || loadedEvents[0]?.id || "");
+        setEventId((prev) => {
+          const resolvedId = prev || loadedEvents[0]?.id || "";
+          if (!regionManuallyEditedRef.current) {
+            const matched = loadedEvents.find((ev) => ev.id === resolvedId);
+            if (matched?.provinceCodes?.[0]) {
+              setRegionCode(matched.provinceCodes[0]);
+            }
+          }
+          return resolvedId;
+        });
         setSummary(recData.reconciliation ?? null);
         setDataError(null);
         setLoadingData(false);
@@ -276,7 +333,7 @@ export function AidTransparencyClient({
       setEvidenceFile(null);
       setFormStep(1);
       setSubmitSuccess(
-        "Catatan berhasil dikirim dan berstatus Belum Diverifikasi. Petugas verifikator akan memeriksa sebelum masuk ke total rekonsiliasi publik."
+        "Catatan berhasil dikirim dan berstatus Belum Diverifikasi. Petugas verifikator akan memeriksa sebelum masuk ke tabel publik."
       );
       await refreshDashboardData();
     } catch {
@@ -286,35 +343,103 @@ export function AidTransparencyClient({
     }
   }
 
+  const loginNextQuery = new URLSearchParams();
+  if (eventId || filterEventId) loginNextQuery.set("eventId", eventId || filterEventId);
+  loginNextQuery.set("tab", formTab);
+  const loginHref = `/login?next=${encodeURIComponent(`/kebutuhan?${loginNextQuery.toString()}#form-catat`)}`;
+
   return (
     <div className="space-y-8">
-      {/* Strict Non-Donation Policy Notice */}
-      <div className="rounded-2xl border border-[#0f3548]/20 bg-[#f0f7fa] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <p className="font-display font-semibold text-sm sm:text-base text-[#0f3548]">
-            Transparansi Kebutuhan vs Bantuan Terkonfirmasi (Bukan Platform Donasi)
-          </p>
-          <p className="text-xs sm:text-sm text-secondary-text">
-            ResQMap tidak mengumpulkan uang, tidak memproses pembayaran, dan hanya menghitung bantuan
-            berstatus <strong>Terkonfirmasi Diterima + Terverifikasi</strong> ke dalam pengurangan
-            selisih kebutuhan.
-          </p>
+      {/* Workflow Guide + Non-Donation Policy */}
+      <section className="space-y-4">
+        <div className="rounded-2xl border border-[#0f3548]/20 bg-[#f0f7fa] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <p className="font-display font-semibold text-sm sm:text-base text-[#0f3548]">
+              Bukan Platform Penggalangan Dana — Fokus Transparansi Barang
+            </p>
+            <p className="text-xs sm:text-sm text-secondary-text">
+              ResQMap tidak menerima donasi uang. Halaman ini hanya mencatat{" "}
+              <strong>barang yang dibutuhkan warga</strong> dan{" "}
+              <strong>bantuan yang sudah terkonfirmasi diterima</strong> di lapangan.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+            <button
+              type="button"
+              onClick={() => jumpToForm("need")}
+              className="min-h-[40px] inline-flex items-center rounded-full bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-accent transition-colors cursor-pointer"
+            >
+              Laporkan Kebutuhan
+            </button>
+            <button
+              type="button"
+              onClick={() => jumpToForm("delivery")}
+              className="min-h-[40px] inline-flex items-center rounded-full border border-border bg-white px-4 py-2 text-xs font-medium text-primary hover:bg-secondary-background transition-colors cursor-pointer"
+            >
+              Laporkan Bantuan Masuk
+            </button>
+            <Link
+              href="/bantu"
+              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-4 py-2 text-xs font-medium text-primary hover:bg-secondary-background transition-colors"
+            >
+              <span>Saluran Bantuan Resmi</span>
+              <ArrowRightIcon className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
-        <Link
-          href="/bantu"
-          className="min-h-[40px] flex-shrink-0 inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-4 py-2 text-xs font-medium text-primary hover:bg-secondary-background"
-        >
-          Saluran Resmi Pemerintah
-          <ArrowRightIcon className="h-3.5 w-3.5" />
-        </Link>
-      </div>
 
-      {/* Filters & Simulation Toggle */}
-      <section className="rounded-2xl border border-border bg-white p-5 space-y-4">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="rounded-xl border border-border bg-white p-3.5 space-y-1">
+            <p className="text-xs font-mono font-semibold text-primary">1. Cek Kekurangan</p>
+            <p className="text-xs text-secondary-text leading-relaxed">
+              Lihat daftar barang yang masih kurang (total dibutuhkan dikurangi bantuan yang sudah
+              diterima warga).
+            </p>
+          </div>
+          <div className="rounded-xl border border-border bg-white p-3.5 space-y-1">
+            <p className="text-xs font-mono font-semibold text-primary">2. Kirim Laporan</p>
+            <p className="text-xs text-secondary-text leading-relaxed">
+              Pilih formulir kebutuhan posko atau laporan bantuan yang masuk/dikirim (perlu masuk
+              akun &amp; bukti).
+            </p>
+          </div>
+          <div className="rounded-xl border border-border bg-white p-3.5 space-y-1">
+            <p className="text-xs font-mono font-semibold text-primary">3. Verifikasi Petugas</p>
+            <p className="text-xs text-secondary-text leading-relaxed">
+              Setiap laporan diperiksa petugas terlebih dahulu sebelum mengurangi angka kekurangan
+              di tabel publik.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 1: Needs vs Confirmed Aid Table */}
+      <section className="rounded-2xl border border-border bg-white p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-1">
+          <div className="space-y-1">
+            <h2 className="font-display text-xl font-semibold text-primary">
+              Daftar Kekurangan &amp; Bantuan Terkonfirmasi
+            </h2>
+            <p className="text-xs text-secondary-text">
+              Hanya catatan yang telah diverifikasi petugas yang dihitung. Bantuan yang baru
+              dijanjikan atau sedang dikirim ditampilkan terpisah.
+            </p>
+          </div>
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-secondary-text cursor-pointer select-none flex-shrink-0">
+            <input
+              type="checkbox"
+              checked={includeSim}
+              onChange={(e) => setIncludeSim(e.target.checked)}
+              className="h-4 w-4 rounded border-border"
+            />
+            <span>Sertakan data contoh (Simulasi)</span>
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label htmlFor="filter-event" className="block text-xs font-medium text-secondary-text mb-1">
-              Kejadian Bencana
+              Filter Kejadian Bencana
             </label>
             <CustomSelect
               id="filter-event"
@@ -330,7 +455,7 @@ export function AidTransparencyClient({
 
           <div>
             <label htmlFor="filter-cat" className="block text-xs font-medium text-secondary-text mb-1">
-              Kategori Kebutuhan
+              Filter Kategori Barang
             </label>
             <CustomSelect
               id="filter-cat"
@@ -343,18 +468,6 @@ export function AidTransparencyClient({
               ]}
             />
           </div>
-
-          <div className="flex items-end pb-2">
-            <label className="inline-flex items-center gap-2 text-xs font-medium text-secondary-text cursor-pointer">
-              <input
-                type="checkbox"
-                checked={includeSim}
-                onChange={(e) => setIncludeSim(e.target.checked)}
-                className="h-4 w-4 rounded border-border"
-              />
-              <span>Tampilkan Data Demo [SIMULASI]</span>
-            </label>
-          </div>
         </div>
 
         {loadingData ? (
@@ -364,9 +477,9 @@ export function AidTransparencyClient({
             {dataError}
           </p>
         ) : !summary || summary.rows.length === 0 ? (
-          <div className="rounded-xl bg-[#faf8f2] p-6 text-center space-y-2">
+          <div className="rounded-xl bg-[#faf8f2] p-6 text-center space-y-3">
             <p className="font-display font-semibold text-base text-primary">
-              Belum cukup data terverifikasi
+              Belum ada data kebutuhan terverifikasi untuk filter ini
             </p>
             <p className="text-xs text-secondary-text max-w-xl mx-auto">{NO_DATA_NOTICE_ID}</p>
             {summary && (
@@ -375,6 +488,22 @@ export function AidTransparencyClient({
                 {summary.unverifiedDeliveryCount} bantuan · Ditolak: {summary.rejectedCount}
               </p>
             )}
+            <div className="pt-1 flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => jumpToForm("need")}
+                className="min-h-[38px] inline-flex items-center rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-white hover:bg-accent transition-colors cursor-pointer"
+              >
+                Kirim Laporan Pertama
+              </button>
+              <Link
+                href="/kejadian"
+                className="min-h-[38px] inline-flex items-center gap-1 rounded-full border border-border bg-white px-4 py-1.5 text-xs font-medium text-primary hover:bg-secondary-background transition-colors"
+              >
+                <span>Lihat Daftar Kejadian</span>
+                <ArrowRightIcon className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
         ) : (
           <>
@@ -385,11 +514,11 @@ export function AidTransparencyClient({
               <table className="w-full text-left text-xs sm:text-sm border-collapse">
                 <thead>
                   <tr className="border-b border-border bg-secondary-background/50 text-secondary-text">
-                    <th className="py-3 px-4 font-semibold">Item &amp; Wilayah</th>
-                    <th className="py-3 px-4 font-semibold text-right">Kebutuhan Valid</th>
-                    <th className="py-3 px-4 font-semibold text-right">Diterima (Verified)</th>
-                    <th className="py-3 px-4 font-semibold text-right">Dijanjikan / Jalan</th>
-                    <th className="py-3 px-4 font-semibold text-right">Sisa Kebutuhan</th>
+                    <th className="py-3 px-4 font-semibold">Barang &amp; Wilayah</th>
+                    <th className="py-3 px-4 font-semibold text-right">Total Dibutuhkan</th>
+                    <th className="py-3 px-4 font-semibold text-right">Sudah Diterima</th>
+                    <th className="py-3 px-4 font-semibold text-right">Janji / Dalam Pengiriman</th>
+                    <th className="py-3 px-4 font-semibold text-right">Masih Kurang</th>
                     <th className="py-3 px-4 font-semibold">Status</th>
                   </tr>
                 </thead>
@@ -398,20 +527,23 @@ export function AidTransparencyClient({
                     <tr key={row.key}>
                       <td className="py-3 px-4">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <Link
-                            href={`/kejadian/${encodeURIComponent(row.disasterEventId)}`}
-                            className="font-semibold text-primary hover:underline"
-                          >
-                            {row.itemName}
-                          </Link>
+                          <span className="font-semibold text-primary">{row.itemName}</span>
                           {row.containsSimulation && (
                             <span className="rounded bg-amber-100 border border-amber-300 px-1.5 py-0.5 font-mono text-[10px] text-amber-950">
                               SIMULASI
                             </span>
                           )}
                         </div>
-                        <div className="text-xs text-secondary-text">
-                          {row.regionName} · {AID_CATEGORY_LABELS[row.category]}
+                        <div className="text-xs text-secondary-text mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <span>
+                            {row.regionName} · {AID_CATEGORY_LABELS[row.category]}
+                          </span>
+                          <Link
+                            href={`/kejadian/${encodeURIComponent(row.disasterEventId)}`}
+                            className="text-primary underline hover:text-accent"
+                          >
+                            Detail kejadian →
+                          </Link>
                         </div>
                       </td>
                       <td className="py-3 px-4 text-right font-mono">
@@ -454,16 +586,72 @@ export function AidTransparencyClient({
         )}
       </section>
 
-      {/* Submission Section */}
-      <section className="rounded-2xl border border-border bg-white p-6 space-y-5">
+      {/* Section 2: Submission Form */}
+      <section
+        id="form-catat"
+        ref={formSectionRef}
+        className="rounded-2xl border border-border bg-white p-6 space-y-5 scroll-mt-24"
+      >
         <div className="space-y-1">
           <h2 className="font-display text-xl font-semibold text-primary">
-            Catat Kebutuhan Masyarakat atau Penyaluran Bantuan
+            Formulir Laporan Kebutuhan &amp; Penyaluran
           </h2>
           <p className="text-xs text-secondary-text">
-            Setiap catatan masuk sebagai <strong>Belum Diverifikasi</strong> dan baru memengaruhi
-            selisih kebutuhan publik setelah diperiksa oleh verifikator ResQMap.
+            Pilih jenis laporan yang ingin dikirim. Setiap kiriman berstatus{" "}
+            <strong>Belum Diverifikasi</strong> hingga diperiksa oleh petugas verifikator ResQMap.
           </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setFormTab("need");
+              setFormStep(1);
+              setSubmitError(null);
+              setSubmitSuccess(null);
+            }}
+            aria-pressed={formTab === "need"}
+            className={`text-left rounded-xl border p-4 transition-colors cursor-pointer ${
+              formTab === "need"
+                ? "border-[#0f3548] bg-[#0f3548] text-white"
+                : "border-border bg-secondary-background/35 text-primary hover:bg-secondary-background/60"
+            }`}
+          >
+            <p className="font-display font-semibold text-sm">Laporkan Kebutuhan Warga</p>
+            <p
+              className={`text-xs mt-1 leading-relaxed ${
+                formTab === "need" ? "text-white/85" : "text-secondary-text"
+              }`}
+            >
+              Catat barang mendesak yang dibutuhkan di posko atau wilayah terdampak.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setFormTab("delivery");
+              setFormStep(1);
+              setSubmitError(null);
+              setSubmitSuccess(null);
+            }}
+            aria-pressed={formTab === "delivery"}
+            className={`text-left rounded-xl border p-4 transition-colors cursor-pointer ${
+              formTab === "delivery"
+                ? "border-[#0f3548] bg-[#0f3548] text-white"
+                : "border-border bg-secondary-background/35 text-primary hover:bg-secondary-background/60"
+            }`}
+          >
+            <p className="font-display font-semibold text-sm">Laporkan Bantuan Masuk / Dikirim</p>
+            <p
+              className={`text-xs mt-1 leading-relaxed ${
+                formTab === "delivery" ? "text-white/85" : "text-secondary-text"
+              }`}
+            >
+              Catat bantuan yang dijanjikan, sedang dikirim, atau sudah diterima warga.
+            </p>
+          </button>
         </div>
 
         {authLoading ? (
@@ -471,50 +659,24 @@ export function AidTransparencyClient({
         ) : !authenticated ? (
           <div className="rounded-xl bg-amber-50/75 p-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs sm:text-sm text-amber-950">
-              Masuk terlebih dahulu untuk mencatat kebutuhan warga atau melaporkan bantuan diterima
-              dengan lampiran bukti pendukung.
+              Masuk terlebih dahulu untuk mengirim{" "}
+              <strong>
+                {formTab === "need"
+                  ? "laporan kebutuhan warga"
+                  : "laporan bantuan masuk / diterima"}
+              </strong>{" "}
+              beserta lampiran bukti pendukung.
             </p>
             <Link
-              href="/login?next=/kebutuhan"
-              className="min-h-[42px] inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2 text-xs font-medium text-white"
+              href={loginHref}
+              className="min-h-[42px] inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2 text-xs font-medium text-white hover:bg-accent transition-colors"
             >
-              Masuk / Daftar Akun
+              <span>Masuk / Daftar Akun</span>
               <ArrowRightIcon className="h-3.5 w-3.5" />
             </Link>
           </div>
         ) : (
           <div className="space-y-5">
-            <div className="inline-flex flex-wrap rounded-lg bg-secondary-background/60 p-1 gap-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setFormTab("need");
-                  setFormStep(1);
-                  setSubmitError(null);
-                  setSubmitSuccess(null);
-                }}
-                className={`min-h-[38px] rounded-md px-4 py-1.5 text-xs font-medium cursor-pointer ${
-                  formTab === "need" ? "bg-primary text-white" : "text-secondary-text"
-                }`}
-              >
-                Catat Kebutuhan Warga
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setFormTab("delivery");
-                  setFormStep(1);
-                  setSubmitError(null);
-                  setSubmitSuccess(null);
-                }}
-                className={`min-h-[38px] rounded-md px-4 py-1.5 text-xs font-medium cursor-pointer ${
-                  formTab === "delivery" ? "bg-primary text-white" : "text-secondary-text"
-                }`}
-              >
-                Catat Bantuan Disalurkan / Diterima
-              </button>
-            </div>
-
             <StepProgress
               steps={["Lokasi & Jenis", "Detail & Jumlah", "Sumber & Bukti"]}
               currentStep={formStep}
@@ -531,7 +693,7 @@ export function AidTransparencyClient({
                       id="form-event"
                       ariaLabel="Kejadian Bencana"
                       value={eventId}
-                      onChange={setEventId}
+                      onChange={handleFormEventChange}
                       placeholder="Pilih kejadian bencana…"
                       options={events.map((ev) => ({ value: ev.id, label: ev.name }))}
                     />
@@ -545,7 +707,10 @@ export function AidTransparencyClient({
                       id="form-region"
                       ariaLabel="Wilayah Provinsi"
                       value={regionCode}
-                      onChange={setRegionCode}
+                      onChange={(val) => {
+                        regionManuallyEditedRef.current = true;
+                        setRegionCode(val);
+                      }}
                       options={INDONESIAN_PROVINCES.map((p) => ({
                         value: p.code,
                         label: `${p.code} — ${p.name}`,
