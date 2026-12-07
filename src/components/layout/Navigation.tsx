@@ -11,7 +11,7 @@ const primaryNav = [
   { name: "Beranda", href: "/" },
   { name: "Peta", href: "/peta" },
   { name: "Kejadian", href: "/kejadian" },
-  { name: "Kebutuhan", href: "/kebutuhan" },
+  { name: "Kebutuhan & Bantuan", href: "/kebutuhan" },
   { name: "Tren", href: "/tren" },
   { name: "Komunitas", href: "/community" },
   { name: "Asisten AI", href: "/asisten" },
@@ -24,7 +24,19 @@ const secondaryInfoNav = [
   { name: "Saluran Resmi", href: "/bantu" },
 ];
 
-const allMobileNav = [...primaryNav, ...secondaryInfoNav];
+const mobileExploreNav = [
+  { name: "Kejadian", href: "/kejadian" },
+  { name: "Tren 38 Prov", href: "/tren" },
+  { name: "Asisten AI", href: "/asisten" },
+  { name: "Studi Kasus", href: "/kasus" },
+];
+
+const mobileTransparencyNav = [
+  { name: "Saluran Resmi", href: "/bantu" },
+  { name: "Metodologi", href: "/metodologi" },
+  { name: "Sumber Data", href: "/sumber" },
+  { name: "Pedoman Warga", href: "/community/guidelines" },
+];
 
 const staffNav = [
   { name: "Moderasi Komunitas", href: "/community/moderation" },
@@ -134,7 +146,7 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                 <Link
                   key={item.name}
                   href={item.href}
-                  className={`text-xs xl:text-[13px] rounded-full px-2.5 xl:px-3.5 py-1.5 whitespace-nowrap inline-flex items-center gap-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  className={`text-xs xl:text-[13px] rounded-full px-2.5 xl:px-3 py-1.5 whitespace-nowrap inline-flex items-center gap-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     active
                       ? useDarkOverlayHeader
                         ? "bg-[#16697a] text-white border border-white/25 font-medium shadow-xs"
@@ -349,72 +361,119 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
 
           <button
             type="button"
-            className={`lg:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] p-2 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            className={`lg:hidden inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 rounded-full text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               useDarkOverlayHeader
-                ? "text-white bg-white/15 backdrop-blur-md border border-white/25"
-                : "text-secondary-text hover:text-primary bg-white border border-border"
+                ? "text-white bg-white/15 backdrop-blur-md border border-white/25 hover:bg-white/25"
+                : "text-primary bg-white border border-border hover:bg-secondary-background"
             }`}
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-menu"
-            aria-label={isMobileMenuOpen ? "Tutup menu" : "Buka menu"}
+            aria-label={isMobileMenuOpen ? "Tutup menu lainnya" : "Buka menu lainnya"}
           >
             {isMobileMenuOpen ? (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                <span>Tutup</span>
+              </>
             ) : (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
+              <>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+                <span>Menu</span>
+              </>
             )}
           </button>
         </div>
 
         {isMobileMenuOpen && (
-          <div
-            id="mobile-menu"
-            className="lg:hidden mt-3 p-4 rounded-2xl border border-border bg-white shadow-2xl animate-slide-up text-primary-text max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain"
-            role="navigation"
-            aria-label="Menu mobile"
-          >
-            <div className="flex flex-col gap-1.5">
-              {allMobileNav.map((item) => {
-                const active = isNavActive(item.href);
-                return (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    className={`min-h-[44px] flex items-center px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                      active
-                        ? "bg-[#0f3548] text-white"
-                        : "text-secondary-text hover:text-primary hover:bg-secondary-background"
-                    }`}
-                    aria-current={active ? "page" : undefined}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    {item.name}
-                  </Link>
-                );
-              })}
+          <>
+            <div
+              className="fixed inset-0 top-[64px] z-30 bg-[#0f3548]/35 backdrop-blur-[1px] lg:hidden"
+              onClick={() => setIsMobileMenuOpen(false)}
+              aria-hidden="true"
+            />
+            <div
+              id="mobile-menu"
+              className="lg:hidden relative z-40 mt-2.5 p-4 rounded-2xl border border-border bg-[#faf9f6] shadow-2xl animate-slide-up text-primary-text max-h-[calc(100dvh-10rem)] overflow-y-auto overscroll-contain space-y-4"
+              role="navigation"
+              aria-label="Menu seluler tambahan"
+            >
+              <div className="space-y-2">
+                <p className="font-mono text-xs uppercase tracking-wider text-secondary-text">
+                  Eksplorasi &amp; Analitik
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {mobileExploreNav.map((item) => {
+                    const active = isNavActive(item.href);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        aria-current={active ? "page" : undefined}
+                        className={`min-h-[44px] flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition-colors ${
+                          active
+                            ? "bg-[#0f3548] border-[#0f3548] text-white"
+                            : "bg-white border-border text-primary hover:bg-secondary-background"
+                        }`}
+                      >
+                        <span className="truncate">{item.name}</span>
+                        {!active && <ArrowRightIcon className="h-3.5 w-3.5 shrink-0 opacity-60" />}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
 
-              <div className="pt-3 mt-2 border-t border-border flex flex-col gap-2">
+              <div className="space-y-2">
+                <p className="font-mono text-xs uppercase tracking-wider text-secondary-text">
+                  Transparansi &amp; Saluran Resmi
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {mobileTransparencyNav.map((item) => {
+                    const active = isNavActive(item.href);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        aria-current={active ? "page" : undefined}
+                        className={`min-h-[44px] flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition-colors ${
+                          active
+                            ? "bg-[#0f3548] border-[#0f3548] text-white"
+                            : "bg-white border-border text-primary hover:bg-secondary-background"
+                        }`}
+                      >
+                        <span className="truncate">{item.name}</span>
+                        {!active && <ArrowRightIcon className="h-3.5 w-3.5 shrink-0 opacity-60" />}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-border flex flex-col gap-2">
                 {!authenticated || !user ? (
                   <Link
                     href="/login"
-                    className="px-4 py-2.5 rounded-full bg-[#0f3548] text-white text-center text-sm font-medium"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#0f3548] text-white text-sm font-medium hover:bg-[#16697a] transition-colors"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
-                    Masuk / Login →
+                    <span>Masuk / Portal Verifikator</span>
+                    <ArrowRightIcon className="h-4 w-4" />
                   </Link>
                 ) : isRegularUser ? (
-                  <>
+                  <div className="flex items-center gap-2">
                     <Link
                       href="/akun"
-                      className="px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-sm font-medium"
+                      className="flex-1 min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs font-medium truncate"
                       onClick={() => setIsMobileMenuOpen(false)}
                     >
-                      Pengguna: {user.displayName} (Dasbor Akun)
+                      Akun: {user.displayName}
                     </Link>
                     <button
                       type="button"
@@ -422,51 +481,53 @@ export function Navigation({ overlayHero = false }: { overlayHero?: boolean }) {
                         setIsMobileMenuOpen(false);
                         void logout();
                       }}
-                      className="px-4 py-2.5 rounded-full border border-red-300 bg-red-50 text-sm font-medium text-red-700 hover:bg-red-600 hover:border-red-600 hover:text-white transition-colors cursor-pointer"
+                      className="min-h-[44px] px-4 rounded-full border border-red-300 bg-red-50 text-xs font-medium text-red-700 hover:bg-red-600 hover:text-white transition-colors cursor-pointer"
                     >
                       Keluar
                     </button>
-                  </>
+                  </div>
                 ) : (
-                  <>
+                  <div className="space-y-2">
                     <div className="px-3 py-2 rounded-xl bg-secondary-background/70 border border-border text-xs">
                       <span className="font-mono font-semibold text-primary">
                         {user.role === "ADMIN" ? "MODE ADMINISTRATOR" : "MODE MODERATOR"}
                       </span>
                       <span className="text-secondary-text"> · {user.displayName}</span>
                     </div>
-                    {staffNav.map((item) => {
-                      const active = isNavActive(item.href);
-                      return (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          onClick={() => setIsMobileMenuOpen(false)}
-                          className={`px-4 py-2.5 rounded-xl border text-sm font-medium transition-colors ${
-                            active
-                              ? "bg-[#0f3548] border-[#0f3548] text-white"
-                              : "bg-white border-border text-primary hover:bg-secondary-background"
-                          }`}
-                        >
-                          {item.name}
-                        </Link>
-                      );
-                    })}
+                    <div className="grid grid-cols-1 gap-1.5">
+                      {staffNav.map((item) => {
+                        const active = isNavActive(item.href);
+                        return (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className={`min-h-[44px] flex items-center px-3.5 py-2 rounded-xl border text-xs font-medium transition-colors ${
+                              active
+                                ? "bg-[#0f3548] border-[#0f3548] text-white"
+                                : "bg-white border-border text-primary hover:bg-secondary-background"
+                            }`}
+                          >
+                            {item.name}
+                          </Link>
+                        );
+                      })}
+                    </div>
                     <button
                       type="button"
                       onClick={() => {
                         setIsMobileMenuOpen(false);
                         void logout();
                       }}
-                      className="px-4 py-2.5 rounded-full border border-red-300 bg-red-50 text-sm font-medium text-red-700 hover:bg-red-600 hover:border-red-600 hover:text-white transition-colors cursor-pointer"
+                      className="w-full min-h-[44px] px-4 py-2 rounded-full border border-red-300 bg-red-50 text-xs font-medium text-red-700 hover:bg-red-600 hover:text-white transition-colors cursor-pointer"
                     >
                       Keluar
                     </button>
-                  </>
+                  </div>
                 )}
               </div>
             </div>
-          </div>
+          </>
         )}
       </nav>
     </header>

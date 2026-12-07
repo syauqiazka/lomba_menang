@@ -126,19 +126,9 @@ export function EditorialSpotlightCarousel() {
         <div className="text-center max-w-3xl mx-auto">
           <h2
             id="spotlight-heading"
-            className="font-display font-medium text-3xl sm:text-4xl lg:text-5xl text-primary tracking-tight flex flex-wrap items-center justify-center gap-x-3 gap-y-2"
+            className="font-display font-medium text-3xl sm:text-4xl lg:text-5xl text-primary tracking-tight"
           >
-            <span>Setiap Titik Data</span>
-            <span className="relative inline-block w-16 h-10 rounded-xl overflow-hidden border border-border shadow-xs align-middle">
-              <Image
-                src="/images/case-aceh-hydro.jpg"
-                alt="Ilustrasi kepulauan Nusantara"
-                fill
-                sizes="64px"
-                className="object-cover"
-              />
-            </span>
-            <span>Punya Arti Nyata</span>
+            Setiap Data Terverifikasi Mempercepat Bantuan
           </h2>
         </div>
 

@@ -43,7 +43,7 @@ async function LiveSituationBrief() {
   return (
     <aside
       aria-label="Ringkasan situasi terkini"
-      className="rounded-3xl border border-border bg-white shadow-[0_12px_40px_rgba(15,53,72,0.08)] overflow-hidden"
+      className="h-full flex flex-col rounded-3xl border border-border bg-white shadow-[0_12px_40px_rgba(15,53,72,0.08)] overflow-hidden"
     >
       <div className="px-6 py-4 bg-[#0f3548] text-white flex items-center justify-between gap-2">
         <span className="font-mono text-xs font-medium tracking-widest uppercase text-white/90">
@@ -54,7 +54,7 @@ async function LiveSituationBrief() {
         </span>
       </div>
 
-      <div className="p-6 space-y-5">
+      <div className="p-6 flex-1 flex flex-col justify-between gap-5">
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-secondary-text">
@@ -323,7 +323,7 @@ async function FeaturedCaseStudiesFromDb() {
             </div>
 
             <div className="p-6 flex flex-col flex-1">
-              <p className="text-secondary-text text-sm mb-5 flex-1 leading-relaxed">{cs.description}</p>
+              <p className="text-secondary-text text-sm mb-5 leading-relaxed">{cs.description}</p>
 
               <div className="grid grid-cols-3 divide-x divide-border-inner text-center mb-4 p-3 rounded-2xl bg-[#f1f5f7]">
                 {cs.quickStats.map((qs) => (
@@ -336,7 +336,7 @@ async function FeaturedCaseStudiesFromDb() {
                 ))}
               </div>
 
-              <div className="flex flex-wrap gap-1.5 mb-5">
+              <div className="flex flex-wrap items-start content-start gap-1.5 mb-5 flex-1">
                 {cs.statusBadges.map((st) => (
                   <StatusBadge key={st} status={st} />
                 ))}
@@ -393,7 +393,7 @@ const disasterContext = [
   {
     title: "Lingkungan & Karhutla",
     badge: "Lingkungan",
-    variant: "warning" as const,
+    variant: "safe" as const,
     image: "/images/karhutla-forest-haze.jpg",
     imageAlt: "Kanopi hutan rawa gambut dan sungai Kalimantan di bawah kabut tipis",
     description:
@@ -405,7 +405,7 @@ export default function HomePage() {
   return (
     <MainLayout hasHero>
       {/* BAND 1 — Full-Bleed Atmospheric Peta Indonesia Hero */}
-      <section className="relative min-h-[92vh] flex flex-col justify-between pt-28 pb-10 md:pt-36 md:pb-12 overflow-hidden bg-[#0c1a24] text-white">
+      <section className="relative min-h-[100dvh] lg:h-[100dvh] lg:min-h-[680px] lg:max-h-[900px] flex flex-col justify-between pt-24 pb-6 md:pt-24 md:pb-7 overflow-hidden bg-[#0c1a24] text-white">
         <Image
           src="/images/hero-indonesia-map.jpg"
           alt="Citra satelit Kepulauan Indonesia dan Laut Flores dari NASA MODIS"
@@ -423,31 +423,23 @@ export default function HomePage() {
           aria-hidden="true"
         />
 
-        <div className="container-main relative z-10 flex-1 flex flex-col justify-between gap-10">
-          <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-8 pt-4 md:pt-8">
-            <ScrollReveal className="max-w-3xl space-y-6">
-              <h1 className="font-display font-semibold uppercase tracking-[-0.025em] leading-[1.03] text-4xl sm:text-6xl lg:text-[4.4rem] text-white">
+        <div className="container-main relative z-10 flex-1 flex flex-col justify-between gap-5 lg:gap-6">
+          <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-6 pt-2 md:pt-4">
+            <ScrollReveal className="max-w-3xl space-y-4">
+              <h1 className="font-display font-semibold uppercase tracking-[-0.025em] leading-[1.02] text-4xl sm:text-5xl lg:text-[4rem] text-white">
                 PANTAU BENCANA,
-                <span className="block mt-1">
-                  <Image
-                    src="/images/resqmap-logo.jpg"
-                    alt=""
-                    width={48}
-                    height={48}
-                    className="inline-block align-middle mr-3 mb-2 h-10 w-10 sm:h-12 sm:w-12 rounded-2xl border border-white/35 object-cover shadow-md"
-                  />
-                  BANTUAN
-                </span>
+                <span className="block mt-1">BANTUAN</span>
                 <span className="block">TRANSPARAN</span>
               </h1>
 
-              <p className="max-w-md text-sm sm:text-base text-white/85 leading-relaxed font-light">
+              <p className="max-w-xl text-sm sm:text-base text-white/90 leading-relaxed">
                 Pantau kejadian bencana secara real-time di 38 provinsi dan 514 kabupaten/kota,
-                status akses wilayah terdampak, serta sumber resmi terverifikasi — tanpa donasi perantara.
+                status akses wilayah, kebutuhan warga, dan bantuan terkonfirmasi diterima — tanpa
+                donasi perantara.
               </p>
             </ScrollReveal>
 
-            {/* Floating Editorial Highlight Card (Nomora Ref Inspiration) */}
+            {/* Floating Editorial Highlight Card */}
             <Link
               href="/kasus"
               className="hidden xl:flex flex-col w-64 rounded-2xl bg-white/95 backdrop-blur-md text-primary-text p-2.5 border border-white shadow-[0_20px_50px_rgba(0,0,0,0.3)] hover:scale-[1.02] transition-transform flex-shrink-0"
@@ -477,9 +469,9 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-4">
             {/* Bottom Anchor Row */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <div className="flex -space-x-2" aria-hidden="true">
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-white/85 bg-[#0f3548] font-mono text-[10px] font-bold text-white">
@@ -500,26 +492,20 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="sm:text-right space-y-3 max-w-xs sm:ml-auto">
-                <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
-                  Akses peta sebaran bencana, tren nasional, asisten AI berbasis MCP, pelacakan
-                  kebutuhan warga, dan bantuan terkonfirmasi diterima dalam satu platform.
-                </p>
-                <div className="flex sm:justify-end items-center gap-2">
-                  <Link
-                    href="/peta"
-                    className="inline-flex items-center justify-center rounded-full bg-[#f5b731] px-6 py-2.5 text-sm font-semibold text-[#092230] hover:bg-[#facc15] transition-colors shadow-md"
-                  >
-                    Pantau Peta Live
-                  </Link>
-                  <Link
-                    href="/peta"
-                    aria-label="Buka Peta Nasional"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/15 backdrop-blur-md border border-white/30 text-white hover:bg-white hover:text-[#0f3548] transition-colors flex-shrink-0"
-                  >
-                    <ArrowUpRightIcon className="w-4 h-4" />
-                  </Link>
-                </div>
+              <div className="flex items-center gap-2 sm:ml-auto">
+                <Link
+                  href="/peta"
+                  className="inline-flex items-center justify-center rounded-full bg-[#f5b731] px-6 py-2.5 text-sm font-semibold text-[#092230] hover:bg-[#facc15] transition-colors shadow-md"
+                >
+                  Pantau Peta Live
+                </Link>
+                <Link
+                  href="/peta"
+                  aria-label="Buka Peta Nasional"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/15 backdrop-blur-md border border-white/30 text-white hover:bg-white hover:text-[#0f3548] transition-colors flex-shrink-0"
+                >
+                  <ArrowUpRightIcon className="w-4 h-4" />
+                </Link>
               </div>
             </div>
 
@@ -745,14 +731,17 @@ export default function HomePage() {
                   <p className="text-xs text-white/90 max-w-[220px]">
                     Hitung selisih antara kebutuhan valid warga dengan bantuan yang benar-benar diterima.
                   </p>
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#f5b731] text-[#092230] group-hover:scale-110 transition-transform flex-shrink-0">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0f3548] group-hover:scale-110 transition-transform flex-shrink-0">
                     <ArrowRightIcon className="w-4 h-4" />
                   </span>
                 </div>
               </div>
             </Link>
 
-            <div className="bento-card-2 group relative min-w-0 md:col-span-4 min-h-[16rem] md:h-64 rounded-3xl overflow-hidden border border-border bg-[#0c1b26] text-white">
+            <Link
+              href="/metodologi"
+              className="bento-card-2 group relative min-w-0 md:col-span-4 min-h-[16rem] md:h-64 rounded-3xl overflow-hidden border border-border bg-[#0c1b26] text-white"
+            >
               <Image
                 src="/images/verification-desk-audit.jpg"
                 alt="Peta dan kompas verifikasi metodologi data"
@@ -767,25 +756,19 @@ export default function HomePage() {
                     06 · Metodologi &amp; Tata Kelola
                   </span>
                   <h3 className="font-display font-semibold text-xl text-white">
-                    Pelajari Standar Data &amp; Saluran Darurat Resmi
+                    Standar Data &amp; Saluran Darurat Resmi
                   </h3>
                 </div>
-                <div className="flex items-end justify-between gap-4">
-                  <p className="text-xs text-white/90 leading-relaxed">
+                <div className="flex items-end justify-between gap-3">
+                  <p className="text-xs text-white/90 max-w-[215px]">
                     Audit sumber data instansi resmi, normalisasi kode BIG 514, dan kontak BNPB 117 / Basarnas 115.
                   </p>
-                  <div className="flex gap-2 flex-shrink-0">
-                    <Link
-                      href="/metodologi"
-                      aria-label="Baca Metodologi"
-                      className="inline-flex h-10 px-4 items-center justify-center rounded-full bg-white text-xs font-semibold text-[#0f3548] hover:bg-secondary-background transition-colors"
-                    >
-                      Metodologi →
-                    </Link>
-                  </div>
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0f3548] group-hover:scale-110 transition-transform flex-shrink-0">
+                    <ArrowRightIcon className="w-4 h-4" />
+                  </span>
                 </div>
               </div>
-            </div>
+            </Link>
           </ScrollReveal>
         </div>
       </section>
@@ -796,40 +779,27 @@ export default function HomePage() {
       {/* BAND 3 — Deep Ocean Contrast Band #1 (Kinetic Editorial Typography + 50/50 Visual Split) */}
       <section className="py-16 md:py-24 bg-[#0c1e2b] text-[#faf9f6]" aria-label="Prinsip transparansi platform">
         <div className="container-main space-y-12">
-          <ScrollReveal className="max-w-5xl mx-auto text-center space-y-5">
-            <div className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-7 gap-y-3 text-2xl sm:text-4xl lg:text-[2.75rem] font-display font-normal tracking-tight">
+          <ScrollReveal className="max-w-5xl mx-auto text-center space-y-4">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-7 gap-y-2 text-2xl sm:text-4xl lg:text-[2.75rem] font-display font-normal tracking-tight">
               <span className="text-[#faf9f6]">Data Resmi</span>
-              <span className="relative inline-block w-14 h-9 sm:w-16 sm:h-10 rounded-xl overflow-hidden border border-[#faf9f6]/20 align-middle">
-                <Image
-                  src="/images/verification-desk-audit.jpg"
-                  alt="Kompas dan peta topografi audit data"
-                  fill
-                  sizes="64px"
-                  className="object-cover"
-                />
-              </span>
+              <span className="text-white/30" aria-hidden="true">·</span>
               <span className="text-[#faf9f6]">Peta Realtime</span>
+              <span className="text-white/30" aria-hidden="true">·</span>
               <span className="text-[#b8cdd9]">Akses Terbuka</span>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-7 gap-y-3 text-2xl sm:text-4xl lg:text-[2.75rem] font-display font-normal tracking-tight">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-7 gap-y-2 text-2xl sm:text-4xl lg:text-[2.75rem] font-display font-normal tracking-tight">
               <span className="text-[#b8cdd9]">Respon Cepat</span>
+              <span className="text-white/30" aria-hidden="true">·</span>
               <span className="text-[#faf9f6]">Verifikasi Manusia</span>
+              <span className="text-white/30" aria-hidden="true">·</span>
               <span className="text-[#b8cdd9]">Bantuan Akuntabel</span>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-7 gap-y-3 text-2xl sm:text-4xl lg:text-[2.75rem] font-display font-normal tracking-tight">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-7 gap-y-2 text-2xl sm:text-4xl lg:text-[2.75rem] font-display font-normal tracking-tight">
               <span className="text-[#faf9f6]">Transparansi Publik</span>
+              <span className="text-white/30" aria-hidden="true">·</span>
               <span className="text-[#b8cdd9]">Lindungi Penyintas</span>
-              <span className="relative inline-block w-14 h-9 sm:w-16 sm:h-10 rounded-xl overflow-hidden border border-[#faf9f6]/20 align-middle">
-                <Image
-                  src="/images/satellite-telemetry-station.jpg"
-                  alt="Stasiun pemantauan meteorologi"
-                  fill
-                  sizes="64px"
-                  className="object-cover"
-                />
-              </span>
             </div>
           </ScrollReveal>
 
@@ -884,23 +854,30 @@ export default function HomePage() {
 
       {/* BAND 4 — Warm Sunlit Ivory Editorial About + Live Situation Brief */}
       <section className="py-16 md:py-24 bg-[#faf8f2] border-b border-[#e8dec7]" aria-labelledby="about-heading">
-        <div className="container-main">
-          <div className="grid gap-10 lg:grid-cols-12 items-start">
-            <ScrollReveal className="lg:col-span-5 space-y-6" y={20}>
-              <div>
-                <p className="text-lg sm:text-xl text-secondary-text">Tentang</p>
-                <h2 id="about-heading" className="font-display font-bold text-3xl sm:text-4xl text-primary mt-1">
-                  ResQMap Indonesia
-                </h2>
-              </div>
+        <div className="container-main space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-widest text-secondary-text">
+                Tentang Platform
+              </p>
+              <h2 id="about-heading" className="font-display font-bold text-3xl sm:text-4xl text-primary mt-1">
+                ResQMap Indonesia
+              </h2>
+            </div>
+            <p className="text-xs font-mono text-secondary-text">
+              Transparency of Disaster Needs &amp; Confirmed Assistance
+            </p>
+          </div>
 
+          <div className="grid gap-8 lg:grid-cols-12 items-stretch">
+            <ScrollReveal className="lg:col-span-5 flex flex-col" y={20}>
               <Suspense fallback={<HeroBriefSkeleton />}>
                 <LiveSituationBrief />
               </Suspense>
             </ScrollReveal>
 
-            <ScrollReveal className="lg:col-span-7 space-y-7" delay={0.08} y={24}>
-              <div className="space-y-4 max-w-2xl">
+            <ScrollReveal className="lg:col-span-7 flex flex-col justify-between gap-6" delay={0.08} y={24}>
+              <div className="space-y-4">
                 <p className="text-base sm:text-lg text-primary-text leading-relaxed">
                   Di ResQMap, setiap data bencana disajikan dengan prinsip{" "}
                   <strong>Transparency of Disaster Needs and Confirmed Assistance</strong>. Kami
@@ -913,7 +890,7 @@ export default function HomePage() {
                   oleh manusia dan dilindungi sesuai standar privasi UU PDP No. 27 Tahun 2022 sebelum
                   dipublikasikan secara terbatas.
                 </p>
-                <div className="flex flex-wrap items-center gap-3 pt-2">
+                <div className="flex flex-wrap items-center gap-3 pt-1">
                   <LinkButton href="/metodologi" size="md">
                     PELAJARI METODOLOGI →
                   </LinkButton>
@@ -923,7 +900,7 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="relative h-72 sm:h-96 rounded-3xl overflow-hidden border border-border shadow-md">
+              <div className="relative flex-1 min-h-[240px] sm:min-h-[280px] rounded-3xl overflow-hidden border border-border shadow-md">
                 <Image
                   src="/images/ops-command-desk.jpg"
                   alt="Ruang kendali operasi informasi kebencanaan terpadu"

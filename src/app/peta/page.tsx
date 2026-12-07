@@ -98,75 +98,79 @@ async function MapPageContent() {
             </div>
           </div>
 
-          <div className="mb-6 pt-4 border-t border-border space-y-4">
-            <div>
+          <div className="mb-6 pt-4 border-t border-border grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-7">
               <p className="text-xs font-semibold text-primary mb-2.5">
                 Titik Lokasi Kejadian &amp; Cincin Jangkauan Indikatif (Klik titik pada peta):
               </p>
-              <div className="flex flex-wrap gap-3 text-xs text-secondary-text">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs text-secondary-text">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3.5 h-3.5 rounded-sm bg-[#2563eb] border border-white" aria-hidden="true" />
+                  <span className="w-3.5 h-3.5 rounded-sm bg-[#2563eb] border border-white flex-shrink-0" aria-hidden="true" />
                   Banjir (SITABA PU &amp; BNPB)
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3.5 h-3.5 rounded-sm bg-[#d97706] border border-white" aria-hidden="true" />
+                  <span className="w-3.5 h-3.5 rounded-sm bg-[#d97706] border border-white flex-shrink-0" aria-hidden="true" />
                   Longsor &amp; Akses Putus
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3.5 h-3.5 rounded-sm bg-[#dc2626] border border-white" aria-hidden="true" />
+                  <span className="w-3.5 h-3.5 rounded-sm bg-[#dc2626] border border-white flex-shrink-0" aria-hidden="true" />
                   Gempabumi (BMKG InaTEWS Realtime &amp; BNPB)
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3.5 h-3.5 rounded-sm bg-[#7c3aed] border border-white" aria-hidden="true" />
-                  Cuaca Ekstrem (BMKG Nowcast CAP &amp; RainViewer Radar)
+                  <span className="w-3.5 h-3.5 rounded-sm bg-[#7c3aed] border border-white flex-shrink-0" aria-hidden="true" />
+                  Cuaca Ekstrem (BMKG Nowcast CAP &amp; Radar)
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3.5 h-3.5 rounded-sm bg-[#be123c] border border-white" aria-hidden="true" />
-                  Gunung Api Aktif — Waspada/Siaga/Awas (PVMBG MAGMA)
+                  <span className="w-3.5 h-3.5 rounded-sm bg-[#be123c] border border-white flex-shrink-0" aria-hidden="true" />
+                  Gunung Api Aktif — Waspada/Siaga/Awas (MAGMA)
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3.5 h-3.5 rounded-sm bg-[#ea580c] border border-white" aria-hidden="true" />
-                  Karhutla — Titik Panas Satelit (NASA FIRMS VIIRS NOAA-20 &amp; MODIS)
+                  <span className="w-3.5 h-3.5 rounded-sm bg-[#ea580c] border border-white flex-shrink-0" aria-hidden="true" />
+                  Karhutla — Titik Panas Satelit (NASA FIRMS)
                 </span>
               </div>
             </div>
 
-            <div>
-              <p className="text-xs font-semibold text-primary mb-2">
+            <div className="lg:col-span-5 lg:border-l lg:border-border lg:pl-6">
+              <p className="text-xs font-semibold text-primary mb-2.5">
                 Standar Zona Rawan Bencana Resmi (inaRISK BNPB — <code>gis.bnpb.go.id</code>):
               </p>
-              <div className="flex flex-wrap gap-4 text-xs text-secondary-text">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-4 h-3 rounded-sm bg-[#dc2626] border border-black/20" aria-hidden="true" />
+              <div className="flex flex-col gap-2 text-xs text-secondary-text">
+                <span className="inline-flex items-center gap-2">
+                  <span className="w-4 h-3 rounded-sm bg-[#dc2626] border border-black/20 flex-shrink-0" aria-hidden="true" />
                   Zona Rawan Tinggi
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-4 h-3 rounded-sm bg-[#facc15] border border-black/20" aria-hidden="true" />
+                <span className="inline-flex items-center gap-2">
+                  <span className="w-4 h-3 rounded-sm bg-[#facc15] border border-black/20 flex-shrink-0" aria-hidden="true" />
                   Zona Rawan Sedang
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-4 h-3 rounded-sm bg-[#15803d] border border-black/20" aria-hidden="true" />
+                <span className="inline-flex items-center gap-2">
+                  <span className="w-4 h-3 rounded-sm bg-[#15803d] border border-black/20 flex-shrink-0" aria-hidden="true" />
                   Zona Rawan Rendah
                 </span>
               </div>
             </div>
           </div>
-          <div className="border-t border-border pt-4 text-sm text-secondary-text max-w-[70ch]">
-            <p className="mb-2">
-              <strong>Peta Dasar (Basemap):</strong> OpenFreeMap &amp; OpenMapTiles (© kontributor OpenStreetMap), dilengkapi mode cadangan vektor lokal offline.
-            </p>
-            <p className="mb-2">
-              <strong>Batas Administratif:</strong> Data administratif Indonesia resmi dari Badan Informasi Geospasial (BIG) &amp; BPS ({summaryCounts.provinceCount} provinsi, {summaryCounts.regencyCount} kabupaten/kota).
-            </p>
-            <p className="mb-2">
-              <strong>Sumber Data Bencana Resmi:</strong> BMKG InaTEWS Realtime (<code>live30event.xml</code> &amp; <code>lastQL.json</code>), BMKG TEWS &amp; Nowcast CAP 1.2 (<code>bmkg.go.id</code>), PVMBG MAGMA Indonesia KESDM (<code>magma.esdm.go.id</code>), RainViewer Radar Presipitasi, GDACS (UN OCHA / Copernicus), NASA EOSDIS FIRMS (VIIRS NOAA-20 &amp; MODIS), USGS Earthquake Hazards Program, BNPB Geoportal (<code>gis.bnpb.go.id</code> &amp; inaRISK), dan SITABA Kementerian PU.{' '}
-              <Link href="/sumber" className="text-primary underline hover:text-black">
-                Telusuri semua sumber →
-              </Link>
-            </p>
-            <p>
-              <strong>Lisensi:</strong> Data geometri administratif untuk kepentingan publik. Data bencana mengikuti ketentuan dan atribusi masing-masing instansi resmi.
-            </p>
+          <div className="border-t border-border pt-5 grid grid-cols-1 gap-6 md:grid-cols-2 text-sm text-secondary-text">
+            <div className="space-y-2">
+              <p>
+                <strong>Peta Dasar (Basemap):</strong> OpenFreeMap &amp; OpenMapTiles (© kontributor OpenStreetMap), dilengkapi mode cadangan vektor lokal offline.
+              </p>
+              <p>
+                <strong>Batas Administratif:</strong> Data administratif Indonesia resmi dari Badan Informasi Geospasial (BIG) &amp; BPS ({summaryCounts.provinceCount} provinsi, {summaryCounts.regencyCount} kabupaten/kota).
+              </p>
+              <p>
+                <strong>Lisensi:</strong> Data geometri administratif untuk kepentingan publik. Data bencana mengikuti ketentuan dan atribusi masing-masing instansi resmi.
+              </p>
+            </div>
+            <div>
+              <p>
+                <strong>Sumber Data Bencana Resmi:</strong> BMKG InaTEWS Realtime (<code>live30event.xml</code> &amp; <code>lastQL.json</code>), BMKG TEWS &amp; Nowcast CAP 1.2 (<code>bmkg.go.id</code>), PVMBG MAGMA Indonesia KESDM (<code>magma.esdm.go.id</code>), RainViewer Radar Presipitasi, GDACS (UN OCHA / Copernicus), NASA EOSDIS FIRMS (VIIRS NOAA-20 &amp; MODIS), USGS Earthquake Hazards Program, BNPB Geoportal (<code>gis.bnpb.go.id</code> &amp; inaRISK), dan SITABA Kementerian PU.{' '}
+                <Link href="/sumber" className="text-primary underline hover:text-black">
+                  Telusuri semua sumber →
+                </Link>
+              </p>
+            </div>
           </div>
         </CardContent>
       </Card>
