@@ -59,6 +59,29 @@ export function normalizeAidUnit(unit: string): string {
   return UNIT_ALIAS_MAP[cleaned] ?? cleaned;
 }
 
+/**
+ * Deterministically converts compatible SI metric units into canonical base units:
+ * - Volume: ml -> liter (/ 1000)
+ * - Mass: gram -> kg (/ 1000), ton -> kg (* 1000)
+ * Never guesses conversions for packaging units (paket, dus, unit, tenda, etc.).
+ */
+export function canonicalizeAidQuantity(
+  quantity: number,
+  unitOrNormalized: string
+): { quantity: number; canonicalUnit: string } {
+  const norm = normalizeAidUnit(unitOrNormalized);
+  if (norm === 'ml') {
+    return { quantity: quantity / 1000, canonicalUnit: 'liter' };
+  }
+  if (norm === 'gram') {
+    return { quantity: quantity / 1000, canonicalUnit: 'kg' };
+  }
+  if (norm === 'ton') {
+    return { quantity: quantity * 1000, canonicalUnit: 'kg' };
+  }
+  return { quantity, canonicalUnit: norm };
+}
+
 interface InternalGroupAccumulator {
   key: string;
   disasterEventId: string;
@@ -197,6 +220,8 @@ export function reconcileAidRecords(input: {
       continue;
     }
 
+    const canonicalNeed = canonicalizeAidQuantity(need.quantity, need.normalizedUnit);
+
     verifiedNeedCount += 1;
     trackUnitScope(
       need.disasterEventId,
@@ -205,7 +230,7 @@ export function reconcileAidRecords(input: {
       need.category,
       need.normalizedItemKey,
       need.itemName,
-      need.normalizedUnit
+      canonicalNeed.canonicalUnit
     );
 
     const grp = getOrCreateGroup({
@@ -215,12 +240,12 @@ export function reconcileAidRecords(input: {
       category: need.category,
       itemName: need.itemName,
       normalizedItemKey: need.normalizedItemKey,
-      unit: need.unit,
-      normalizedUnit: need.normalizedUnit,
+      unit: canonicalNeed.canonicalUnit,
+      normalizedUnit: canonicalNeed.canonicalUnit,
       updatedAt: need.updatedAt,
       isSimulation: need.isSimulation,
     });
-    grp.totalVerifiedNeed += need.quantity;
+    grp.totalVerifiedNeed += canonicalNeed.quantity;
     grp.verifiedNeedCount += 1;
   }
 
@@ -237,6 +262,8 @@ export function reconcileAidRecords(input: {
       continue;
     }
 
+    const canonicalDelivery = canonicalizeAidQuantity(delivery.quantity, delivery.normalizedUnit);
+
     trackUnitScope(
       delivery.disasterEventId,
       delivery.regionCode,
@@ -244,7 +271,7 @@ export function reconcileAidRecords(input: {
       delivery.category,
       delivery.normalizedItemKey,
       delivery.itemName,
-      delivery.normalizedUnit
+      canonicalDelivery.canonicalUnit
     );
 
     const grp = getOrCreateGroup({
@@ -254,19 +281,19 @@ export function reconcileAidRecords(input: {
       category: delivery.category,
       itemName: delivery.itemName,
       normalizedItemKey: delivery.normalizedItemKey,
-      unit: delivery.unit,
-      normalizedUnit: delivery.normalizedUnit,
+      unit: canonicalDelivery.canonicalUnit,
+      normalizedUnit: canonicalDelivery.canonicalUnit,
       updatedAt: delivery.updatedAt,
       isSimulation: delivery.isSimulation,
     });
 
     if (delivery.deliveryStage === 'CONFIRMED_RECEIVED') {
       confirmedDeliveryCount += 1;
-      grp.totalConfirmedReceived += delivery.quantity;
+      grp.totalConfirmedReceived += canonicalDelivery.quantity;
       grp.confirmedDeliveryCount += 1;
     } else {
       // Track pledged / in-transit transparently WITHOUT counting as received
-      grp.pledgedOrInTransitQuantity += delivery.quantity;
+      grp.pledgedOrInTransitQuantity += canonicalDelivery.quantity;
     }
   }
 

@@ -25,6 +25,7 @@ const SessionCreateSchema = z.object({
   otpCode: z.string().trim().regex(/^\d{6}$/, 'Kode OTP harus 6 digit angka.').optional(),
   role: z.enum(['APPLICANT', 'MODERATOR', 'ADMIN']).default('APPLICANT'),
   accessKey: z.string().max(128).optional(),
+  clientType: z.enum(['web', 'mobile']).default('web'),
 });
 
 export async function GET(request: Request) {
@@ -82,7 +83,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { mode, displayName, email, password, otpCode, role, accessKey } = parsed.data;
+  const { mode, displayName, email, password, otpCode, role, accessKey, clientType } = parsed.data;
 
   let userId = '';
   let resolvedDisplayName = displayName?.trim() ?? '';
@@ -244,6 +245,8 @@ export async function POST(request: Request) {
     role,
   });
 
+  const expiresAt = new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString();
+
   const response = NextResponse.json(
     {
       authenticated: true,
@@ -255,6 +258,12 @@ export async function POST(request: Request) {
           ? { emailVerified: applicantEmailVerified }
           : {}),
       },
+      ...(clientType === 'mobile'
+        ? {
+            sessionToken: token,
+            expiresAt,
+          }
+        : {}),
     },
     { status: 200, headers: { 'Cache-Control': 'no-store' } }
   );

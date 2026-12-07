@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import {
+  extractIdempotencyKey,
+  getIdempotentReplay,
+  storeIdempotentResponse,
+} from '@/lib/idempotency';
 import { assertAuthorizedRole, getSessionFromRequest } from '@/lib/session-auth';
 import {
   hydrateCommunityStoreFromDb,
@@ -41,6 +46,7 @@ const SubmitCommunityReportSchema = z.object({
   optionalReferenceUrl: z.string().max(600).optional(),
   claims: z.array(z.string().min(3).max(300)).max(5).optional(),
   honestyConfirmed: z.literal(true),
+  clientSubmissionId: z.string().trim().min(8).max(128).optional(),
 });
 
 export async function GET(request: Request) {
@@ -129,6 +135,22 @@ export async function POST(request: Request) {
     );
   }
 
+  const idempotencyKey = extractIdempotencyKey(request, parsed.data.clientSubmissionId);
+  const replayed = getIdempotentReplay({
+    userId: auth.session.userId,
+    endpoint: 'POST:/api/community/reports',
+    key: idempotencyKey,
+  });
+  if (replayed) {
+    return NextResponse.json(replayed.body, {
+      status: replayed.status,
+      headers: {
+        'Cache-Control': 'no-store',
+        'X-Idempotency-Replayed': 'true',
+      },
+    });
+  }
+
   await hydrateCommunityStoreFromDb();
 
   const res = submitCommunityReport({
@@ -146,20 +168,30 @@ export async function POST(request: Request) {
 
   await persistCommunityStateToDb();
 
-  return NextResponse.json(
-    {
-      report: {
-        id: res.report.id,
-        category: res.report.category,
-        title: res.report.title,
-        moderationStatus: res.report.moderationStatus,
-        verificationLabel: res.report.verificationLabel,
-        overallRiskLevel: res.report.overallRiskLevel,
-        restrictedQueue: res.report.restrictedQueue,
-        submittedAt: res.report.submittedAt,
-      },
-      safetyChecks: res.safetyChecks,
+  const responseBody = {
+    report: {
+      id: res.report.id,
+      category: res.report.category,
+      title: res.report.title,
+      moderationStatus: res.report.moderationStatus,
+      verificationLabel: res.report.verificationLabel,
+      overallRiskLevel: res.report.overallRiskLevel,
+      restrictedQueue: res.report.restrictedQueue,
+      submittedAt: res.report.submittedAt,
     },
+    safetyChecks: res.safetyChecks,
+  };
+
+  storeIdempotentResponse({
+    userId: auth.session.userId,
+    endpoint: 'POST:/api/community/reports',
+    key: idempotencyKey,
+    status: 201,
+    body: responseBody,
+  });
+
+  return NextResponse.json(
+    responseBody,
     { status: 201, headers: { 'Cache-Control': 'no-store' } }
   );
 }

@@ -128,7 +128,19 @@ export function getSessionFromRequest(request: Request | NextRequest): SessionUs
   const rawToken =
     parseCookieHeader(cookieHeader, SESSION_COOKIE_NAME) ??
     parseCookieHeader(cookieHeader, LEGACY_SESSION_COOKIE_NAME);
-  return verifySignedSessionToken(rawToken);
+  if (rawToken) {
+    return verifySignedSessionToken(rawToken);
+  }
+
+  // Mobile native clients store the HMAC-signed session token in SecureStore and send Authorization: Bearer
+  const authHeader = request.headers.get('authorization');
+  if (authHeader) {
+    const match = /^Bearer\s+(.+)$/i.exec(authHeader.trim());
+    if (match?.[1]) {
+      return verifySignedSessionToken(match[1].trim());
+    }
+  }
+  return null;
 }
 
 function constantTimeMatch(provided: string, expected: string): boolean {

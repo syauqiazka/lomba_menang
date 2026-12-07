@@ -23,6 +23,7 @@ const eslintConfig = defineConfig([
     // Vendored external / third-party and local skill assets are not app source.
     ".agents/**",
     "public/map/maplibre-gl-worker.js",
+    "mobile/**",
   ]),
 ]);
 
