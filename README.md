@@ -4,17 +4,23 @@ Platform informasi kebencanaan berbasis peta untuk Indonesia yang menghubungkan 
 
 ---
 
-## Fitur Utama
+## Fitur Utama (Web + Native Mobile Ecosystem)
 
-- **`/` — Beranda ResQMap**: Ringkasan situasi gempa BMKG InaTEWS terkini, statistik dampak nasional, studi kasus prioritas, serta akses cepat peta dan pelacakan kebutuhan.
-- **`/peta` — Disaster Intelligence Map**: Peta interaktif MapLibre GL JS (38 provinsi & 514 kab/kota *lazy-loaded*) dengan feed **BMKG InaTEWS & CAP Nowcast, PVMBG MAGMA, BNPB Geoportal & inaRISK, SITABA PU, NASA FIRMS, USGS, GDACS, RainViewer**, lapisan **Laporan Komunitas**, serta lapisan **Kebutuhan & Bantuan Terkonfirmasi**.
+### Web Application (`src/`)
+- **`/` — Beranda ResQMap**: Ringkasan situasi gempa BMKG InaTEWS terkini, statistik dampak nasional, *Quick Explorer* dengan `<CustomSelect />`, studi kasus prioritas, serta akses cepat peta dan pelacakan kebutuhan.
+- **`/peta` — Disaster Intelligence Map**: Peta interaktif MapLibre GL JS 6.20.0 (38 provinsi & 514 kab/kota *lazy-loaded* dari BIG `BATAS_KABKOTA_AR`) dengan feed **BMKG InaTEWS & CAP Nowcast, PVMBG MAGMA, BNPB Geoportal & inaRISK, SITABA PU, NASA FIRMS, USGS, GDACS, RainViewer**, lapisan **Laporan Komunitas**, serta lapisan **Kebutuhan & Bantuan Terkonfirmasi**.
 - **`/kejadian` & `/kejadian/[id]` — Detail Kejadian, Dampak, Selisih Kebutuhan & Timeline**: Menghubungkan kejadian resmi, statistik dampak (`Stat` + `Source`), rekonsiliasi kebutuhan vs bantuan terkonfirmasi diterima (`Belum cukup data` jika tidak memadai), serta timeline kronologis terverifikasi.
-- **`/kebutuhan` — Sistem Pencatatan Kebutuhan & Bantuan Terkonfirmasi**: Matriks rekonsiliasi real-time (`Remaining Need = Valid Verified Needs − Confirmed Received Verified Deliveries`) dan formulir terautentikasi pencatatan kebutuhan maupun penyaluran (`PLEDGED`, `IN_TRANSIT`, `CONFIRMED_RECEIVED`) + unggah bukti bebas EXIF.
+- **`/kebutuhan` — Sistem Pencatatan Kebutuhan & Bantuan Terkonfirmasi**: Matriks rekonsiliasi deterministik (`Remaining Need = Valid Verified Needs − Confirmed Received Verified Deliveries`, konversi skala SI `ml`/`liter`, `gram`/`kg`/`ton`) dan formulir terautentikasi + unggah bukti bebas EXIF.
 - **`/verifikasi` — Portal Verifikator & Audit Trail**: Antrean verifikasi berbobot peran server-side (`MODERATOR` / `ADMIN`), pelarangan verifikasi diri sendiri (*anti-self-approval*), serta catatan audit permanen `AidVerificationRecord`.
 - **`/tren` — Analisis Tren Multi-Bencana**: Agregasi tren harian 7/30/90/365 hari, perbandingan tahun lalu, rapor tren 38 provinsi, dan ekspor CSV terproteksi anti-formula-injection.
 - **`/community` & `/community/moderation` — Laporan Masyarakat & Trust & Safety**: Laporan lapangan non-donasi yang dimoderasi manusia dengan penyensoran otomatis privasi korban (UU PDP No. 27/2022).
 - **`/asisten` — Asisten Analis Bencana AI (Read-Only)**: Didukung **Google ADK (`gemini-2.5-flash`)** yang mengambil fakta baca-saja melalui dua **MCP Server Zero-Trust** (`/api/mcp/disaster-data` termasuk `get_aid_reconciliation` dan `/api/mcp/geo-maps`).
 - **`/kasus`, `/metodologi`, `/sumber`, `/bantu`**: Studi kasus prioritas (Flores NTT 2026 & Aceh-Sumatera), taksonomi status 7 tingkat (`LIVE`, `SNAPSHOT`, `STALE`, `UNAVAILABLE`, `UNVERIFIED`, `VERIFIED`, `REJECTED`), registri sumber resmi, serta saluran darurat resmi pemerintah (BNPB 117, Basarnas 115, PMI, Baznas, Kemensos).
+
+### Native Mobile Application (`mobile/`)
+- **Expo SDK 52 + React Native 0.76 + Expo Router**: Berbagi **backend & database Neon PostgreSQL yang sama** dengan aplikasi Web via `Authorization: Bearer` (`expo-secure-store`).
+- **5 Tab Navigasi Mobile**: `Beranda`, `Peta` (WebView MapLibre + fallback daftar insiden & 38 provinsi offline), `Laporan` (draf lokal & antrean offline `X-Idempotency-Key`), `Aktivitas` (sinkronisasi manual & status tinjauan reviewer), dan `Profil` (saluran resmi 0% donasi).
+- Lihat panduan lengkap di [`MOBILE_SETUP.md`](MOBILE_SETUP.md) dan dokumentasi ekosistem di [`ARCHITECTURE.md`](ARCHITECTURE.md), [`PRODUCT_SCOPE.md`](PRODUCT_SCOPE.md), [`API_DOCUMENTATION.md`](API_DOCUMENTATION.md), serta [`COMPETITION_READINESS_REPORT.md`](COMPETITION_READINESS_REPORT.md).
 
 ---
 
@@ -64,12 +70,20 @@ Salin `.env.example` menjadi `.env`:
 ## Menjalankan & Verifikasi Kualitas
 
 ```bash
+# Web App
 npm install
 npx prisma migrate deploy
 npx tsx scripts/seed-simulation-demo.ts   # Opsional: isi data [SIMULASI] terpisah untuk demo Flores NTT
 npm run security:check
-npm test
 npm run typecheck
 npm run lint
+npm test
 npm run build
+
+# Native Mobile App
+cd mobile
+npm install
+npm run typecheck
+npm test
+npx expo config --type public
 ```

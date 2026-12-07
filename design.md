@@ -20,21 +20,27 @@ This is the visual and interaction system specification for **ResQMap** (*Transp
 - Consistent spacing and alignment for a cohesive feel.
 - No heavy gradients, glows, or "tech" embellishments.
 
-### 1.3 Color palette
+### 1.3 Color palette (Nusantara Ocean-Teal & Sunlit Ivory)
 
-#### Primary colors
+Implemented design tokens in `src/app/globals.css` and `mobile/src/theme/tokens.ts`:
 
-- Primary text: `#1a1a1a` (near black)
-- Secondary text: `#555555` (dark gray)
-- Background: `#ffffff` (white)
-- Secondary background: `#f5f5f5` (off-white)
+#### Primary & Surface colors
+
+- Sunlit Ivory (`--color-white` / elevated surface): `#faf9f6`
+- Canvas Background (`--color-background`): `#f3f6f8` (Mobile canvas `#faf9f6`)
+- Ocean Navy Primary (`--color-primary` / Navy): `#0f3548`
+- Deep Abyss Dark (`--color-black`): `#08131b`
+- Teal Accent (`--color-accent`): `#16697a`
+- Primary Ink Text (`--color-primary-text`): `#10242e` / OKLCH ink-900
+- Secondary Muted Text (`--color-secondary-text`): `#536b7a` / OKLCH ink-600
+- Highlight Amber (`--color-highlight`): `#e5a13a` / `#c2410c` (for AA text contrast)
 
 #### Status colors
 
-- Safe: `#e8f5e9` (light green), text `#2e7d32`
-- Warning: `#fff3e0` (light orange), text `#ef6c00`
-- Danger: `#ffebee` (light red), text `#c62828`
-- Neutral: `#f5f5f5` (light gray), text `#616161`
+- Safe / Confirmed / Verified (`#246b50` Forest on `#ecfdf5` light mint)
+- Warning / Remaining Need / Pledged (`#c2410c` Amber on `#fffbeb` warm amber)
+- Danger / Urgent / Rejected (`#b91c1c` Crimson on `#fef2f2` soft red)
+- Neutral / Unverified (`#536b7a` Slate on `#f1f5f7` cool gray)
 
 #### Map colors (Stage 1)
 
@@ -56,9 +62,11 @@ This is the visual and interaction system specification for **ResQMap** (*Transp
 
 #### Primary fonts
 
-- Display font: `Newsreader`, serif (Google Fonts)
-- Body font: `Roboto`, sans-serif (Google Fonts)
-- Code/labels: `JetBrains Mono`, monospace (Google Fonts)
+- Display font: `Bricolage Grotesque` (`--font-bricolage`, Google Fonts via `next/font/google`)
+- Body font: `IBM Plex Sans` (`--font-ibm-plex`, Google Fonts via `next/font/google`)
+- Code/labels: `JetBrains Mono` (`--font-jetbrains-mono`)
+
+*(Mobile uses native system UI typography pairing clean weights `700`/`800` headers with readable `12px–15px` body scales and `44dp+` touch targets.)*
 
 #### Font weights and sizes
 

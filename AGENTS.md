@@ -56,22 +56,22 @@ This is not a donation platform. The product must never collect money, publish b
 
 ### 2.4 Scope discipline
 
-- MVP does not include community submissions, public accounts, donation functionality, or a custom tile service.
-- Do not implement optional community models before the MVP is complete.
-- Do not add product features that are not required by the approved roadmap without recording the tradeoff and user approval.
-- Do not modify application source code while this foundation task is under review.
+- The platform includes the unified Next.js Web Application (`src/`), Native Expo React Native Mobile Application (`mobile/`), shared backend APIs, Evidence-Based Aid Reconciliation, Pre-Moderated Community Reporting, Official Emergency Channels (`/bantu`), and Read-Only AI Disaster Analyst (`/asisten`).
+- Zero donation/fundraising/payment features are permitted anywhere in web, mobile, backend, or database.
+- Do not add speculative product features outside `PRODUCT_SCOPE.md` without documenting the tradeoff and approval.
 
 ## 3. Technical Architecture
 
 ### 3.1 Stack
 
-- Next.js with the App Router.
-- TypeScript with strict type checking.
-- Prisma ORM.
-- Neon PostgreSQL.
-- MapLibre GL JS for the map.
-- GSAP for intentional storytelling motion only.
-- Use the repository's installed UI, icon, font, and validation libraries once the project is initialized; do not assume a dependency is available without checking `package.json`.
+- **Web**: Next.js 16.4.6 (`cacheComponents: true`, `partialPrefetching: true`) + React 19.3.0 + TypeScript 5 + Tailwind CSS 4.3.3.
+- **Mobile (`mobile/`)**: Expo SDK 52 + React Native 0.76 + Expo Router + TypeScript 5 + Expo `SecureStore` + `AsyncStorage` offline cache & queue (`X-Idempotency-Key`).
+- **Database**: Prisma 6.19.3 + Neon PostgreSQL (`@prisma/client`).
+- **Mapping**: MapLibre GL JS 6.20.0 (38 provinces + 514 regencies/cities lazy-loaded from BIG `BATAS_KABKOTA_AR`).
+- **Motion**: GSAP 3.15.1 for intentional storytelling motion only (`prefers-reduced-motion` respected).
+- **AI / MCP**: `@google/adk 2.5.0` (`gemini-2.5-flash`) + `@modelcontextprotocol/sdk 1.32.2` (2 read-only MCP servers).
+- **Testing**: Vitest (`4.1.12` on Web, `2.1.9` on Mobile) + `npm run security:check`.
+- Always verify actual versions in `package.json` and `mobile/package.json` before modifying dependencies.
 
 ### 3.2 Next.js conventions
 
@@ -279,23 +279,18 @@ For new features:
 
 ## 10. Testing Requirements
 
-Before MVP release, establish scripts for the following and run the relevant subset for every change:
+Run all checks sequentially from repo root (`f:\syauqi\lomba_menang`):
+- `npm run security:check`
+- `npm run typecheck` (`tsc --noEmit`)
+- `npm run lint` (`eslint`)
+- `npm test` (`vitest run`)
+- `npm run build` (`prisma generate && next build`)
 
-- TypeScript type checking.
-- ESLint.
-- Production build.
-- Prisma schema validation and migration checks.
-- Database integration tests against a disposable or dedicated test database.
-- Import validation and idempotence tests.
-- API input validation, error handling, rate-limit, and authorization tests.
-- Accessibility checks for semantics, keyboard use, focus, labels, contrast, tables, map alternatives, and reduced motion.
-- Responsive checks at mobile, tablet, desktop, and browser zoom.
-- Slow-network and low-end-device checks.
-- WebGL-unavailable and map-data-failure fallback checks.
-- Data-source traceability checks ensuring every displayed statistic has a `Stat`, `Source`, as-of date, and source category.
-- Privacy checks ensuring no prohibited personal data or exact victim location reaches public output.
-
-Do not assume a test framework or script exists. Inspect `package.json` and project documentation once implementation begins, then document the exact commands here or in the project README.
+And inside `mobile/`:
+- `npm run typecheck` (`tsc --noEmit`)
+- `npm test` (`vitest run`)
+- `npx expo config --type public`
+- `eas build --platform android --profile preview` (when Android binary packaging is executed in EAS Cloud / Android SDK environment).
 
 ## 11. Project Roadmap
 

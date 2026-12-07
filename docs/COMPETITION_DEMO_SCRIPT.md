@@ -26,7 +26,7 @@
 - Aktifkan tombol **"Kebutuhan & Bantuan"** di filter peta untuk melihat titik kebutuhan terverifikasi vs titik bantuan diterima.
 - Klik salah satu wilayah tanpa laporan dan tunjukkan komitmen transparansi data: sistem menampilkan **`"Belum ada data yang tersedia. Tidak adanya laporan bukan berarti wilayah aman."`**
 
-### Menit 2:30 – 4:15 · Kejadian → Dampak → Rekonsiliasi → Timeline (`/kejadian` & `/kejadian/[id]`)
+### Menit 2:30 – 3:45 · Kejadian → Dampak → Rekonsiliasi → Timeline (`/kejadian` & `/kejadian/[id]`)
 - Buka **Daftar Kejadian (`/kejadian`)**, lalu masuk ke **Gempabumi Flores NTT Agustus 2026**.
 - Pertama tunjukkan kondisi default produksi (`Sertakan Catatan [SIMULASI]` OFF): sistem jujur menampilkan **`Belum cukup data`**, tidak memalsukan angka.
 - Aktifkan toggle **`Sertakan Catatan [SIMULASI] Demo`**:
@@ -35,16 +35,18 @@
     - `[SIMULASI] Tenda Darurat Keluarga`: `150 unit` kebutuhan vs `90 unit` diterima → sisa `60 unit`.
 - Pindah ke tab **Dampak & Wilayah** (sumber BNPB & kode BPS resmi) dan tab **Timeline Kejadian** (kronologi berbasis timestamp aktual + status verifikasi).
 
-### Menit 4:15 – 5:30 · Pencatatan, Verifikasi Manusia & Audit Trail (`/kebutuhan` & `/verifikasi`)
-- Buka `/kebutuhan`: jelaskan bahwa pelapor terautentikasi dapat mencatat kebutuhan atau penyaluran baru (`PLEDGED` / `IN_TRANSIT` / `CONFIRMED_RECEIVED`) + unggah foto/dokumen bukti (otomatis hapus metadata EXIF/GPS & magic-byte validation).
-- Buka `/verifikasi` *(atau tunjukkan di layar)*: terdapat 1 antrean `[SIMULASI] Paket Pangan Siap Saji (250 paket)` menunggu verifikasi. Jelaskan:
-  1. Pelapor tidak bisa menyetujui catatannya sendiri (`403 SELF_APPROVAL_FORBIDDEN`).
-  2. Verifikator wajib mengisi catatan alasan minimal 5 karakter sebelum klik **Verifikasi**, **Revisi**, atau **Tolak**.
-  3. Setiap keputusan terekam dalam tabel audit `AidVerificationRecord` secara atomik via `prisma.$transaction`.
+### Menit 3:45 – 4:45 · Aplikasi Native Mobile & Mode Offline Lapangan (`mobile/`)
+- Tunjukkan aplikasi mobile **ResQMap** (`Beranda`, `Peta`, `Laporan`, `Aktivitas`, `Profil`):
+  - Perlihatkan cara relawan di daerah sinyal lemah tetap dapat membuka **Peta (Mode Ringan & Offline)** dan menyiapkan **Laporan Kebutuhan**.
+  - Aktifkan mode offline: laporan tersimpan di **Antrean Offline** dengan `clientSubmissionId` unik; saat koneksi kembali, aplikasi menyinkronkan ke backend bersama via `Authorization: Bearer` + `X-Idempotency-Key` tanpa menggandakan entri.
 
-### Menit 5:30 – 6:30 · Asisten Analis AI Read-Only (`/asisten`), Keamanan & Penutup
+### Menit 4:45 – 5:45 · Pencatatan, Verifikasi Manusia & Audit Trail (`/kebutuhan` & `/verifikasi`)
+- Buka `/kebutuhan` dan `/verifikasi`: tunjukkan bahwa laporan mobile tadi langsung masuk ke antrean portal verifikator dengan status **`UNVERIFIED`**.
+- Demonstrasikan **anti-self-approval** (`403 SELF_APPROVAL_FORBIDDEN`), catatan alasan wajib >= 5 karakter, dan perekaman transaksi atomik `AidVerificationRecord`.
+
+### Menit 5:45 – 6:45 · Asisten Analis AI Read-Only (`/asisten`), Keamanan & Penutup
 - Tunjukkan `/asisten` (Google ADK + 2 Zero-Trust MCP Server): tanyakan kondisi atau kebutuhan wilayah — tunjukkan AI hanya membaca data terotorisasi (`get_aid_reconciliation`), menyebut sumber & waktu WIB, serta tidak bisa menetapkan status `VERIFIED` atau mengubah database.
-- Ringkas pilar keamanan (*Shift-Left scan, RBAC server-side, proteksi IDOR dokumen bukti, penghapusan EXIF, rate limiting Upstash Redis, CSP ketat*).
+- Ringkas pilar keamanan (*Shift-Left scan, RBAC server-side, SecureStore di mobile, proteksi IDOR dokumen bukti, penghapusan EXIF, rate limiting Upstash Redis, CSP ketat*).
 
 ---
 
