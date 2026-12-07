@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "ResQMap",
+    "slug": "resqmap",
+    "scheme": "resqmap",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0f3548"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "id.resqmap.app"
+    },
+    "android": {
+      "package": "id.resqmap.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0f3548"
+      },
+      "permissions": [
+        "ACCESS_NETWORK_STATE",
+        "INTERNET"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "ResQMap memerlukan akses galeri foto untuk melampirkan bukti kondisi lapangan tanpa mengekspos data pribadi."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "extra": {
+      "apiBaseUrl": "https://lombamenang.vercel.app"
+    }
+  }
+}
