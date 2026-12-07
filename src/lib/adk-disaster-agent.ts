@@ -235,10 +235,14 @@ async function runDirectMcpFallback(params: {
   const wantsTrends = /\b(tren|naik|turun|minggu|grafik|perbandingan|provinsi|rapor)\b/.test(lower);
   const wantsInarisk = /\b(inarisk|layer|indeks|peta bahaya)\b/.test(lower);
   const wantsSources = /\b(sumber|instansi|registri|kredibel)\b/.test(lower);
+  const wantsAidReconciliation =
+    /\b(kebutuhan|bantuan|selisih|rekonsiliasi|diterima|terkonfirmasi|logistik|air bersih|tenda|pangan|surplus)\b/.test(
+      lower
+    );
   const regionQuery = extractRegionQuery(lower);
   const wantsIncidents =
-    /\b(gempa|banjir|longsor|gunung|karhutla|titik panas|cuaca|bencana|kejadian|terkini|terbaru|hari ini|status)\b/.test(lower) ||
-    (!wantsTrends && !wantsInarisk && !wantsSources && !regionQuery);
+    /\b(gempa|banjir|longsor|gunung|karhutla|titik panas|cuaca|bencana|kejadian|terkini|terbaru|hari ini)\b/.test(lower) ||
+    (!wantsTrends && !wantsInarisk && !wantsSources && !wantsAidReconciliation && !regionQuery);
 
   const disasterUrl = `${params.baseOrigin}/api/mcp/disaster-data`;
   const geoUrl = `${params.baseOrigin}/api/mcp/geo-maps`;
@@ -399,6 +403,52 @@ async function runDirectMcpFallback(params: {
           .map((l) => `- **${l.name}** (\`${l.wmsLayer}\`): ${l.description}`)
           .join('\n');
         sections.push(`### Layer Indeks Bahaya inaRISK BNPB ([Buka Peta](/peta))\n${listMd}`);
+      }
+    }
+
+    if (wantsAidReconciliation) {
+      toolsUsed.push('get_aid_reconciliation');
+      const raw = await disasterClient.callTool({
+        name: 'get_aid_reconciliation',
+        arguments: { includeSimulation: false },
+      });
+      const parsed = parseMcpToolJson<{
+        updatedAt?: string;
+        reconciliation?: {
+          summaryStatus?: string;
+          summaryLabel?: string;
+          unverifiedNeedCount?: number;
+          unverifiedDeliveryCount?: number;
+          rows?: Array<{
+            itemName: string;
+            regionName: string;
+            normalizedUnit: string;
+            totalVerifiedNeed: number;
+            totalConfirmedReceived: number;
+            pledgedOrInTransitQuantity: number;
+            remainingQuantity: number;
+            surplusQuantity: number;
+            statusLabel: string;
+          }>;
+        };
+      }>(raw);
+
+      const rec = parsed?.reconciliation;
+      if (!rec || rec.summaryStatus === 'INSUFFICIENT_DATA' || !rec.rows || rec.rows.length === 0) {
+        sections.push(
+          `### Rekonsiliasi Kebutuhan vs Bantuan Terkonfirmasi\n- Status: **Belum cukup data untuk menghitung selisih kebutuhan** (${rec?.summaryLabel ?? 'Belum cukup data'}).\n- Antrean menunggu verifikasi manusia: **${rec?.unverifiedNeedCount ?? 0}** kebutuhan dan **${rec?.unverifiedDeliveryCount ?? 0}** penyaluran (bantuan berstatus \`PLEDGED\`, \`IN_TRANSIT\`, atau \`UNVERIFIED\` tidak dihitung sebagai bantuan diterima).\n- _(Sumber: Database Kebutuhan & Penyaluran Terverifikasi ResQMap · Diperbarui ${parsed?.updatedAt ? formatWibShort(parsed.updatedAt) : '-'})_`
+        );
+      } else {
+        const rowsMd = rec.rows
+          .slice(0, 8)
+          .map(
+            (r) =>
+              `- **${r.itemName}** (${r.regionName}): Butuh terverifikasi **${r.totalVerifiedNeed} ${r.normalizedUnit}**, terkonfirmasi diterima **${r.totalConfirmedReceived} ${r.normalizedUnit}**, sisa **${r.remainingQuantity} ${r.normalizedUnit}**${r.surplusQuantity > 0 ? `, surplus **+${r.surplusQuantity} ${r.normalizedUnit}**` : ''} *(janji/jalan: ${r.pledgedOrInTransitQuantity} ${r.normalizedUnit} · ${r.statusLabel})*`
+          )
+          .join('\n');
+        sections.push(
+          `### Rekonsiliasi Kebutuhan vs Bantuan Terkonfirmasi (Baca-Saja)\n${rowsMd}\n- _(Hanya catatan berstatus VERIFIED + CONFIRMED_RECEIVED yang mengurangi sisa kebutuhan · Sumber: ResQMap Database · ${parsed?.updatedAt ? formatWibShort(parsed.updatedAt) : '-'})_`
+        );
       }
     }
 

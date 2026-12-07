@@ -1,0 +1,46 @@
+# IMPLEMENTATION STATUS — ResQMap Ecosystem (Phase A Reality Check)
+
+**Verification Date:** 7 December 2026  
+**Git Branch:** `feature/resqmap-competition-final`  
+**Framework Baseline:** Next.js `16.4.6`, React `19.3.0`, TypeScript `^5`, Prisma `6.19.3`, MapLibre GL JS `6.20.0`, GSAP `3.15.1`, `@google/adk 2.5.0`, `@modelcontextprotocol/sdk 1.32.2`, Vitest `4.1.12` (Web) / `2.1.9` (Mobile), Expo SDK `52.0.0` (React Native `0.76.9`).
+
+Status Taxonomy:
+`VERIFIED_WORKING` | `PARTIALLY_IMPLEMENTED` | `NOT_IMPLEMENTED` | `BROKEN` | `BLOCKED` | `NOT_APPLICABLE`
+
+---
+
+## 1. Verified Current Architecture
+
+- **Unified Ecosystem**: Single shared Next.js backend (`src/app/api/*`) + Prisma 6 + Neon PostgreSQL database serving both the **Next.js 16 Web App** (`src/`) and **Native Expo React Native Mobile App** (`mobile/`).
+- **Session Boundary**: Web uses HttpOnly `SameSite=Lax` cookie (`resqmap_session`); Mobile uses signed HMAC-SHA256 `Authorization: Bearer` tokens stored via `expo-secure-store` (`src/lib/session-auth.ts`, `src/app/api/auth/session/route.ts`).
+- **Rendering & Performance**: Next.js 16 `cacheComponents: true` + `partialPrefetching: true` paired with `'use cache'` + `cacheTag('aid-data' | 'community-data')` in `src/lib/cached-loaders.ts` and `safeRevalidateTag()` in `src/lib/cache-invalidation.ts`.
+
+---
+
+## 2. Feature & Component Status Matrix
+
+| Domain | Feature | Status | Code / Test Evidence |
+|---|---|---|---|
+| **Core Workflow** | Disaster Event & Impact Registry (`DisasterEvent`, `EventImpact`, `Stat`, `Source`) | `VERIFIED_WORKING` | `prisma/schema.prisma`, `/kejadian`, `/kejadian/[id]`, `/api/events`, `/api/events/[id]`, `tests/resqmap-aid-e2e.test.ts` |
+| **Core Workflow** | Needs & Delivery Recording (`AidNeed`, `AidDelivery`: `PLEDGED`/`IN_TRANSIT`/`CONFIRMED_RECEIVED`) | `VERIFIED_WORKING` | `src/lib/aid-store.ts`, `/api/aid/needs`, `/api/aid/deliveries`, `src/components/aid/AidTransparencyClient.tsx`, `mobile/app/(tabs)/laporan.tsx` |
+| **Core Workflow** | Deterministic Aid Reconciliation + SI Metric Conversion (`ml`/`liter`, `gram`/`kg`/`ton`) + Surplus | `VERIFIED_WORKING` | `src/lib/aid-reconciliation.ts` (`canonicalizeAidQuantity`, `reconcileAidRecords`), `tests/mobile-backend-and-reconciliation.test.ts`, `tests/cross-platform-e2e.test.ts` |
+| **Verification** | Human Verification Portal, RBAC, Anti-Self-Approval & Audit Trail (`AidVerificationRecord`) | `VERIFIED_WORKING` | `src/app/verifikasi/page.tsx`, `src/components/aid/AidVerificationClient.tsx`, `/api/aid/verify`, `mobile/app/verifikasi.tsx`, `tests/cross-platform-e2e.test.ts` |
+| **Evidence** | Upload Validation (Size + Magic Bytes), EXIF/GPS Stripping & Private IDOR Storage | `VERIFIED_WORKING` | `src/lib/evidence-validation.ts`, `src/lib/image-privacy.ts`, `src/lib/object-storage.ts`, `/api/aid/evidence`, `/api/aid/evidence/[id]`, `tests/privacy-and-security-hardening.test.ts` |
+| **Web Map** | National MapLibre Map (38 Prov + 514 Lazy BIG `BATAS_KABKOTA_AR` Kab/Kota) & Multi-Source Telemetry | `VERIFIED_WORKING` | `src/components/map/DisasterMap.tsx`, `src/components/map/RegionPanel.tsx`, `src/components/map/IncidentPanel.tsx`, `public/geo/provinces.geojson`, `public/geo/regencies/*.geojson`, `tests/geo-validation.test.ts` |
+| **Web Portal** | National Overview, Trends, Case Studies (Flores NTT 2026 Geological + Aceh Hydro), Sources & Methodology | `VERIFIED_WORKING` | `src/app/page.tsx`, `/tren`, `/kasus/ntt-2026`, `/sumber`, `/metodologi`, `/bantu` |
+| **Community** | Pre-Moderated Community Field Reports (UU PDP No. 27/2022, Anti-QRIS/Fundraising Guard) | `VERIFIED_WORKING` | `src/lib/community-safety.ts`, `src/lib/community-store.ts`, `/community`, `/community/moderation`, `tests/community-workflows.test.ts` |
+| **AI / MCP** | Read-Only AI Disaster Analyst + 2 Zero-Trust HMAC MCP Servers (incl. `get_aid_reconciliation` fallback) | `VERIFIED_WORKING` | `src/lib/adk-disaster-agent.ts`, `src/lib/mcp/disaster-data-server.ts`, `src/lib/mcp/geo-maps-server.ts`, `/api/agent`, `tests/adk-mcp.test.ts` |
+| **Security** | Request Proxy, Distributed Rate Limit (Upstash Redis + Memory Fallback), CSRF, CSP, Auth Lifecycle | `VERIFIED_WORKING` | `src/proxy.ts`, `src/lib/security.ts`, `src/lib/user-auth-store.ts`, `scripts/security-check.mjs`, `tests/auth-session.test.ts`, `tests/scalability-auth-redis.test.ts` |
+| **Mobile App** | Native Expo React Native App (5 Tabs, SecureStore Auth, Delivery/Need/Report + Photo Upload, Offline Queue, Staff Verify) | `VERIFIED_WORKING` (Typecheck + Unit Tests + Expo Config) | `mobile/app/`, `mobile/src/context/AppContext.tsx`, `mobile/src/lib/offline-store.ts`, `mobile/src/lib/api-client.ts`, `mobile/tests/*.test.ts` |
+| **Mobile Binary** | Local Android APK/AAB Build & Emulator Execution | `BLOCKED` (Host Tooling Missing) | Configured in `mobile/eas.json`, but local host has no `java`, `adb`, `ANDROID_HOME`, or global `eas` CLI; requires Expo EAS Cloud or Android SDK host |
+| **Legacy Scope** | Direct Donation / Crowdfunding Collection | `NOT_APPLICABLE` | Permanently replaced by 0% fundraising official-channel policy (`PRODUCT_SCOPE.md`, Prisma migration `20261202170000`) |
+
+---
+
+## 3. Summary of Readiness
+
+- **Database & API Readiness**: `VERIFIED_WORKING` — 6 SQL migrations in `prisma/migrations/`, fallback snapshots intact, 0 destructive production operations performed.
+- **Web Application Readiness**: `VERIFIED_WORKING` — `npm run build` compiled & generated all **51/51** routes; `RegionPanel` now links directly from `/peta` regions to `/kejadian/[id]` and `/kebutuhan`.
+- **Native Mobile Application Readiness**: `VERIFIED_WORKING` at source/unit-test/manifest level; `BLOCKED` on local `.apk` binary compilation due solely to absent JDK/Android SDK (`ANDROID_HOME`/`eas`).
+- **AI / MCP Readiness**: `VERIFIED_WORKING` — strictly read-only, 90s scoped HMAC-SHA256 service tokens, grounded fallback for `get_aid_reconciliation` returning honest `"Belum cukup data"` when unverified/empty.
+- **Testing & Deployment Readiness**: `VERIFIED_WORKING` — Web `14/14` files (`106/106` tests) + Mobile `2/2` files (`8/8` tests) + `security:check` + `typecheck` + `lint` + `build` all pass.

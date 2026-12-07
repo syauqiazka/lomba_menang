@@ -133,7 +133,12 @@ export function RegionPanel({ region, onClose, loading }: RegionPanelProps) {
                 {region.eventImpacts.map((impact) => (
                   <article key={impact.eventId} className="border border-border rounded-lg p-3 min-w-0">
                     <div className="flex flex-col items-start gap-1.5 mb-2">
-                      <h4 className="font-body font-medium text-primary break-words">{impact.eventName}</h4>
+                      <Link
+                        href={`/kejadian/${encodeURIComponent(impact.eventId)}`}
+                        className="font-body font-medium text-primary hover:underline break-words"
+                      >
+                        {impact.eventName}
+                      </Link>
                       {impact.status && <StatusBadge status={getStatusLabel(impact.status)} />}
                     </div>
                     <dl className="grid grid-cols-2 gap-1 text-sm">
@@ -185,6 +190,21 @@ export function RegionPanel({ region, onClose, loading }: RegionPanelProps) {
                         )}
                       </div>
                     )}
+                    <div className="mt-2 pt-2 border-t border-border flex flex-wrap items-center gap-3 text-xs">
+                      <Link
+                        href={`/kejadian/${encodeURIComponent(impact.eventId)}`}
+                        className="inline-flex items-center gap-1 font-medium text-primary underline hover:text-black"
+                      >
+                        <span>Profil Kejadian &amp; Selisih Bantuan</span>
+                        <ArrowRightIcon className="h-3 w-3" />
+                      </Link>
+                      <Link
+                        href={`/kebutuhan?eventId=${encodeURIComponent(impact.eventId)}`}
+                        className="inline-flex items-center gap-1 text-secondary-text underline hover:text-primary"
+                      >
+                        <span>Catat Kebutuhan / Bantuan</span>
+                      </Link>
+                    </div>
                   </article>
                 ))}
               </div>

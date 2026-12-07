@@ -4,7 +4,7 @@ import { GET as reconciliationGet } from '@/app/api/aid/reconciliation/route';
 import { POST as needsPost } from '@/app/api/aid/needs/route';
 import { POST as deliveriesPost } from '@/app/api/aid/deliveries/route';
 import { POST as evidencePost } from '@/app/api/aid/evidence/route';
-import { POST as verifyPost } from '@/app/api/aid/verify/route';
+import { GET as verifyGet, POST as verifyPost } from '@/app/api/aid/verify/route';
 import { resetAidStoreForTests } from '@/lib/aid-store';
 import { getTestEmailsForTests, resetTestEmailsForTests } from '@/lib/email-delivery';
 import { resetIdempotencyStore } from '@/lib/idempotency';
@@ -309,5 +309,153 @@ describe('Cross-Platform Mobile + Shared Backend E2E Lifecycle', () => {
     expect(row.remainingQuantity).toBe(0);
     expect(row.surplusQuantity).toBe(500);
     expect(row.fulfillmentPct).toBe(100);
+  });
+
+  it('rejects invalid evidence uploads, prevents moderator self-approval, and preserves audit history across status transitions', async () => {
+    const modLoginA = await sessionPost(
+      new Request('http://localhost/api/auth/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'login',
+          displayName: 'Moderator Satu',
+          role: 'MODERATOR',
+          accessKey: process.env.MODERATION_REVIEWER_KEY,
+          clientType: 'mobile',
+        }),
+      })
+    );
+    const { sessionToken: modTokenA } = (await modLoginA.json()) as { sessionToken: string };
+
+    const modLoginB = await sessionPost(
+      new Request('http://localhost/api/auth/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'login',
+          displayName: 'Moderator Dua',
+          role: 'MODERATOR',
+          accessKey: process.env.MODERATION_REVIEWER_KEY,
+          clientType: 'mobile',
+        }),
+      })
+    );
+    const { sessionToken: modTokenB } = (await modLoginB.json()) as { sessionToken: string };
+
+    // Moderator A creates a need record
+    const needRes = await needsPost(
+      new Request('http://localhost/api/aid/needs', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${modTokenA}`,
+        },
+        body: JSON.stringify({
+          disasterEventId: EVENT_ID,
+          regionCode: '53',
+          regionName: 'Nusa Tenggara Timur',
+          category: 'SHELTER',
+          itemName: 'Tenda Darurat',
+          quantity: 25,
+          unit: 'unit',
+          priority: 'HIGH',
+          description: 'Kebutuhan tenda darurat untuk keluarga terdampak gempa.',
+          sourceName: 'BPBD Flores Timur',
+        }),
+      })
+    );
+    expect(needRes.status).toBe(201);
+    const { need } = (await needRes.json()) as { need: { id: string } };
+
+    // 1. Invalid spoofed image (executable/plain-text bytes disguised as .jpg) MUST be rejected
+    const badForm = new FormData();
+    badForm.append('targetType', 'AID_NEED');
+    badForm.append('targetId', need.id);
+    badForm.append('evidenceType', 'FOTO_LAPANGAN');
+    badForm.append(
+      'file',
+      new File([Buffer.from('MZ_SPOOFED_BINARY_NOT_A_JPEG')], 'malware.jpg', {
+        type: 'image/jpeg',
+      })
+    );
+    const badUploadRes = await evidencePost(
+      new Request('http://localhost/api/aid/evidence', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${modTokenA}` },
+        body: badForm,
+      })
+    );
+    expect(badUploadRes.status).toBe(400);
+
+    // 2. Self-approval guard: Moderator A cannot approve their own submission
+    const selfVerifyRes = await verifyPost(
+      new Request('http://localhost/api/aid/verify', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${modTokenA}`,
+        },
+        body: JSON.stringify({
+          targetType: 'AID_NEED',
+          targetId: need.id,
+          nextStatus: 'VERIFIED',
+          notes: 'Mencoba menyetujui pengajuan sendiri.',
+        }),
+      })
+    );
+    expect(selfVerifyRes.status).toBe(403);
+    const selfVerifyJson = (await selfVerifyRes.json()) as { error: { code: string } };
+    expect(selfVerifyJson.error.code).toBe('SELF_APPROVAL_FORBIDDEN');
+
+    // 3. Status transitions by Moderator B: UNVERIFIED -> NEEDS_REVISION -> VERIFIED -> REJECTED
+    for (const [nextStatus, notes] of [
+      ['NEEDS_REVISION', 'Mohon lengkapi surat posko sebelum disahkan.'],
+      ['VERIFIED', 'Dokumen posko sudah dilengkapi dan sah.'],
+      ['REJECTED', 'Ditemukan duplikasi pencatatan laporan pada tanggal yang sama.'],
+    ] as const) {
+      const transitionRes = await verifyPost(
+        new Request('http://localhost/api/aid/verify', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${modTokenB}`,
+          },
+          body: JSON.stringify({
+            targetType: 'AID_NEED',
+            targetId: need.id,
+            nextStatus,
+            notes,
+          }),
+        })
+      );
+      expect(transitionRes.status).toBe(200);
+
+      const recCheck = await reconciliationGet(
+        new Request(`http://localhost/api/aid/reconciliation?eventId=${EVENT_ID}`)
+      );
+      const recJson = (await recCheck.json()) as {
+        reconciliation: AidReconciliationSummaryDTO;
+      };
+      if (nextStatus === 'VERIFIED') {
+        expect(recJson.reconciliation.summaryStatus).toBe('AVAILABLE');
+        expect(recJson.reconciliation.verifiedNeedCount).toBe(1);
+      } else {
+        expect(recJson.reconciliation.summaryStatus).toBe('INSUFFICIENT_DATA');
+        expect(recJson.reconciliation.verifiedNeedCount).toBe(0);
+      }
+    }
+
+    // 4. Immutable audit trail contains all 3 transitions
+    const queueRes = await verifyGet(
+      new Request('http://localhost/api/aid/verify', {
+        headers: { Authorization: `Bearer ${modTokenB}` },
+      })
+    );
+    expect(queueRes.status).toBe(200);
+    const queueJson = (await queueRes.json()) as {
+      auditTrail: Array<{ needId?: string; previousStatus: string; newStatus: string }>;
+    };
+    const transitions = queueJson.auditTrail.filter((a) => a.needId === need.id);
+    expect(transitions.length).toBe(3);
   });
 });

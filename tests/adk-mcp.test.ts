@@ -13,6 +13,7 @@ import {
 import { createDisasterDataMcpServer } from '@/lib/mcp/disaster-data-server';
 import { createGeoMapsMcpServer } from '@/lib/mcp/geo-maps-server';
 import { getAgentHealthStatus } from '@/lib/adk-disaster-agent';
+import { resetAidStoreForTests } from '@/lib/aid-store';
 import { GET as disasterMcpGet, POST as disasterMcpPost } from '@/app/api/mcp/disaster-data/route';
 import { POST as geoMcpPost } from '@/app/api/mcp/geo-maps/route';
 
@@ -215,5 +216,52 @@ describe('ADK & Zero-Trust MCP Integration', () => {
       'get_inarisk_hazard_info',
       'find_nearby_incidents',
     ]);
+  });
+
+  it('executes get_aid_reconciliation read-only MCP tool honestly returning insufficient data when empty', async () => {
+    resetAidStoreForTests();
+    const secret = getMcpServiceSecret();
+    const token = signServiceToken(
+      { sub: 'vitest-mcp-client', scope: 'mcp:disaster-data', ttlSec: 60 },
+      secret
+    );
+
+    const callRes = await disasterMcpPost(
+      new Request('http://localhost/api/mcp/disaster-data', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          Accept: 'application/json, text/event-stream',
+        },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 4,
+          method: 'tools/call',
+          params: {
+            name: 'get_aid_reconciliation',
+            arguments: { includeSimulation: false },
+          },
+        }),
+      })
+    );
+    expect(callRes.status).toBe(200);
+    const rpcJson = (await callRes.json()) as {
+      result?: { content?: Array<{ type: string; text: string }> };
+    };
+    const textPayload = rpcJson.result?.content?.[0]?.text ?? '';
+    const parsed = JSON.parse(textPayload) as {
+      policyNotice: string;
+      reconciliation: {
+        summaryStatus: string;
+        summaryLabel: string;
+        rows: unknown[];
+      };
+    };
+
+    expect(parsed.policyNotice).toContain('baca-saja');
+    expect(parsed.reconciliation.summaryStatus).toBe('INSUFFICIENT_DATA');
+    expect(parsed.reconciliation.summaryLabel).toBe('Belum cukup data');
+    expect(parsed.reconciliation.rows).toHaveLength(0);
   });
 });
