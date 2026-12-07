@@ -8,6 +8,7 @@ import { INDONESIAN_PROVINCES } from "@/lib/indonesian-admin-codes";
 import { NO_DATA_NOTICE_ID } from "@/lib/data-quality";
 import { StepProgress } from "@/components/ui/StepProgress";
 import { CustomSelect } from "@/components/ui/CustomSelect";
+import { MobileReconciliationCards } from "@/components/aid/MobileReconciliationCards";
 import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/DirectionIcon";
 import {
   AID_CATEGORY_LABELS,
@@ -376,75 +377,80 @@ export function AidTransparencyClient({
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-xl bg-secondary-background/25">
-            <table className="w-full text-left text-xs sm:text-sm border-collapse">
-              <thead>
-                <tr className="border-b border-border bg-secondary-background/50 text-secondary-text">
-                  <th className="py-3 px-4 font-semibold">Item &amp; Wilayah</th>
-                  <th className="py-3 px-4 font-semibold text-right">Kebutuhan Valid</th>
-                  <th className="py-3 px-4 font-semibold text-right">Diterima (Verified)</th>
-                  <th className="py-3 px-4 font-semibold text-right">Dijanjikan / Jalan</th>
-                  <th className="py-3 px-4 font-semibold text-right">Sisa Kebutuhan</th>
-                  <th className="py-3 px-4 font-semibold">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {summary.rows.map((row) => (
-                  <tr key={row.key}>
-                    <td className="py-3 px-4">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Link
-                          href={`/kejadian/${encodeURIComponent(row.disasterEventId)}`}
-                          className="font-semibold text-primary hover:underline"
-                        >
-                          {row.itemName}
-                        </Link>
-                        {row.containsSimulation && (
-                          <span className="rounded bg-amber-100 border border-amber-300 px-1.5 py-0.5 font-mono text-[10px] text-amber-950">
-                            SIMULASI
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-xs text-secondary-text">
-                        {row.regionName} · {AID_CATEGORY_LABELS[row.category]}
-                      </div>
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono">
-                      {row.totalVerifiedNeed.toLocaleString("id-ID")} {row.normalizedUnit}
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono font-semibold text-emerald-800">
-                      {row.totalConfirmedReceived.toLocaleString("id-ID")} {row.normalizedUnit}
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono text-secondary-text">
-                      {row.pledgedOrInTransitQuantity.toLocaleString("id-ID")} {row.normalizedUnit}
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono font-bold text-[#b91c1c]">
-                      {row.totalVerifiedNeed > 0 ? (
-                        <div className="space-y-0.5">
-                          <span>
-                            {row.remainingQuantity.toLocaleString("id-ID")} {row.normalizedUnit}
-                          </span>
-                          {row.surplusQuantity > 0 && (
-                            <span className="block text-[11px] font-medium text-emerald-800">
-                              Surplus: +{row.surplusQuantity.toLocaleString("id-ID")}{" "}
-                              {row.normalizedUnit}
+          <>
+            <MobileReconciliationCards rows={summary.rows} linkToEvent />
+
+            {/* Desktop Full Reconciliation Table (>= md) */}
+            <div className="hidden md:block overflow-x-auto rounded-xl bg-secondary-background/25">
+              <table className="w-full text-left text-xs sm:text-sm border-collapse">
+                <thead>
+                  <tr className="border-b border-border bg-secondary-background/50 text-secondary-text">
+                    <th className="py-3 px-4 font-semibold">Item &amp; Wilayah</th>
+                    <th className="py-3 px-4 font-semibold text-right">Kebutuhan Valid</th>
+                    <th className="py-3 px-4 font-semibold text-right">Diterima (Verified)</th>
+                    <th className="py-3 px-4 font-semibold text-right">Dijanjikan / Jalan</th>
+                    <th className="py-3 px-4 font-semibold text-right">Sisa Kebutuhan</th>
+                    <th className="py-3 px-4 font-semibold">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {summary.rows.map((row) => (
+                    <tr key={row.key}>
+                      <td className="py-3 px-4">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Link
+                            href={`/kejadian/${encodeURIComponent(row.disasterEventId)}`}
+                            className="font-semibold text-primary hover:underline"
+                          >
+                            {row.itemName}
+                          </Link>
+                          {row.containsSimulation && (
+                            <span className="rounded bg-amber-100 border border-amber-300 px-1.5 py-0.5 font-mono text-[10px] text-amber-950">
+                              SIMULASI
                             </span>
                           )}
                         </div>
-                      ) : (
-                        "Belum cukup data"
-                      )}
-                    </td>
-                    <td className="py-3 px-4 text-xs font-mono">
-                      {row.fulfillmentPct !== null
-                        ? `${row.statusLabel} (${row.fulfillmentPct}%)`
-                        : "Belum cukup data"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                        <div className="text-xs text-secondary-text">
+                          {row.regionName} · {AID_CATEGORY_LABELS[row.category]}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono">
+                        {row.totalVerifiedNeed.toLocaleString("id-ID")} {row.normalizedUnit}
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono font-semibold text-emerald-800">
+                        {row.totalConfirmedReceived.toLocaleString("id-ID")} {row.normalizedUnit}
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono text-secondary-text">
+                        {row.pledgedOrInTransitQuantity.toLocaleString("id-ID")} {row.normalizedUnit}
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono font-bold text-[#b91c1c]">
+                        {row.totalVerifiedNeed > 0 ? (
+                          <div className="space-y-0.5">
+                            <span>
+                              {row.remainingQuantity.toLocaleString("id-ID")} {row.normalizedUnit}
+                            </span>
+                            {row.surplusQuantity > 0 && (
+                              <span className="block text-[11px] font-medium text-emerald-800">
+                                Surplus: +{row.surplusQuantity.toLocaleString("id-ID")}{" "}
+                                {row.normalizedUnit}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          "Belum cukup data"
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-xs font-mono">
+                        {row.fulfillmentPct !== null
+                          ? `${row.statusLabel} (${row.fulfillmentPct}%)`
+                          : "Belum cukup data"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
 

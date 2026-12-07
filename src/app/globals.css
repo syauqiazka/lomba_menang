@@ -508,3 +508,12 @@
     animation: page-enter-reduced 100ms ease-out backwards !important;
   }
 }
+
+/* Safe-area helpers for notched smartphone viewports */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.bottom-nav-spacer {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}

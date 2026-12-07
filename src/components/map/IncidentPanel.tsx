@@ -56,12 +56,21 @@ export function IncidentPanel({
   const isHazardActive = activeHazardLayer === incident.category;
 
   return (
-    <aside
-      className="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-background border-l border-border flex flex-col"
-      role="complementary"
-      aria-label={`Detail titik bencana: ${incident.title}`}
-    >
-      <div className="flex items-start justify-between gap-3 p-4 border-b border-border">
+    <>
+      <div
+        className="fixed inset-0 z-40 bg-[#0f3548]/40 backdrop-blur-[2px] md:hidden"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      <aside
+        className="fixed inset-x-0 bottom-0 top-auto z-50 w-full max-h-[82dvh] rounded-t-3xl border-t border-border bg-background shadow-[0_-12px_40px_rgba(15,53,72,0.22)] flex flex-col pb-safe md:inset-y-0 md:left-auto md:right-0 md:top-0 md:max-w-md md:max-h-none md:rounded-none md:border-t-0 md:border-l md:shadow-none md:pb-0"
+        role="complementary"
+        aria-label={`Detail titik bencana: ${incident.title}`}
+      >
+        <div className="md:hidden flex justify-center pt-2.5 pb-1 shrink-0" aria-hidden="true">
+          <span className="h-1.5 w-11 rounded-full bg-border" />
+        </div>
+        <div className="flex items-start justify-between gap-3 p-4 border-b border-border">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1.5">
             <span
@@ -479,6 +488,7 @@ export function IncidentPanel({
           </div>
         </section>
       </div>
-    </aside>
+      </aside>
+    </>
   );
 }

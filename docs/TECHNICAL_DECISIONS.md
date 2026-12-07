@@ -28,3 +28,7 @@
 ## 6. Mobile Packaging Stack (Expo SDK 52 + EAS Profiles)
 - **Decision**: Build native mobile app in `mobile/` using Expo SDK 52, React Native 0.76, Expo Router, `expo-secure-store`, `expo-image-picker` (`exif: false`), `@react-native-community/netinfo`, and `react-native-webview` with an automatic native list/38-province fallback when offline.
 - **Rationale**: Avoids needing heavyweight local Android SDK dependencies on a solo developer Windows machine while remaining buildable to `.apk`/`.aab` via `mobile/eas.json`.
+
+## 7. Browser-First Mobile Web Experience + Safe Public-Only PWA
+- **Decision**: Serve adaptive Desktop (`>= 1024px`) and Mobile Web (`< 1024px` navigation / `< 768px` sheets & card presentations) at the same Next.js routes with zero mandatory app installation, backed by optional standalone PWA metadata and a strictly public-only Service Worker (`public/sw.js`).
+- **Rationale**: Citizens and field volunteers in disaster situations need immediate browser access via a single link without APK sideloading friction. Keeping `public/sw.js` strictly public read-only guarantees zero caching of authenticated sessions, private evidence files, moderation actions, or `?scope=mine` responses, while leaving the existing `mobile/` Expo codebase intact as an optional native wrapper.

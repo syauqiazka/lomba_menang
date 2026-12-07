@@ -523,6 +523,41 @@ export default function HomePage() {
               </div>
             </div>
 
+            {/* Mobile Thumb-Zone Quick Actions (Mobile Only) */}
+            <nav
+              aria-label="Aksi cepat seluler"
+              className="grid grid-cols-2 gap-2.5 md:hidden"
+            >
+              <Link
+                href="/peta"
+                className="min-h-[48px] flex items-center justify-between gap-2 rounded-2xl border border-white/25 bg-[#0f3548]/85 backdrop-blur-md px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-[#16697a] transition-colors"
+              >
+                <span>Peta Nasional</span>
+                <ArrowUpRightIcon className="h-4 w-4 shrink-0 text-[#f5b731]" />
+              </Link>
+              <Link
+                href="/kebutuhan"
+                className="min-h-[48px] flex items-center justify-between gap-2 rounded-2xl border border-white/25 bg-[#0f3548]/85 backdrop-blur-md px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-[#16697a] transition-colors"
+              >
+                <span>Kebutuhan &amp; Selisih</span>
+                <ArrowUpRightIcon className="h-4 w-4 shrink-0 text-[#f5b731]" />
+              </Link>
+              <Link
+                href="/community"
+                className="min-h-[48px] flex items-center justify-between gap-2 rounded-2xl border border-white/25 bg-[#0f3548]/85 backdrop-blur-md px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-[#16697a] transition-colors"
+              >
+                <span>Lapor Lapangan</span>
+                <ArrowUpRightIcon className="h-4 w-4 shrink-0 text-[#f5b731]" />
+              </Link>
+              <Link
+                href="/asisten"
+                className="min-h-[48px] flex items-center justify-between gap-2 rounded-2xl border border-white/25 bg-[#0f3548]/85 backdrop-blur-md px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-[#16697a] transition-colors"
+              >
+                <span>Asisten AI</span>
+                <ArrowUpRightIcon className="h-4 w-4 shrink-0 text-[#f5b731]" />
+              </Link>
+            </nav>
+
             {/* Interactive Quick Explorer Bar */}
             <HeroQuickExplorer />
           </div>

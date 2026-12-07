@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { Navigation } from "./Navigation";
 import { Footer } from "./Footer";
+import { MobileBottomNav } from "./MobileBottomNav";
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -21,6 +22,7 @@ export function MainLayout({ children, hasHero = false }: MainLayoutProps) {
         {children}
       </main>
       <Footer />
+      <MobileBottomNav />
     </div>
   );
 }

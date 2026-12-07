@@ -2625,7 +2625,7 @@ export function DisasterMap({
           <div className="min-w-0 w-full lg:col-span-8 relative rounded-lg overflow-hidden bg-[#d8e7f2]">
             <div
               ref={mapContainerRef}
-              className="w-full h-[380px] sm:h-[460px] lg:h-[600px]"
+              className="w-full h-[56dvh] min-h-[380px] sm:h-[480px] lg:h-[600px]"
               role="application"
               aria-label="Peta interaktif sebaran bencana Indonesia"
             />

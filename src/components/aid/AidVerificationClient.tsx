@@ -190,7 +190,7 @@ export function AidVerificationClient() {
                       <a
                         key={ev.id}
                         href={`/api/aid/evidence/${encodeURIComponent(ev.id)}`}
-                        className="rounded-md border border-border bg-[#faf8f2] px-2.5 py-1 text-xs text-primary underline"
+                        className="min-h-[44px] inline-flex items-center rounded-lg border border-border bg-[#faf8f2] px-3 py-2 text-xs font-medium text-primary underline hover:bg-secondary-background"
                       >
                         Unduh Bukti: {ev.fileName}
                       </a>
@@ -203,14 +203,14 @@ export function AidVerificationClient() {
                     placeholder="Catatan verifikasi wajib (min. 5 karakter)..."
                     value={notesById[n.id] ?? ""}
                     onChange={(e) => setNotesById((p) => ({ ...p, [n.id]: e.target.value }))}
-                    className="flex-1 min-h-[40px] rounded-lg border border-border px-3 text-xs"
+                    className="flex-1 min-h-[44px] rounded-lg border border-border px-3 text-sm sm:text-xs"
                   />
-                  <div className="flex flex-wrap gap-2">
+                  <div className="grid grid-cols-3 sm:flex sm:flex-wrap gap-2">
                     <button
                       type="button"
                       disabled={busyId === n.id}
                       onClick={() => void submitDecision("AID_NEED", n.id, "VERIFIED")}
-                      className="min-h-[40px] rounded-lg bg-emerald-700 px-3 text-xs font-medium text-white cursor-pointer"
+                      className="min-h-[44px] rounded-lg bg-emerald-700 px-3 text-xs font-medium text-white cursor-pointer"
                     >
                       Verifikasi
                     </button>
@@ -218,7 +218,7 @@ export function AidVerificationClient() {
                       type="button"
                       disabled={busyId === n.id}
                       onClick={() => void submitDecision("AID_NEED", n.id, "NEEDS_REVISION")}
-                      className="min-h-[40px] rounded-lg border border-amber-400 bg-amber-50 px-3 text-xs font-medium text-amber-950 cursor-pointer"
+                      className="min-h-[44px] rounded-lg border border-amber-400 bg-amber-50 px-3 text-xs font-medium text-amber-950 cursor-pointer"
                     >
                       Revisi
                     </button>
@@ -226,7 +226,7 @@ export function AidVerificationClient() {
                       type="button"
                       disabled={busyId === n.id}
                       onClick={() => void submitDecision("AID_NEED", n.id, "REJECTED")}
-                      className="min-h-[40px] rounded-lg border border-red-300 bg-red-50 px-3 text-xs font-medium text-red-900 cursor-pointer"
+                      className="min-h-[44px] rounded-lg border border-red-300 bg-red-50 px-3 text-xs font-medium text-red-900 cursor-pointer"
                     >
                       Tolak
                     </button>
@@ -270,7 +270,7 @@ export function AidVerificationClient() {
                       <a
                         key={ev.id}
                         href={`/api/aid/evidence/${encodeURIComponent(ev.id)}`}
-                        className="rounded-md border border-border bg-[#faf8f2] px-2.5 py-1 text-xs text-primary underline"
+                        className="min-h-[44px] inline-flex items-center rounded-lg border border-border bg-[#faf8f2] px-3 py-2 text-xs font-medium text-primary underline hover:bg-secondary-background"
                       >
                         Unduh Bukti: {ev.fileName}
                       </a>
@@ -283,14 +283,14 @@ export function AidVerificationClient() {
                     placeholder="Catatan verifikasi wajib (min. 5 karakter)..."
                     value={notesById[d.id] ?? ""}
                     onChange={(e) => setNotesById((p) => ({ ...p, [d.id]: e.target.value }))}
-                    className="flex-1 min-h-[40px] rounded-lg border border-border px-3 text-xs"
+                    className="flex-1 min-h-[44px] rounded-lg border border-border px-3 text-sm sm:text-xs"
                   />
-                  <div className="flex flex-wrap gap-2">
+                  <div className="grid grid-cols-3 sm:flex sm:flex-wrap gap-2">
                     <button
                       type="button"
                       disabled={busyId === d.id}
                       onClick={() => void submitDecision("AID_DELIVERY", d.id, "VERIFIED")}
-                      className="min-h-[40px] rounded-lg bg-emerald-700 px-3 text-xs font-medium text-white cursor-pointer"
+                      className="min-h-[44px] rounded-lg bg-emerald-700 px-3 text-xs font-medium text-white cursor-pointer"
                     >
                       Verifikasi
                     </button>
@@ -298,7 +298,7 @@ export function AidVerificationClient() {
                       type="button"
                       disabled={busyId === d.id}
                       onClick={() => void submitDecision("AID_DELIVERY", d.id, "NEEDS_REVISION")}
-                      className="min-h-[40px] rounded-lg border border-amber-400 bg-amber-50 px-3 text-xs font-medium text-amber-950 cursor-pointer"
+                      className="min-h-[44px] rounded-lg border border-amber-400 bg-amber-50 px-3 text-xs font-medium text-amber-950 cursor-pointer"
                     >
                       Revisi
                     </button>
@@ -306,7 +306,7 @@ export function AidVerificationClient() {
                       type="button"
                       disabled={busyId === d.id}
                       onClick={() => void submitDecision("AID_DELIVERY", d.id, "REJECTED")}
-                      className="min-h-[40px] rounded-lg border border-red-300 bg-red-50 px-3 text-xs font-medium text-red-900 cursor-pointer"
+                      className="min-h-[44px] rounded-lg border border-red-300 bg-red-50 px-3 text-xs font-medium text-red-900 cursor-pointer"
                     >
                       Tolak
                     </button>
@@ -327,7 +327,7 @@ export function AidVerificationClient() {
           <p className="text-xs text-secondary-text">Belum ada keputusan verifikasi tercatat.</p>
         ) : (
           <div className="space-y-2 text-xs">
-            {queue.auditTrail.slice(0, 25).map((a) => (
+            {queue.auditTrail.slice(0, 3).map((a) => (
               <div key={a.id} className="rounded-lg border border-border bg-[#faf8f2] p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
                   <span>
@@ -340,6 +340,28 @@ export function AidVerificationClient() {
                 <p className="mt-1 text-primary-text">{a.notes}</p>
               </div>
             ))}
+            {queue.auditTrail.length > 3 && (
+              <details className="pt-1">
+                <summary className="min-h-[44px] inline-flex items-center cursor-pointer font-medium text-primary underline underline-offset-4">
+                  Lihat {Math.min(queue.auditTrail.length, 25) - 3} riwayat audit lainnya
+                </summary>
+                <div className="mt-2 space-y-2">
+                  {queue.auditTrail.slice(3, 25).map((a) => (
+                    <div key={a.id} className="rounded-lg border border-border bg-[#faf8f2] p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
+                        <span>
+                          {a.targetType} · {a.previousStatus} → <strong>{a.newStatus}</strong>
+                        </span>
+                        <span className="text-secondary-text">
+                          {a.verifierRole} · {new Date(a.verifiedAt).toLocaleString("id-ID")}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-primary-text">{a.notes}</p>
+                    </div>
+                  ))}
+                </div>
+              </details>
+            )}
           </div>
         )}
       </section>

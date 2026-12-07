@@ -10,10 +10,12 @@
 | Suite / Command | Result | Exact Coverage |
 |---|---|---|
 | `npm run security:check` | **PASS (exit 0)** | 0 dangerous HTML/eval/child_process sinks, 0 hardcoded secrets, CSP & `src/proxy.ts` active |
-| `npm run typecheck` | **PASS (exit 0)** | Strict `tsc --noEmit` across Web + Backend + 14 test files |
+| `npm run typecheck` | **PASS (exit 0)** | Strict `tsc --noEmit` across Web + Backend + 15 test files |
 | `npm run lint` | **PASS (exit 0)** | ESLint 9 across `src/`, 0 errors, 0 warnings |
-| `npm test` (Web Vitest 4.1.12) | **PASS — 14/14 files, 106/106 tests** | Ran after final Web code edit (`15.91s`) |
+| `npm test` (Web Vitest 4.1.12) | **PASS — 15/15 files, 109/109 tests** | Includes `tests/pwa-and-mobile-web.test.ts` (manifest, PNG icons, `/sw.js` security bypasses, responsive mobile components) |
 | `npm run build` (Next.js 16.4.6) | **PASS (exit 0)** | `prisma generate && next build`, `51/51` routes generated (`cacheComponents: true`) |
+| `npx impeccable detect src/` & live `/` | **PASS (exit 0)** | Scanned 159 source files + rendered production `/` on port 3099 cleanly |
+| Chromium 1248 Multi-Viewport + PWA QA | **PASS — 42/42 checks** | `360×800`, `375×812`, `390×844`, `412×915`, `768×1024`, `1280×800`, `1440×900` across `/`, `/peta`, `/kebutuhan`, `/kejadian`, `/community`, `/verifikasi`: 0 horizontal overflow, `MobileBottomNav` breakpoint visibility verified, mobile map Bottom Sheet open/close verified, active `/sw.js` registration confirmed, desktop + mobile screenshots captured (see `docs/MOBILE_WEB_AND_PWA.md`) |
 | `cd mobile && npm run typecheck` | **PASS (exit 0)** | Strict `tsc --noEmit` across Expo Router screens, `AppContext`, `api-client`, `offline-store` |
 | `cd mobile && npm test` (Vitest 2.1.9) | **PASS — 2/2 files, 8/8 tests** | Ran after final Mobile code edit |
 | `cd mobile && npx expo config --type public` | **PASS (exit 0)** | Validated SDK `52.0.0`, `id.resqmap.app`, plugins, PNG icon/splash assets |

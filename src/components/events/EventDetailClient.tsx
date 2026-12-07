@@ -10,6 +10,7 @@ import {
   type DisasterEventDetailDTO,
 } from "@/types/aid";
 import { NO_DATA_NOTICE_ID } from "@/lib/data-quality";
+import { MobileReconciliationCards } from "@/components/aid/MobileReconciliationCards";
 import { ArrowRightIcon } from "@/components/ui/DirectionIcon";
 
 function formatWib(iso?: string): string {
@@ -267,7 +268,12 @@ export function EventDetailClient({
                   </p>
                 </div>
               </div>
-              <div className="overflow-x-auto">
+              <div className="p-4 md:hidden">
+                <MobileReconciliationCards rows={reconciliation.rows} />
+              </div>
+
+              {/* Desktop Full Table (>= md) */}
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left text-xs sm:text-sm border-collapse">
                   <thead>
                     <tr className="border-b border-border bg-secondary-background/50 text-secondary-text">
@@ -510,62 +516,122 @@ export function EventDetailClient({
             {impacts.length === 0 ? (
               <p className="p-6 text-sm text-secondary-text">{NO_DATA_NOTICE_ID}</p>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs sm:text-sm border-collapse">
-                  <thead>
-                    <tr className="border-b border-border bg-secondary-background/50 text-secondary-text">
-                      <th className="py-3 px-4 font-semibold">Wilayah (BPS)</th>
-                      <th className="py-3 px-4 font-semibold text-right">Terdampak</th>
-                      <th className="py-3 px-4 font-semibold text-right">Mengungsi</th>
-                      <th className="py-3 px-4 font-semibold text-right">Rumah Rusak</th>
-                      <th className="py-3 px-4 font-semibold">Sumber</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {impacts.map((imp) => (
-                      <tr key={imp.id}>
-                        <td className="py-3 px-4">
-                          <div className="font-semibold text-primary">{imp.regionName}</div>
-                          <div className="font-mono text-[11px] text-secondary-text">
-                            Kode {imp.regionCode}
-                          </div>
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono">
-                          {imp.affectedCount !== undefined
-                            ? imp.affectedCount.toLocaleString("id-ID")
-                            : "—"}
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono">
-                          {imp.displacedCount !== undefined
-                            ? imp.displacedCount.toLocaleString("id-ID")
-                            : "—"}
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono">
-                          {imp.damagedHouses !== undefined
-                            ? imp.damagedHouses.toLocaleString("id-ID")
-                            : "—"}
-                        </td>
-                        <td className="py-3 px-4 text-xs">
-                          <div className="text-primary font-medium">
-                            {imp.sourcePublisher ?? imp.sourceTitle ?? "Sumber Resmi"}
-                          </div>
-                          {isSafeHttpUrl(imp.sourceUrl) && (
-                            <a
-                              href={imp.sourceUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-primary underline"
-                            >
-                              <span>Tautan sumber</span>
-                              <ArrowRightIcon className="h-3 w-3" />
-                            </a>
-                          )}
-                        </td>
+              <>
+                {/* Mobile Scannable Impact Cards (< md) */}
+                <div className="md:hidden p-4 space-y-3">
+                  {impacts.map((imp) => (
+                    <article
+                      key={`mobile-imp-${imp.id}`}
+                      className="rounded-xl border border-border bg-[#faf9f6] p-4 space-y-2.5 text-xs"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="font-semibold text-sm text-primary">{imp.regionName}</p>
+                          <p className="font-mono text-secondary-text">Kode {imp.regionCode}</p>
+                        </div>
+                        <span className="text-secondary-text text-right">
+                          {imp.sourcePublisher ?? imp.sourceTitle ?? "Sumber Resmi"}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 text-center">
+                        <div className="rounded-lg bg-secondary-background/60 p-2">
+                          <span className="block text-secondary-text">Terdampak</span>
+                          <span className="font-mono font-semibold text-primary">
+                            {imp.affectedCount !== undefined
+                              ? imp.affectedCount.toLocaleString("id-ID")
+                              : "—"}
+                          </span>
+                        </div>
+                        <div className="rounded-lg bg-secondary-background/60 p-2">
+                          <span className="block text-secondary-text">Mengungsi</span>
+                          <span className="font-mono font-semibold text-primary">
+                            {imp.displacedCount !== undefined
+                              ? imp.displacedCount.toLocaleString("id-ID")
+                              : "—"}
+                          </span>
+                        </div>
+                        <div className="rounded-lg bg-secondary-background/60 p-2">
+                          <span className="block text-secondary-text">Rusak</span>
+                          <span className="font-mono font-semibold text-primary">
+                            {imp.damagedHouses !== undefined
+                              ? imp.damagedHouses.toLocaleString("id-ID")
+                              : "—"}
+                          </span>
+                        </div>
+                      </div>
+                      {isSafeHttpUrl(imp.sourceUrl) && (
+                        <a
+                          href={imp.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-primary underline"
+                        >
+                          <span>Tautan sumber</span>
+                          <ArrowRightIcon className="h-3 w-3" />
+                        </a>
+                      )}
+                    </article>
+                  ))}
+                </div>
+
+                {/* Desktop Full Table (>= md) */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left text-xs sm:text-sm border-collapse">
+                    <thead>
+                      <tr className="border-b border-border bg-secondary-background/50 text-secondary-text">
+                        <th className="py-3 px-4 font-semibold">Wilayah (BPS)</th>
+                        <th className="py-3 px-4 font-semibold text-right">Terdampak</th>
+                        <th className="py-3 px-4 font-semibold text-right">Mengungsi</th>
+                        <th className="py-3 px-4 font-semibold text-right">Rumah Rusak</th>
+                        <th className="py-3 px-4 font-semibold">Sumber</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {impacts.map((imp) => (
+                        <tr key={imp.id}>
+                          <td className="py-3 px-4">
+                            <div className="font-semibold text-primary">{imp.regionName}</div>
+                            <div className="font-mono text-[11px] text-secondary-text">
+                              Kode {imp.regionCode}
+                            </div>
+                          </td>
+                          <td className="py-3 px-4 text-right font-mono">
+                            {imp.affectedCount !== undefined
+                              ? imp.affectedCount.toLocaleString("id-ID")
+                              : "—"}
+                          </td>
+                          <td className="py-3 px-4 text-right font-mono">
+                            {imp.displacedCount !== undefined
+                              ? imp.displacedCount.toLocaleString("id-ID")
+                              : "—"}
+                          </td>
+                          <td className="py-3 px-4 text-right font-mono">
+                            {imp.damagedHouses !== undefined
+                              ? imp.damagedHouses.toLocaleString("id-ID")
+                              : "—"}
+                          </td>
+                          <td className="py-3 px-4 text-xs">
+                            <div className="text-primary font-medium">
+                              {imp.sourcePublisher ?? imp.sourceTitle ?? "Sumber Resmi"}
+                            </div>
+                            {isSafeHttpUrl(imp.sourceUrl) && (
+                              <a
+                                href={imp.sourceUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-primary underline"
+                              >
+                                <span>Tautan sumber</span>
+                                <ArrowRightIcon className="h-3 w-3" />
+                              </a>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
 
