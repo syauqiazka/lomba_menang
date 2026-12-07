@@ -779,26 +779,21 @@ export default function HomePage() {
       {/* BAND 3 — Deep Ocean Contrast Band #1 (Kinetic Editorial Typography + 50/50 Visual Split) */}
       <section className="py-16 md:py-24 bg-[#0c1e2b] text-[#faf9f6]" aria-label="Prinsip transparansi platform">
         <div className="container-main space-y-12">
-          <ScrollReveal className="max-w-5xl mx-auto text-center space-y-4">
-            <div className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-7 gap-y-2 text-2xl sm:text-4xl lg:text-[2.75rem] font-display font-normal tracking-tight">
+          <ScrollReveal className="max-w-6xl mx-auto text-center space-y-4">
+            <div className="flex flex-wrap items-center justify-center gap-x-6 sm:gap-x-8 gap-y-2 text-2xl sm:text-4xl lg:text-[2.65rem] font-display font-normal tracking-tight">
               <span className="text-[#faf9f6]">Data Resmi</span>
-              <span className="text-white/30" aria-hidden="true">·</span>
               <span className="text-[#faf9f6]">Peta Realtime</span>
-              <span className="text-white/30" aria-hidden="true">·</span>
               <span className="text-[#b8cdd9]">Akses Terbuka</span>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-7 gap-y-2 text-2xl sm:text-4xl lg:text-[2.75rem] font-display font-normal tracking-tight">
+            <div className="flex flex-wrap items-center justify-center gap-x-6 sm:gap-x-8 gap-y-2 text-2xl sm:text-4xl lg:text-[2.65rem] font-display font-normal tracking-tight">
               <span className="text-[#b8cdd9]">Respon Cepat</span>
-              <span className="text-white/30" aria-hidden="true">·</span>
               <span className="text-[#faf9f6]">Verifikasi Manusia</span>
-              <span className="text-white/30" aria-hidden="true">·</span>
               <span className="text-[#b8cdd9]">Bantuan Akuntabel</span>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-7 gap-y-2 text-2xl sm:text-4xl lg:text-[2.75rem] font-display font-normal tracking-tight">
+            <div className="flex flex-wrap items-center justify-center gap-x-6 sm:gap-x-8 gap-y-2 text-2xl sm:text-4xl lg:text-[2.65rem] font-display font-normal tracking-tight">
               <span className="text-[#faf9f6]">Transparansi Publik</span>
-              <span className="text-white/30" aria-hidden="true">·</span>
               <span className="text-[#b8cdd9]">Lindungi Penyintas</span>
             </div>
           </ScrollReveal>
