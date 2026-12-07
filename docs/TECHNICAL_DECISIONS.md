@@ -25,10 +25,14 @@
 - **Decision**: Use `'use cache'` loaders with `cacheLife` & `cacheTag('aid-data' | 'community-data')` in `src/lib/cached-loaders.ts`, invalidated cleanly on writes via `safeRevalidateTag()` (`src/lib/cache-invalidation.ts`).
 - **Rationale**: Eliminates dynamic skeleton waits on public pages while immediately reflecting new needs, deliveries, and verifier decisions. Wrapping `revalidateTag` in `try/catch` allows route handlers to be tested directly in Vitest Node suites without Next.js runtime stores.
 
-## 6. Mobile Packaging Stack (Expo SDK 52 + EAS Profiles)
-- **Decision**: Build native mobile app in `mobile/` using Expo SDK 52, React Native 0.76, Expo Router, `expo-secure-store`, `expo-image-picker` (`exif: false`), `@react-native-community/netinfo`, and `react-native-webview` with an automatic native list/38-province fallback when offline.
-- **Rationale**: Avoids needing heavyweight local Android SDK dependencies on a solo developer Windows machine while remaining buildable to `.apk`/`.aab` via `mobile/eas.json`.
+## 6. Legacy Prototype Preservation (`mobile/` Expo Folder)
+- **Decision**: Preserve the existing `mobile/` Expo SDK 52 / React Native 0.76 prototype intact (`PRESERVED_FROZEN`, ignored in root `tsconfig.json` and `eslint.config.mjs`) without deleting it or investing further engineering cycles unless official written competition rules explicitly require an APK/IPA.
+- **Rationale**: Competition posters classify the category as `WEB/MOBILE APPS` with deliverables Video, Pitch Deck, and Software System on GitHub, without mandating a binary APK. Freezing rather than deleting respects existing tested work while concentrating all implementation quality into the primary Web Application.
 
-## 7. Browser-First Mobile Web Experience + Safe Public-Only PWA
-- **Decision**: Serve adaptive Desktop (`>= 1024px`) and Mobile Web (`< 1024px` navigation / `< 768px` sheets & card presentations) at the same Next.js routes with zero mandatory app installation, backed by optional standalone PWA metadata and a strictly public-only Service Worker (`public/sw.js`).
-- **Rationale**: Citizens and field volunteers in disaster situations need immediate browser access via a single link without APK sideloading friction. Keeping `public/sw.js` strictly public read-only guarantees zero caching of authenticated sessions, private evidence files, moderation actions, or `?scope=mine` responses, while leaving the existing `mobile/` Expo codebase intact as an optional native wrapper.
+## 7. Web Application First — Dual Adaptive UX + Optional Safe PWA
+- **Decision**: Serve both **Desktop** (`>= 1024px`) and **Mobile Web** (`< 1024px` navigation / `< 768px` Bottom Sheets & card presentations) from the single Next.js 16 web application at `https://lombamenang.vercel.app/` with zero mandatory app installation, complemented by an optional public-only PWA (`src/app/manifest.ts`, `public/sw.js`, `src/components/pwa/PwaManager.tsx`).
+- **Rationale**: Using responsive CSS breakpoints instead of exclusive user-agent branching prevents SSR hydration mismatches and API/DB duplication while giving smartphone users immediate browser access. Keeping `public/sw.js` strictly public read-only guarantees zero caching of authenticated sessions, private evidence files, moderation actions, or `?scope=mine` responses.
+
+## 8. Safe Inline Image Evidence Preview (`?preview=1`)
+- **Decision**: Support `?preview=1` on `/api/aid/evidence/[id]` to return `Content-Disposition: inline` **strictly** for validated raster image types (`image/jpeg`, `image/png`, `image/webp`), retaining `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store`, and server-side RBAC/IDOR checks; PDFs and default downloads remain `attachment`.
+- **Rationale**: Enables mobile and desktop verifiers in `AidVerificationClient.tsx` to inspect uploaded field photos directly before making verification decisions without exposing inline scriptable document types (e.g. HTML/SVG/PDF) or public cache leaks.

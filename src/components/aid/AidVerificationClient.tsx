@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import {
@@ -26,7 +27,62 @@ export function AidVerificationClient() {
   const [queueError, setQueueError] = useState<string | null>(null);
   const [notesById, setNotesById] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [previewEvidenceId, setPreviewEvidenceId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
+
+  function renderEvidenceList(evidences: AidEvidenceDTO[]) {
+    if (evidences.length === 0) return null;
+    const activePreview = evidences.find(
+      (ev) => ev.id === previewEvidenceId && ev.mimeType.startsWith("image/")
+    );
+
+    return (
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap gap-2">
+          {evidences.map((ev) => {
+            const isImage = ev.mimeType.startsWith("image/");
+            const isPreviewOpen = previewEvidenceId === ev.id;
+            return (
+              <div key={ev.id} className="flex flex-wrap items-center gap-1.5">
+                {isImage && (
+                  <button
+                    type="button"
+                    aria-expanded={isPreviewOpen}
+                    onClick={() => setPreviewEvidenceId(isPreviewOpen ? null : ev.id)}
+                    className="min-h-[44px] inline-flex items-center rounded-lg border border-primary/25 bg-[#0f3548]/8 px-3 py-2 text-xs font-medium text-primary hover:bg-[#0f3548]/14 cursor-pointer"
+                  >
+                    {isPreviewOpen ? "Tutup Pratinjau" : "Pratinjau Foto"}
+                  </button>
+                )}
+                <a
+                  href={`/api/aid/evidence/${encodeURIComponent(ev.id)}`}
+                  className="min-h-[44px] inline-flex items-center rounded-lg border border-border bg-[#faf8f2] px-3 py-2 text-xs font-medium text-primary underline hover:bg-secondary-background"
+                >
+                  Unduh Bukti: {ev.fileName}
+                </a>
+              </div>
+            );
+          })}
+        </div>
+
+        {activePreview && (
+          <figure className="rounded-xl border border-border bg-[#faf8f2] p-3 space-y-2">
+            <Image
+              src={`/api/aid/evidence/${encodeURIComponent(activePreview.id)}?preview=1`}
+              alt={`Pratinjau bukti lapangan: ${activePreview.fileName}`}
+              width={720}
+              height={480}
+              unoptimized
+              className="w-full max-h-72 object-contain rounded-lg bg-secondary-background/40"
+            />
+            <figcaption className="font-mono text-xs text-secondary-text">
+              {activePreview.fileName} · {Math.max(1, Math.round(activePreview.sizeBytes / 1024))} KB
+            </figcaption>
+          </figure>
+        )}
+      </div>
+    );
+  }
 
   const isStaff = Boolean(
     authenticated && user && (user.role === "MODERATOR" || user.role === "ADMIN")
@@ -184,19 +240,7 @@ export function AidVerificationClient() {
                   </span>
                 </div>
                 <p className="text-xs text-primary-text">{n.description}</p>
-                {n.evidences.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {n.evidences.map((ev) => (
-                      <a
-                        key={ev.id}
-                        href={`/api/aid/evidence/${encodeURIComponent(ev.id)}`}
-                        className="min-h-[44px] inline-flex items-center rounded-lg border border-border bg-[#faf8f2] px-3 py-2 text-xs font-medium text-primary underline hover:bg-secondary-background"
-                      >
-                        Unduh Bukti: {ev.fileName}
-                      </a>
-                    ))}
-                  </div>
-                )}
+                {renderEvidenceList(n.evidences)}
                 <div className="flex flex-col sm:flex-row gap-2 pt-1">
                   <input
                     type="text"
@@ -264,19 +308,7 @@ export function AidVerificationClient() {
                   </span>
                 </div>
                 <p className="text-xs text-primary-text">{d.recipientDescription}</p>
-                {d.evidences.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {d.evidences.map((ev) => (
-                      <a
-                        key={ev.id}
-                        href={`/api/aid/evidence/${encodeURIComponent(ev.id)}`}
-                        className="min-h-[44px] inline-flex items-center rounded-lg border border-border bg-[#faf8f2] px-3 py-2 text-xs font-medium text-primary underline hover:bg-secondary-background"
-                      >
-                        Unduh Bukti: {ev.fileName}
-                      </a>
-                    ))}
-                  </div>
-                )}
+                {renderEvidenceList(d.evidences)}
                 <div className="flex flex-col sm:flex-row gap-2 pt-1">
                   <input
                     type="text"

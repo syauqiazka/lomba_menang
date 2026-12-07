@@ -1,18 +1,17 @@
-# ARCHITECTURE — ResQMap Ecosystem (Web + Native Mobile + Shared Backend)
+# ARCHITECTURE — ResQMap (One Responsive Web Application + Shared Backend)
 
 ## 1. Unified System Topology
 
-ResQMap operates as a **single-backend, multi-client ecosystem** where Web and Mobile share identical authentication, authorization, validation schemas, business logic, and Neon PostgreSQL persistence.
+ResQMap operates as **one responsive Next.js 16 web application** serving dedicated **Desktop** and **Mobile Browser** experiences at the same URL over a unified backend, authentication, validation layer, and Neon PostgreSQL persistence (with an archived Expo prototype in `mobile/` preserved frozen, not expanded; see `docs/ARCHITECTURE_REALIGNMENT.md`).
 
 ```text
 ┌─────────────────────────────────────┐     ┌────────────────────────────────────────┐
-│   WEB CLIENT (Next.js 16 App Router) │     │   NATIVE MOBILE APP (Expo React Native) │
-│   - Server Components ('use cache') │     │   - Expo Router (5 Tabs + Detail Stack)│
-│   - MapLibre GL JS 6.20.0 + GSAP    │     │   - Expo SecureStore (HMAC Bearer)     │
-│   - HttpOnly Cookie Session         │     │   - AsyncStorage Snapshot & Queue      │
+│   DESKTOP BROWSER EXPERIENCE        │     │   MOBILE WEB EXPERIENCE (Same URL)     │
+│   - Floating Capsule Nav, Sidebars  │     │   - MobileBottomNav (5 Thumb Tabs)     │
+│   - Full MapLibre Canvas + Tables   │     │   - Map Bottom Sheets + Mobile Cards   │
+│   - Full Verifier & Admin Console   │     │   - Optional Safe Public PWA (/sw.js)  │
 └──────────────────┬──────────────────┘     └───────────────────┬────────────────────┘
-                   │ Same-Origin + Origin CSRF                  │ Authorization: Bearer <token>
-                   │                                            │ + X-Idempotency-Key
+                   │ Same-Origin + Origin CSRF + HttpOnly Cookie │
                    └──────────────────────┬─────────────────────┘
                                           ▼
                    ┌──────────────────────────────────────────────┐
@@ -53,14 +52,9 @@ ResQMap operates as a **single-backend, multi-client ecosystem** where Web and M
 
 ---
 
-## 3. Native Mobile Architecture (`mobile/`)
+## 3. Preserved Native Prototype (`mobile/` — Frozen)
 
-- **Framework**: Expo SDK 52, React Native 0.76, TypeScript (strict), Expo Router (`(tabs)` for `Beranda`, `Peta`, `Laporan`, `Aktivitas`, `Profil` + stack screens `onboarding`, `auth`, `kejadian/[id]`, `asisten`).
-- **Token Security (`mobile/src/lib/secure-storage.ts`)**: Stores the HMAC-signed session token in platform secure hardware (`expo-secure-store` Keystore/Keychain), never in unencrypted `AsyncStorage`.
-- **Offline-Resilient Synchronization (`mobile/src/lib/offline-store.ts`)**:
-  - Public disaster snapshots and reconciliation summaries are cached with explicit ISO sync timestamps (`syncedAt`) formatted in WIB, and older timestamps are rejected from overwriting newer server snapshots.
-  - Field submissions prepared while offline (or interrupted by request timeout) are queued with a deterministic `clientSubmissionId` and replayed automatically on NetInfo reconnection using `X-Idempotency-Key` so retries never duplicate records.
-  - Cache views display a visible offline banner clarifying that cached snapshots are **not** real-time data.
+- An earlier Expo SDK 52 / React Native 0.76 prototype in `mobile/` (with `expo-secure-store`, `AsyncStorage` offline queue, and Bearer API client) is preserved intact and excluded from expansion under the Web-Application-First realignment (`docs/ARCHITECTURE_REALIGNMENT.md`). No competition deliverables depend on compiling or shipping an APK/IPA.
 
 ---
 

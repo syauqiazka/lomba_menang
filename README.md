@@ -4,23 +4,22 @@ Platform informasi kebencanaan berbasis peta untuk Indonesia yang menghubungkan 
 
 ---
 
-## Fitur Utama (Web + Native Mobile Ecosystem)
+## Fitur Utama (One Responsive Web Application — Desktop & Mobile Web)
 
-### Web Application (`src/`)
-- **`/` — Beranda ResQMap**: Ringkasan situasi gempa BMKG InaTEWS terkini, statistik dampak nasional, *Quick Explorer* dengan `<CustomSelect />`, studi kasus prioritas, serta akses cepat peta dan pelacakan kebutuhan.
-- **`/peta` — Disaster Intelligence Map**: Peta interaktif MapLibre GL JS 6.20.0 (38 provinsi & 514 kab/kota *lazy-loaded* dari BIG `BATAS_KABKOTA_AR`) dengan feed **BMKG InaTEWS & CAP Nowcast, PVMBG MAGMA, BNPB Geoportal & inaRISK, SITABA PU, NASA FIRMS, USGS, GDACS, RainViewer**, lapisan **Laporan Komunitas**, serta lapisan **Kebutuhan & Bantuan Terkonfirmasi**.
-- **`/kejadian` & `/kejadian/[id]` — Detail Kejadian, Dampak, Selisih Kebutuhan & Timeline**: Menghubungkan kejadian resmi, statistik dampak (`Stat` + `Source`), rekonsiliasi kebutuhan vs bantuan terkonfirmasi diterima (`Belum cukup data` jika tidak memadai), serta timeline kronologis terverifikasi.
-- **`/kebutuhan` — Sistem Pencatatan Kebutuhan & Bantuan Terkonfirmasi**: Matriks rekonsiliasi deterministik (`Remaining Need = Valid Verified Needs − Confirmed Received Verified Deliveries`, konversi skala SI `ml`/`liter`, `gram`/`kg`/`ton`) dan formulir terautentikasi + unggah bukti bebas EXIF.
-- **`/verifikasi` — Portal Verifikator & Audit Trail**: Antrean verifikasi berbobot peran server-side (`MODERATOR` / `ADMIN`), pelarangan verifikasi diri sendiri (*anti-self-approval*), serta catatan audit permanen `AidVerificationRecord`.
+### Web Application (`src/`) — Pengalaman Desktop & Mobile Browser dalam Satu URL
+- **`/` — Beranda ResQMap**: Ringkasan situasi gempa BMKG InaTEWS terkini, statistik dampak nasional, *Quick Explorer* dengan `<CustomSelect />`, *Mobile 2x2 Quick-Action Dock*, studi kasus prioritas, serta akses cepat peta dan pelacakan kebutuhan.
+- **`/peta` — Disaster Intelligence Map**: Peta interaktif MapLibre GL JS 6.20.0 (38 provinsi & 514 kab/kota *lazy-loaded* dari BIG `BATAS_KABKOTA_AR`) dengan feed **BMKG InaTEWS & CAP Nowcast, PVMBG MAGMA, BNPB Geoportal & inaRISK, SITABA PU, NASA FIRMS, USGS, GDACS, RainViewer**, lapisan **Laporan Komunitas**, lapisan **Kebutuhan & Bantuan Terkonfirmasi**, serta **Mobile Bottom Sheet** otomatis di layar ponsel.
+- **`/kejadian` & `/kejadian/[id]` — Detail Kejadian, Dampak, Selisih Kebutuhan & Timeline**: Menghubungkan kejadian resmi, statistik dampak (`Stat` + `Source`), rekonsiliasi kebutuhan vs bantuan terkonfirmasi diterima (`Belum cukup data` jika tidak memadai) dalam tampilan tabel desktop maupun kartu mobile adaptif, serta timeline kronologis terverifikasi.
+- **`/kebutuhan` — Sistem Pencatatan Kebutuhan & Bantuan Terkonfirmasi**: Matriks rekonsiliasi deterministik (`Remaining Need = Valid Verified Needs − Confirmed Received Verified Deliveries`, konversi skala SI `ml`/`liter`, `gram`/`kg`/`ton`) dengan kartu ringkas di mobile, tabel lengkap di desktop, dan unggah bukti bebas EXIF.
+- **`/verifikasi` — Portal Verifikator & Audit Trail**: Antrean verifikasi berbasis peran server-side (`MODERATOR` / `ADMIN`), **pratinjau foto bukti inline yang aman (`?preview=1`)**, pelarangan verifikasi diri sendiri (*anti-self-approval*), kontrol sentuh mobile, serta catatan audit permanen `AidVerificationRecord`.
 - **`/tren` — Analisis Tren Multi-Bencana**: Agregasi tren harian 7/30/90/365 hari, perbandingan tahun lalu, rapor tren 38 provinsi, dan ekspor CSV terproteksi anti-formula-injection.
 - **`/community` & `/community/moderation` — Laporan Masyarakat & Trust & Safety**: Laporan lapangan non-donasi yang dimoderasi manusia dengan penyensoran otomatis privasi korban (UU PDP No. 27/2022).
 - **`/asisten` — Asisten Analis Bencana AI (Read-Only)**: Didukung **Google ADK (`gemini-2.5-flash`)** yang mengambil fakta baca-saja melalui dua **MCP Server Zero-Trust** (`/api/mcp/disaster-data` termasuk `get_aid_reconciliation` dan `/api/mcp/geo-maps`).
 - **`/kasus`, `/metodologi`, `/sumber`, `/bantu`**: Studi kasus prioritas (Flores NTT 2026 & Aceh-Sumatera), taksonomi status 7 tingkat (`LIVE`, `SNAPSHOT`, `STALE`, `UNAVAILABLE`, `UNVERIFIED`, `VERIFIED`, `REJECTED`), registri sumber resmi, serta saluran darurat resmi pemerintah (BNPB 117, Basarnas 115, PMI, Baznas, Kemensos).
+- **Mobile Browser Navigation & Optional Safe PWA**: Navigasi bawah 5 tab (`MobileBottomNav`, `lg:hidden`, safe-area aware) dan dukungan PWA opsional publik-saja (`manifest.ts`, `public/sw.js`) — seluruh fitur berjalan langsung di browser ponsel tanpa instalasi wajib.
 
-### Native Mobile Application (`mobile/`)
-- **Expo SDK 52 + React Native 0.76 + Expo Router**: Berbagi **backend & database Neon PostgreSQL yang sama** dengan aplikasi Web via `Authorization: Bearer` (`expo-secure-store`).
-- **5 Tab Navigasi Mobile**: `Beranda`, `Peta` (WebView MapLibre + fallback daftar insiden & 38 provinsi offline), `Laporan` (draf lokal & antrean offline `X-Idempotency-Key`), `Aktivitas` (sinkronisasi manual & status tinjauan reviewer), dan `Profil` (saluran resmi 0% donasi).
-- Lihat panduan lengkap di [`MOBILE_SETUP.md`](MOBILE_SETUP.md) dan dokumentasi ekosistem di [`ARCHITECTURE.md`](ARCHITECTURE.md), [`PRODUCT_SCOPE.md`](PRODUCT_SCOPE.md), [`API_DOCUMENTATION.md`](API_DOCUMENTATION.md), serta [`COMPETITION_READINESS_REPORT.md`](COMPETITION_READINESS_REPORT.md).
+### Catatan Arsitektur Native Prototype (`mobile/` — Preserved / Frozen)
+- Folder `mobile/` menyimpan prototipe awal Expo SDK 52 / React Native dari iterasi sebelumnya dan dipertahankan utuh secara arsip (*frozen*, tidak diperluas) karena keputusan arsitektur kompetisi memfokuskan ResQMap sebagai **satu aplikasi web responsif** di URL tunggal. Lihat [`docs/ARCHITECTURE_REALIGNMENT.md`](docs/ARCHITECTURE_REALIGNMENT.md) dan [`docs/MOBILE_WEB_AND_PWA.md`](docs/MOBILE_WEB_AND_PWA.md).
 
 ---
 
@@ -79,11 +78,4 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
-
-# Native Mobile App
-cd mobile
-npm install
-npm run typecheck
-npm test
-npx expo config --type public
 ```

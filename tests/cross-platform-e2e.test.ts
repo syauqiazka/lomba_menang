@@ -4,6 +4,7 @@ import { GET as reconciliationGet } from '@/app/api/aid/reconciliation/route';
 import { POST as needsPost } from '@/app/api/aid/needs/route';
 import { POST as deliveriesPost } from '@/app/api/aid/deliveries/route';
 import { POST as evidencePost } from '@/app/api/aid/evidence/route';
+import { GET as evidenceDownloadGet } from '@/app/api/aid/evidence/[id]/route';
 import { GET as verifyGet, POST as verifyPost } from '@/app/api/aid/verify/route';
 import { resetAidStoreForTests } from '@/lib/aid-store';
 import { getTestEmailsForTests, resetTestEmailsForTests } from '@/lib/email-delivery';
@@ -225,6 +226,37 @@ describe('Cross-Platform Mobile + Shared Backend E2E Lifecycle', () => {
       })
     );
     expect(evUpload.status).toBe(201);
+    const { evidence } = (await evUpload.json()) as { evidence: { id: string } };
+
+    // Unauthenticated preview must remain blocked (401)
+    const anonPreview = await evidenceDownloadGet(
+      new Request(`http://localhost/api/aid/evidence/${evidence.id}?preview=1`),
+      { params: Promise.resolve({ id: evidence.id }) }
+    );
+    expect(anonPreview.status).toBe(401);
+
+    // Authorized uploader/verifier inline preview returns inline PNG with nosniff + private, no-store
+    const authPreview = await evidenceDownloadGet(
+      new Request(`http://localhost/api/aid/evidence/${evidence.id}?preview=1`, {
+        headers: { Authorization: `Bearer ${mobileApplicantToken}` },
+      }),
+      { params: Promise.resolve({ id: evidence.id }) }
+    );
+    expect(authPreview.status).toBe(200);
+    expect(authPreview.headers.get('Content-Type')).toBe('image/png');
+    expect(authPreview.headers.get('Content-Disposition')).toContain('inline;');
+    expect(authPreview.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    expect(authPreview.headers.get('Cache-Control')).toBe('private, no-store');
+
+    // Default evidence download without ?preview=1 keeps attachment disposition
+    const authDownload = await evidenceDownloadGet(
+      new Request(`http://localhost/api/aid/evidence/${evidence.id}`, {
+        headers: { Authorization: `Bearer ${mobileApplicantToken}` },
+      }),
+      { params: Promise.resolve({ id: evidence.id }) }
+    );
+    expect(authDownload.status).toBe(200);
+    expect(authDownload.headers.get('Content-Disposition')).toContain('attachment;');
 
     // 5. Before human verification, reconciliation MUST say insufficient data
     const recBefore = await reconciliationGet(

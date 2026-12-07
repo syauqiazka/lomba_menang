@@ -10,7 +10,7 @@
 
 > **"Bukan hanya mengetahui di mana bencana terjadi, tetapi memahami apa yang dibutuhkan, bantuan apa yang benar-benar diterima, dan kebutuhan apa yang masih belum terpenuhi."**
 
-**ResQMap** (*Transparency of Disaster Needs and Confirmed Assistance*) is a public-interest disaster intelligence, needs tracking, and confirmed-assistance reconciliation ecosystem covering Indonesia across **Web (Next.js)** and **Native Mobile (Expo React Native)** on a **single shared backend and Neon PostgreSQL database**.
+**ResQMap** (*Transparency of Disaster Needs and Confirmed Assistance*) is a public-interest disaster intelligence, needs tracking, and confirmed-assistance reconciliation **responsive web platform** serving **Desktop** and **Mobile Web** experiences across Indonesia from a **single Next.js codebase, backend API layer, and Neon PostgreSQL database** (zero mandatory app installation).
 
 ---
 
@@ -35,17 +35,16 @@ Prisma migration `prisma/migrations/20261202170000_resqmap_needs_aid_and_remove_
 
 ## 3. Core Functional Scope
 
-### A. Web Platform (`src/`)
-1. **Beranda (`/`)**: BMKG InaTEWS situation summary, national impact statistics (`Stat` + `Source`), quick multi-province explorer, priority case studies, methodology & AI intro.
-2. **National Disaster Map (`/peta`)**: MapLibre GL JS 6.20.0 vector map using BIG `BATAS_KABKOTA_AR` boundaries (38 provinces + 514 regencies/cities lazy-loaded per province), multi-source telemetry overlays (BMKG, BNPB, PVMBG MAGMA, NASA FIRMS, USGS, GDACS, RainViewer), separate Community Reports layer, and Aid Needs & Confirmed Assistance layer, with full no-WebGL text table fallback.
-3. **Disaster Events & Profiles (`/kejadian`, `/kejadian/[id]`)**: Event profiles linking impacts, verified needs, confirmed assistance, remaining need gap, and chronological audit timeline.
+### A. Adaptive Web Platform (`src/` — Desktop & Mobile Web)
+1. **Beranda (`/`)**: BMKG InaTEWS situation summary, national impact statistics (`Stat` + `Source`), quick multi-province explorer, mobile 2x2 quick-action dock, priority case studies, methodology & AI intro.
+2. **National Disaster Map (`/peta`)**: MapLibre GL JS 6.20.0 vector map using BIG `BATAS_KABKOTA_AR` boundaries (38 provinces + 514 regencies/cities lazy-loaded per province), multi-source telemetry overlays (BMKG, BNPB, PVMBG MAGMA, NASA FIRMS, USGS, GDACS, RainViewer), separate Community Reports layer, and Aid Needs & Confirmed Assistance layer, with responsive **Mobile Bottom Sheets** (`RegionPanel`, `IncidentPanel`) and full no-WebGL text table fallback.
+3. **Disaster Events & Profiles (`/kejadian`, `/kejadian/[id]`)**: Event profiles linking impacts, verified needs, confirmed assistance, remaining need gap (`MobileReconciliationCards` on phones, full table on desktop), and chronological audit timeline.
 4. **Needs & Confirmed Aid Reconciliation (`/kebutuhan`)**: Deterministic reconciliation matrix separating `PLEDGED`/`IN_TRANSIT` from `CONFIRMED_RECEIVED` + `VERIFIED` records, with metric unit canonicalization (`ml`→`liter`, `gram`/`ton`→`kg`) and honest `"Belum cukup data"` states.
-5. **Human Verification Portal (`/verifikasi`)**: Role-gated (`MODERATOR`/`ADMIN`) evidence inspection, Approve / Request Revision / Reject actions with mandatory reasons, anti-self-approval (`SELF_APPROVAL_FORBIDDEN`), and immutable `AidVerificationRecord` audit trail.
-6. **Multi-Disaster Trends (`/tren`)**, **Case Studies (`/kasus`, `/kasus/ntt-2026`, `/kasus/aceh-2026`)**, **Methodology (`/metodologi`)**, **Source Registry (`/sumber`)**, **Official Aid Channels (`/bantu`)**, **Community Reporting (`/community`, `/community/create`, `/community/moderation`)**, and **Read-Only AI Analyst (`/asisten`)**.
+5. **Human Verification Portal (`/verifikasi`)**: Role-gated (`MODERATOR`/`ADMIN`) inline raster evidence preview (`?preview=1`), evidence download, Approve / Request Revision / Reject actions with mandatory reasons, anti-self-approval (`SELF_APPROVAL_FORBIDDEN`), touch-friendly mobile controls, and immutable `AidVerificationRecord` audit trail.
+6. **Multi-Disaster Trends (`/tren`)**, **Case Studies (`/kasus`, `/kasus/ntt-2026`, `/kasus/aceh-2026`)**, **Methodology (`/metodologi`)**, **Source Registry (`/sumber`)**, **Official Aid Channels (`/bantu`)**, **Community Reporting (`/community`, `/community/create`, `/community/moderation`)**, **Read-Only AI Analyst (`/asisten`)**, and **Optional Safe Public PWA** (`manifest.ts`, `public/sw.js`).
 
-### B. Native Mobile Application (`mobile/`)
-1. **Bottom Tab Navigation**: `Beranda`, `Peta`, `Laporan`, `Aktivitas`, `Profil`, plus dedicated stack screens for `Onboarding`, `Auth` (Login, OTP Registration, Password Reset), `Detail Kejadian`, and `Asisten AI`.
-2. **Offline-Resilient Field Operations**: Public snapshot caching with honest WIB timestamps, local auto-saved field report drafts, idempotent offline queue synchronization (`X-Idempotency-Key` / `clientSubmissionId`), Expo `SecureStore` session storage, and lightweight native incident/province list fallback when offline or on low-end Android devices.
+### B. Frozen Native Mobile Prototype (`mobile/` — Preserved, Not Expanded)
+- An earlier Expo SDK 52 / React Native prototype in `mobile/` is preserved intact without deletion or further expansion (`docs/ARCHITECTURE_REALIGNMENT.md`), while all active competition engineering focuses on the adaptive Desktop + Mobile Web experience.
 
 ### C. Strict Simulation & Uncertainty Policy
 - Every demo/simulation record carries `isSimulation: true` and `[SIMULASI]` labeling, excluded by default from factual public totals.
