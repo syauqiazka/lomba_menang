@@ -436,18 +436,18 @@ async function runDirectMcpFallback(params: {
       const rec = parsed?.reconciliation;
       if (!rec || rec.summaryStatus === 'INSUFFICIENT_DATA' || !rec.rows || rec.rows.length === 0) {
         sections.push(
-          `### Rekonsiliasi Kebutuhan vs Bantuan Terkonfirmasi\n- Status: **Belum cukup data untuk menghitung selisih kebutuhan** (${rec?.summaryLabel ?? 'Belum cukup data'}).\n- Antrean menunggu verifikasi manusia: **${rec?.unverifiedNeedCount ?? 0}** kebutuhan dan **${rec?.unverifiedDeliveryCount ?? 0}** penyaluran (bantuan berstatus \`PLEDGED\`, \`IN_TRANSIT\`, atau \`UNVERIFIED\` tidak dihitung sebagai bantuan diterima).\n- _(Sumber: Database Kebutuhan & Penyaluran Terverifikasi ResQMap · Diperbarui ${parsed?.updatedAt ? formatWibShort(parsed.updatedAt) : '-'})_`
+          `### Rekonsiliasi Kebutuhan vs Bantuan Terkonfirmasi\n- Status: **Belum cukup data untuk menghitung selisih kebutuhan** (${rec?.summaryLabel ?? 'Belum cukup data'}).\n- Antrean menunggu verifikasi manusia: **${rec?.unverifiedNeedCount ?? 0}** kebutuhan dan **${rec?.unverifiedDeliveryCount ?? 0}** penyaluran (bantuan berstatus \`PLEDGED\`, \`IN_TRANSIT\`, atau \`UNVERIFIED\` tidak dihitung sebagai bantuan diterima).\n- _(Sumber: Database Kebutuhan & Penyaluran Terverifikasi ResQMap | Diperbarui ${parsed?.updatedAt ? formatWibShort(parsed.updatedAt) : '-'})_`
         );
       } else {
         const rowsMd = rec.rows
           .slice(0, 8)
           .map(
             (r) =>
-              `- **${r.itemName}** (${r.regionName}): Butuh terverifikasi **${r.totalVerifiedNeed} ${r.normalizedUnit}**, terkonfirmasi diterima **${r.totalConfirmedReceived} ${r.normalizedUnit}**, sisa **${r.remainingQuantity} ${r.normalizedUnit}**${r.surplusQuantity > 0 ? `, surplus **+${r.surplusQuantity} ${r.normalizedUnit}**` : ''} *(janji/jalan: ${r.pledgedOrInTransitQuantity} ${r.normalizedUnit} · ${r.statusLabel})*`
+              `- **${r.itemName}** (${r.regionName}): Butuh terverifikasi **${r.totalVerifiedNeed} ${r.normalizedUnit}**, terkonfirmasi diterima **${r.totalConfirmedReceived} ${r.normalizedUnit}**, sisa **${r.remainingQuantity} ${r.normalizedUnit}**${r.surplusQuantity > 0 ? `, surplus **+${r.surplusQuantity} ${r.normalizedUnit}**` : ''} *(janji/jalan: ${r.pledgedOrInTransitQuantity} ${r.normalizedUnit} | ${r.statusLabel})*`
           )
           .join('\n');
         sections.push(
-          `### Rekonsiliasi Kebutuhan vs Bantuan Terkonfirmasi (Baca-Saja)\n${rowsMd}\n- _(Hanya catatan berstatus VERIFIED + CONFIRMED_RECEIVED yang mengurangi sisa kebutuhan · Sumber: ResQMap Database · ${parsed?.updatedAt ? formatWibShort(parsed.updatedAt) : '-'})_`
+          `### Rekonsiliasi Kebutuhan vs Bantuan Terkonfirmasi (Baca-Saja)\n${rowsMd}\n- _(Hanya catatan berstatus VERIFIED + CONFIRMED_RECEIVED yang mengurangi sisa kebutuhan | Sumber: ResQMap Database | ${parsed?.updatedAt ? formatWibShort(parsed.updatedAt) : '-'})_`
         );
       }
     }

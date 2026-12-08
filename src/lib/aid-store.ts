@@ -602,10 +602,10 @@ export async function getDisasterEventDetailWithTimeline(
             imp.affectedCount ? `Terdampak: ${imp.affectedCount.toLocaleString('id-ID')} jiwa` : null,
             imp.displacedCount ? `Mengungsi: ${imp.displacedCount.toLocaleString('id-ID')} jiwa` : null,
             imp.damagedHouses ? `Rumah rusak: ${imp.damagedHouses.toLocaleString('id-ID')} unit` : null,
-            imp.notes ?? null,
+            imp.notes ? imp.notes.replace(/\s*[●•·]\s*/g, ' — ') : null,
           ]
             .filter(Boolean)
-            .join(' · '),
+            .join(' | '),
           sourceName: imp.source.publisher ?? imp.source.title,
           sourceUrl: imp.source.url ?? undefined,
           regionName: imp.region.name,

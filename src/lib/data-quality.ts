@@ -67,7 +67,7 @@ export function evaluateSourceFreshness(input: {
   if (ageMinutes !== null && ageMinutes > staleThreshold) {
     return {
       status: 'STALE',
-      label: `Perlu Pembaruan · Data ${formatRelativeMinutesId(ageMinutes)}`,
+      label: `Perlu Pembaruan | Data ${formatRelativeMinutesId(ageMinutes)}`,
       ageMinutes,
       fetchedAt: input.fetchedAtIso,
     };
@@ -76,7 +76,7 @@ export function evaluateSourceFreshness(input: {
   if (input.isLive) {
     return {
       status: 'LIVE',
-      label: 'LIVE · Diperbarui dari Sumber Resmi',
+      label: 'LIVE | Diperbarui dari Sumber Resmi',
       ageMinutes,
       fetchedAt: input.fetchedAtIso,
     };
@@ -84,7 +84,7 @@ export function evaluateSourceFreshness(input: {
 
   return {
     status: 'SNAPSHOT',
-    label: 'SNAPSHOT · Data Terakhir Tersimpan',
+    label: 'SNAPSHOT | Data Terakhir Tersimpan',
     ageMinutes,
     fetchedAt: input.fetchedAtIso,
   };

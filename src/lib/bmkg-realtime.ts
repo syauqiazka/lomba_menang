@@ -603,7 +603,7 @@ async function loadBmkgRealtimeEarthquakes(
         locationText: displayLocation,
         regionCode: primaryReg?.code,
         provinceCode: primaryReg?.provinceCode,
-        summary: `${summaryParts.join(' · ')}.`,
+        summary: `${summaryParts.join(' | ')}.`,
         metrics: {
           magnitude: magStr,
           depth: depthStr,

@@ -198,7 +198,9 @@ export function RegionPanel({ region, onClose, loading }: RegionPanelProps) {
                       )}
                     </dl>
                     {impact.notes && (
-                      <p className="mt-2 text-sm text-secondary-text italic">{impact.notes}</p>
+                      <p className="mt-2 text-sm text-secondary-text italic">
+                        {impact.notes.replace(/\s*[●•·]\s*/g, ' — ')}
+                      </p>
                     )}
                     {impact.source && (
                       <div className="mt-2 pt-2 border-t border-border text-xs text-secondary-text flex items-center gap-2 flex-wrap">

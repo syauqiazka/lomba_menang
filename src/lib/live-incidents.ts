@@ -285,7 +285,7 @@ function stripHtml(text?: string | null): string {
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/gi, ' ')
     .replace(/&amp;/gi, '&')
-    .replace(/●/g, '•')
+    .replace(/\s*[●•·]\s*/g, ' — ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -949,7 +949,7 @@ async function loadAllDisasterIncidents(forceRefresh: boolean): Promise<Incident
       name: reg.name,
       provinceCode: provCode,
       centroid: reg.centroid,
-      summary: prev?.summary ? `${prev.summary} · ${summary}` : summary,
+      summary: prev?.summary ? `${prev.summary} | ${summary}` : summary,
     });
   };
 
@@ -1021,7 +1021,7 @@ async function loadAllDisasterIncidents(forceRefresh: boolean): Promise<Incident
       summary:
         [cleanCause ? `Penyebab: ${cleanCause}` : '', cleanDmg ? `Dampak: ${cleanDmg}` : '']
           .filter(Boolean)
-          .join(' · ') || 'Titik gangguan akses jalan/jembatan resmi SITABA PU & BNPB.',
+          .join(' | ') || 'Titik gangguan akses jalan/jembatan resmi SITABA PU & BNPB.',
       spreadRegions,
       spreadExplanation:
         provCode && spreadRegions.length > 1

@@ -617,7 +617,7 @@ async function buildAcehFromDb(): Promise<{
       affectedCount: r.affectedCount,
       fatalitiesCount: r.fatalitiesCount,
       severedAccessPoints: puByRegCode.get(r.code) ?? 0,
-      notes: r.notesList.join(" · "),
+      notes: r.notesList.join(" | "),
     };
   });
 
