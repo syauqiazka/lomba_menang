@@ -379,7 +379,7 @@ export default function MethodologyPage() {
                     Orkestrasi Google ADK &amp; 2 MCP Server Baca-Saja
                   </h3>
                   <p className="text-secondary-text text-sm leading-relaxed">
-                    Agen <code className="font-mono text-xs">LlmAgent</code> (<code className="font-mono text-xs">gemini-2.5-flash</code>)
+                    Agen <code className="font-mono text-xs">LlmAgent</code> (<code className="font-mono text-xs">gemini-3.5-flash-lite</code>)
                     mengambil data faktual melalui protokol Streamable HTTP ke dua MCP server internal:{" "}
                     <strong>MCP Data Bencana &amp; Tren</strong> (<code className="font-mono text-xs">/api/mcp/disaster-data</code>) dan{" "}
                     <strong>MCP Geospasial &amp; inaRISK</strong> (<code className="font-mono text-xs">/api/mcp/geo-maps</code>).

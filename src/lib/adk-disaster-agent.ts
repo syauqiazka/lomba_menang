@@ -12,7 +12,15 @@ import {
   signServiceToken,
 } from '@/lib/service-auth';
 
-export const ADK_MODEL_NAME = 'gemini-2.5-flash';
+export const DEFAULT_ADK_MODEL = 'gemini-3.5-flash-lite';
+export const FALLBACK_ADK_MODELS = ['gemini-3.1-flash-lite'] as const;
+
+export function getConfiguredAdkModel(): string {
+  const raw = process.env.GEMINI_MODEL?.trim();
+  return raw && raw.length > 0 ? raw : DEFAULT_ADK_MODEL;
+}
+
+export const ADK_MODEL_NAME = getConfiguredAdkModel();
 
 export interface AgentHistoryTurn {
   role: 'user' | 'assistant';
@@ -50,7 +58,7 @@ export function getAgentHealthStatus(): AgentHealthStatus {
   return {
     configured: Boolean(getConfiguredGeminiKey()),
     mcpSecretConfigured: isMcpSecretExplicitlyConfigured(),
-    model: ADK_MODEL_NAME,
+    model: getConfiguredAdkModel(),
     mcpServers: [
       {
         id: 'disaster-data',
@@ -503,6 +511,83 @@ async function runDirectMcpFallback(params: {
   }
 }
 
+function isRetryableModelError(errorCode?: string, errorMessage?: string): boolean {
+  if (errorCode === '404' || errorCode === '503' || errorCode === '429') {
+    return true;
+  }
+  const msg = (errorMessage ?? '').toLowerCase();
+  return (
+    msg.includes('404') ||
+    msg.includes('not_found') ||
+    msg.includes('no longer available') ||
+    msg.includes('503') ||
+    msg.includes('unavailable') ||
+    msg.includes('high demand') ||
+    msg.includes('overloaded')
+  );
+}
+
+async function runAdkSingleModel(params: {
+  modelName: string;
+  promptWithContext: string;
+  tools: MCPToolset[];
+}): Promise<{
+  textChunks: string[];
+  toolsUsed: string[];
+  errorCode?: string;
+  errorMessage?: string;
+}> {
+  const agent = new LlmAgent({
+    name: 'resqmap_disaster_analyst',
+    model: params.modelName,
+    description:
+      'Asisten analis ResQMap yang menghubungkan data kejadian resmi, tren bencana, dan geospasial inaRISK secara read-only.',
+    instruction: SYSTEM_INSTRUCTION,
+    tools: params.tools,
+  });
+
+  const runner = new InMemoryRunner({
+    agent,
+    appName: 'resqmap-adk',
+  });
+
+  const toolsUsedSet = new Set<string>();
+  const textChunks: string[] = [];
+  let errorCode: string | undefined;
+  let errorMessage: string | undefined;
+
+  for await (const event of runner.runEphemeral({
+    userId: 'public_user',
+    newMessage: {
+      role: 'user',
+      parts: [{ text: params.promptWithContext }],
+    },
+  })) {
+    if (event.errorCode || event.errorMessage) {
+      errorCode = event.errorCode;
+      errorMessage = event.errorMessage;
+    }
+    const parts = event.content?.parts ?? [];
+    for (const part of parts) {
+      if (part.functionCall?.name) {
+        toolsUsedSet.add(part.functionCall.name);
+      }
+      if (typeof part.text === 'string' && part.text.trim()) {
+        if (event.author && event.author !== 'user') {
+          textChunks.push(part.text);
+        }
+      }
+    }
+  }
+
+  return {
+    textChunks,
+    toolsUsed: Array.from(toolsUsedSet),
+    errorCode,
+    errorMessage,
+  };
+}
+
 export async function runDisasterAdkAgent(params: {
   question: string;
   originUrl: string;
@@ -555,64 +640,52 @@ export async function runDisasterAdkAgent(params: {
   const geoToolset = new MCPToolset(geoParams);
 
   try {
-    const agent = new LlmAgent({
-      name: 'resqmap_disaster_analyst',
-      model: ADK_MODEL_NAME,
-      description:
-        'Asisten analis ResQMap yang menghubungkan data kejadian resmi, tren bencana, dan geospasial inaRISK secara read-only.',
-      instruction: SYSTEM_INSTRUCTION,
-      tools: [disasterToolset, geoToolset],
-    });
-
-    const runner = new InMemoryRunner({
-      agent,
-      appName: 'resqmap-adk',
-    });
-
-    const toolsUsedSet = new Set<string>();
-    const textChunks: string[] = [];
+    const primaryModel = getConfiguredAdkModel();
+    const candidateModels = Array.from(new Set([primaryModel, ...FALLBACK_ADK_MODELS]));
     const promptWithContext = buildContextualPrompt(params.question, params.history);
 
+    let lastTriedModel = primaryModel;
+    let lastToolsUsed: string[] = [];
     let adkErrorCode: string | undefined;
     let adkErrorMessage: string | undefined;
 
-    for await (const event of runner.runEphemeral({
-      userId: 'public_user',
-      newMessage: {
-        role: 'user',
-        parts: [{ text: promptWithContext }],
-      },
-    })) {
-      if (event.errorCode || event.errorMessage) {
-        adkErrorCode = event.errorCode;
-        adkErrorMessage = event.errorMessage;
-      }
-      const parts = event.content?.parts ?? [];
-      for (const part of parts) {
-        if (part.functionCall?.name) {
-          toolsUsedSet.add(part.functionCall.name);
-        }
-        if (typeof part.text === 'string' && part.text.trim()) {
-          if (event.author && event.author !== 'user') {
-            textChunks.push(part.text);
-          }
-        }
-      }
-    }
+    for (let idx = 0; idx < candidateModels.length; idx++) {
+      const candidateModel = candidateModels[idx];
+      lastTriedModel = candidateModel;
 
-    if (textChunks.length > 0) {
-      return {
-        answer: textChunks.join('\n').trim(),
-        model: ADK_MODEL_NAME,
-        toolsUsed: Array.from(toolsUsedSet),
-        durationMs: Date.now() - startedAt,
-        mode: 'adk-gemini',
-      };
+      const attempt = await runAdkSingleModel({
+        modelName: candidateModel,
+        promptWithContext,
+        tools: [disasterToolset, geoToolset],
+      });
+
+      if (attempt.textChunks.length > 0) {
+        return {
+          answer: attempt.textChunks.join('\n').trim(),
+          model: candidateModel,
+          toolsUsed: attempt.toolsUsed,
+          durationMs: Date.now() - startedAt,
+          mode: 'adk-gemini',
+        };
+      }
+
+      lastToolsUsed = attempt.toolsUsed;
+      adkErrorCode = attempt.errorCode;
+      adkErrorMessage = attempt.errorMessage;
+
+      const hasNextCandidate = idx + 1 < candidateModels.length;
+      if (hasNextCandidate && isRetryableModelError(adkErrorCode, adkErrorMessage)) {
+        console.warn(
+          `[adk-disaster-agent] Model ${candidateModel} returned ${adkErrorCode ?? 'unavailable'}, retrying with ${candidateModels[idx + 1]}.`
+        );
+        continue;
+      }
+      break;
     }
 
     if (adkErrorCode || adkErrorMessage) {
       console.warn(
-        `[adk-disaster-agent] Gemini returned error (${adkErrorCode ?? 'unknown'}), switching to Zero-Trust MCP fallback.`
+        `[adk-disaster-agent] Gemini (${lastTriedModel}) returned error (${adkErrorCode ?? 'unknown'}), switching to Zero-Trust MCP fallback.`
       );
       const fallback = await runDirectMcpFallback({
         question: params.question,
@@ -625,7 +698,7 @@ export async function runDisasterAdkAgent(params: {
 
       return {
         answer: fallback.answer,
-        model: ADK_MODEL_NAME,
+        model: lastTriedModel,
         toolsUsed: fallback.toolsUsed,
         durationMs: Date.now() - startedAt,
         mode: 'mcp-direct-fallback',
@@ -636,8 +709,8 @@ export async function runDisasterAdkAgent(params: {
     return {
       answer:
         'Maaf, asisten tidak menghasilkan jawaban untuk pertanyaan tersebut. Silakan coba pertanyaan yang lebih spesifik.',
-      model: ADK_MODEL_NAME,
-      toolsUsed: Array.from(toolsUsedSet),
+      model: lastTriedModel,
+      toolsUsed: lastToolsUsed,
       durationMs: Date.now() - startedAt,
       mode: 'adk-gemini',
     };

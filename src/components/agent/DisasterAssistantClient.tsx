@@ -219,7 +219,7 @@ export function DisasterAssistantClient() {
           <div className="rounded-lg bg-[#eef4f8] p-3">
             <div className="font-semibold text-[#0f3548]">1. ADK LlmAgent</div>
             <div className="text-secondary-text mt-0.5">
-              Gemini ({health?.model ?? "gemini-2.5-flash"}) — Perencanaan &amp; sintesis
+              Gemini ({health?.model ?? "gemini-3.5-flash-lite"}) — Perencanaan &amp; sintesis
             </div>
           </div>
           <div className="rounded-lg bg-[#edf6f3] p-3">
