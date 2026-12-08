@@ -310,7 +310,7 @@ export function DisasterAssistantClient() {
             )}
           </div>
 
-          <div ref={chatThreadRef} className="space-y-4">
+          <div ref={chatThreadRef} className="space-y-4 min-w-0">
             {messages.length === 0 ? (
               <div className="py-10 text-center text-sm text-secondary-text">
                 <p className="font-medium text-primary">
@@ -324,7 +324,7 @@ export function DisasterAssistantClient() {
               messages.map((msg) => (
                 <div
                   key={msg.id}
-                  className={`chat-bubble rounded-xl p-4 text-sm leading-relaxed ${
+                  className={`chat-bubble min-w-0 overflow-hidden break-words rounded-xl p-4 text-sm leading-relaxed ${
                     msg.role === "user"
                       ? "ml-auto max-w-[85%] bg-primary text-white"
                       : msg.role === "error"

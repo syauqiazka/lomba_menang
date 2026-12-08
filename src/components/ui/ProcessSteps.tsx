@@ -64,17 +64,19 @@ export function ProcessSteps({
 
       <ScrollReveal className="relative grid gap-6 md:grid-cols-4" staggerSelector=".process-step-item">
         <div
-          className="hidden md:block absolute top-1.5 left-[8%] right-[8%] border-t border-dashed border-[#b6cedb]"
+          className="hidden md:block absolute top-3 left-[8%] right-[8%] border-t border-dashed border-[#b6cedb]"
           aria-hidden="true"
         />
         {steps.map((step) => (
           <div key={step.number} className="process-step-item relative z-10 space-y-2.5">
             <span
-              className="inline-block h-3 w-3 rounded-full bg-[#0f3548] ring-4 ring-white"
+              className="inline-flex items-center justify-center rounded-lg bg-[#0f3548] px-2.5 py-1 font-mono text-xs font-semibold text-white ring-4 ring-white"
               aria-hidden="true"
-            />
+            >
+              {step.number}
+            </span>
             <h3 className="font-display font-semibold text-base text-primary">
-              {step.number}. {step.title}
+              {step.title}
             </h3>
             <p className="text-xs sm:text-sm text-secondary-text leading-relaxed">
               {step.description}

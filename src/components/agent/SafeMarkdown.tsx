@@ -28,7 +28,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
       return (
         <code
           key={key}
-          className="rounded bg-secondary-background px-1.5 py-0.5 font-mono text-[12px] text-primary"
+          className="rounded bg-secondary-background px-1.5 py-0.5 font-mono text-[12px] text-primary break-all"
         >
           {part.slice(1, -1)}
         </code>
@@ -45,20 +45,25 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
             <Link
               key={key}
               href={url}
-              className="underline text-primary font-medium hover:opacity-80"
+              className="inline-flex items-center rounded-lg border border-border bg-white px-2.5 py-0.5 text-xs font-semibold text-primary hover:bg-secondary-background transition-colors break-words"
             >
               {label}
             </Link>
           );
         }
         if (isSafePublicHttpUrl(url)) {
+          const isRawUrlLabel = /^https?:\/\//i.test(label.trim());
           return (
             <a
               key={key}
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline text-primary font-medium hover:opacity-80"
+              className={
+                isRawUrlLabel
+                  ? "underline break-all text-primary font-medium hover:opacity-80"
+                  : "inline-flex items-center rounded-lg border border-border bg-white px-2.5 py-0.5 text-xs font-semibold text-primary hover:bg-secondary-background transition-colors break-words"
+              }
             >
               {label}
             </a>
@@ -120,9 +125,11 @@ export function SafeMarkdown({ content }: SafeMarkdownProps) {
         i += 1;
       }
       blocks.push(
-        <ul key={`ul-${startIdx}`} className="list-disc pl-5 space-y-1">
+        <ul key={`ul-${startIdx}`} className="space-y-2 pl-3 border-l-2 border-primary/20 min-w-0">
           {items.map((item, idx) => (
-            <li key={`li-${startIdx}-${idx}`}>{renderInline(item, `ul-${startIdx}-${idx}`)}</li>
+            <li key={`li-${startIdx}-${idx}`} className="min-w-0 break-words [overflow-wrap:anywhere]">
+              {renderInline(item, `ul-${startIdx}-${idx}`)}
+            </li>
           ))}
         </ul>
       );
@@ -137,9 +144,11 @@ export function SafeMarkdown({ content }: SafeMarkdownProps) {
         i += 1;
       }
       blocks.push(
-        <ol key={`ol-${startIdx}`} className="list-decimal pl-5 space-y-1">
+        <ol key={`ol-${startIdx}`} className="list-decimal pl-5 space-y-1 min-w-0">
           {items.map((item, idx) => (
-            <li key={`oli-${startIdx}-${idx}`}>{renderInline(item, `ol-${startIdx}-${idx}`)}</li>
+            <li key={`oli-${startIdx}-${idx}`} className="min-w-0 break-words [overflow-wrap:anywhere]">
+              {renderInline(item, `ol-${startIdx}-${idx}`)}
+            </li>
           ))}
         </ol>
       );
@@ -160,7 +169,7 @@ export function SafeMarkdown({ content }: SafeMarkdownProps) {
     }
 
     blocks.push(
-      <p key={`p-${startIdx}`} className="leading-relaxed">
+      <p key={`p-${startIdx}`} className="leading-relaxed min-w-0 break-words [overflow-wrap:anywhere]">
         {paraLines.map((pl, idx) => (
           <Fragment key={`pl-${startIdx}-${idx}`}>
             {idx > 0 && <br />}
@@ -171,5 +180,5 @@ export function SafeMarkdown({ content }: SafeMarkdownProps) {
     );
   }
 
-  return <div className="space-y-2.5 text-sm leading-relaxed">{blocks}</div>;
+  return <div className="space-y-2.5 text-sm leading-relaxed min-w-0 break-words [overflow-wrap:anywhere]">{blocks}</div>;
 }

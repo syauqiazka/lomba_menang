@@ -466,7 +466,7 @@ async function runDirectMcpFallback(params: {
       if (parsed?.sources && parsed.sources.length > 0) {
         const listMd = parsed.sources
           .slice(0, 8)
-          .map((s) => `- **${s.title}** (${s.category})${s.url ? ` — [${s.url}](${s.url})` : ''}`)
+          .map((s) => `- **${s.title}** (${s.category})${s.url ? ` — [Buka Sumber Resmi](${s.url})` : ''}`)
           .join('\n');
         sections.push(`### Sumber Data Resmi Terverifikasi (${parsed.totalSources ?? parsed.sources.length} registri)\n${listMd}`);
       }

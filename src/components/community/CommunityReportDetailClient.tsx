@@ -256,7 +256,7 @@ export function CommunityReportDetailClient({ reportId }: { reportId: string }) 
                 href={report.optionalReferenceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline text-primary"
+                className="underline break-all text-primary"
               >
                 {report.optionalReferenceUrl}
               </a>
